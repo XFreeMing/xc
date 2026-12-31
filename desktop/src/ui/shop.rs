@@ -1,7 +1,8 @@
 use super::*;
 use crate::art;
-use crate::wardrobe::{Fitting, NAMES, TABS, gem, mix, price};
-pub(super) const BEAST_MOVES: [&str; 4] = ["苍龙引雷", "裂空三爪", "焚天火羽", "玄甲镇潮"];
+use crate::wardrobe::{
+    Fitting, NAMES, STAGES, TABS, evolution_cost, form_color, form_name, gem, mix, move_name, price,
+};
 
 const BACK: u32 = 0x131427;
 const PANEL: u32 = 0x24263f;
@@ -9,6 +10,16 @@ const EDGE: u32 = 0x535373;
 const MUTED: u32 = 0xc2c4df;
 const AMBER: u32 = 0xffca69;
 const MINT: u32 = 0x7ae7bb;
+
+fn partner_status(f: &Fitting, id: u8) -> String {
+    let carrying = f.items.style[2] == id;
+    let form = f.items.forms[id as usize];
+    format!(
+        "{} · {}",
+        STAGES[form as usize - 1],
+        if carrying { "随行" } else { "拥有" }
+    )
+}
 
 impl Layout {
     fn coin(&mut self, x: i32, y: i32, k: i32) {
@@ -69,7 +80,7 @@ impl Layout {
         self.hit(r, label, action);
     }
     fn showcase(&mut self, s: &State, f: &Fitting) {
-        let accent = gem(f.slot, f.id());
+        let accent = f.accent();
         self.put(
             self.item([36, 117, 560, 656])
                 .pixels_fit(&f.stage, SurfaceFit::Fill)
@@ -102,6 +113,34 @@ impl Layout {
                 self.block([x, y, b, b], accent, 0);
             }
         }
+        if f.partner_selected() {
+            // Orbiting diamonds distinguish evolved forms, even in a still frame.
+            // Keep the two sides clear of the face in the central 380px.
+            for side in [-1, 1] {
+                for i in 1..f.form {
+                    let phase = at * 1.45 + (i as f32) * 1.9;
+                    let x = 316 + (201 + i as i32 * 13 + (phase.sin() * 9.) as i32) * side;
+                    let y = 234 + i as i32 * 103 + (phase.cos() * 27.) as i32;
+                    for j in -5i32..=5 {
+                        let width = 3 * (6 - j.abs());
+                        self.block(
+                            [x - width, y + 5 * j, 2 * width, 5],
+                            if j.abs() == 5 {
+                                WHITE
+                            } else if j < 0 {
+                                accent
+                            } else {
+                                mix(accent, NAV, 87)
+                            },
+                            0,
+                        );
+                    }
+                    self.twinkle(x - 1, y - 1, 3, WHITE);
+                    self.twinkle(x, y - 42, 2, accent);
+                    self.twinkle(x, y + 42, 2, accent);
+                }
+            }
+        }
         if f.focus() {
             self.sprite([126, 203, 380, 380], &f.model, 0);
         } else {
@@ -119,7 +158,7 @@ impl Layout {
         if f.sparkle_until > s.now {
             let progress = 1. - ((f.sparkle_until - s.now) / 1.1) as f32;
             for i in 0..16 {
-                let a = i as f32 * std::f32::consts::TAU / 16.;
+                let a = i as f32 * std::f32::consts::TAU / 16. + progress * 0.66;
                 let r = 100. + (1. - (1. - progress).powi(3)) * 129.;
                 self.twinkle(
                     314 + (a.cos() * r) as i32,
@@ -129,15 +168,35 @@ impl Layout {
                 );
             }
         }
-        for (slot, &skin) in f.trial.iter().enumerate() {
-            let trying = skin != f.items.style[slot];
-            let tag = if trying { "试 · " } else { "" };
+        if f.partner_selected() {
+            // A low-contrast backing separates the skill caption from the plinth.
+            self.panel([63, 615, 506, 52], 0x17172d, mix(0x181a32, accent, 99), 8);
+            let skill = move_name(f.id(), f.form);
+            self.twinkle(91, 641, 4, accent);
+            self.twinkle(535, 641, 4, accent);
             self.txt(
-                [47 + slot as i32 * 179, 621, 178, 51],
-                format!("{tag}{}", NAMES[slot][skin as usize]),
-                22,
-                gem(slot, skin),
+                [107, 611, 420, 59],
+                format!("{}  ·  {skill}", STAGES[f.form as usize - 1]),
+                31,
+                accent,
             );
+        } else {
+            for (slot, &skin) in f.trial.iter().enumerate() {
+                let trying = skin != f.items.style[slot]
+                    || slot == 2 && f.form != f.items.forms[skin as usize];
+                let tag = if trying { "试 · " } else { "" };
+                let (name, color) = if slot == 2 {
+                    (form_name(skin, f.form), form_color(skin, f.form))
+                } else {
+                    (NAMES[slot][skin as usize], gem(slot, skin))
+                };
+                self.txt(
+                    [47 + slot as i32 * 179, 621, 178, 51],
+                    format!("{tag}{name}"),
+                    22,
+                    color,
+                );
+            }
         }
         if f.slot == 2 {
             if f.id() == 0 {
@@ -189,12 +248,14 @@ impl Layout {
         let slot = f.slot;
         let gem = gem(slot, id);
         let name = NAMES[slot][i];
+        let compact = slot == 2;
+        let height = if compact { 102 } else { 136 };
         let picked = id == f.id();
         let worn = f.items.style[slot] == id;
         let owned = f.items.owned[slot][i];
         let x = 620 + 320 * (pos % 3) as i32;
-        let y = 207 + 151 * (pos / 3) as i32;
-        let r = [x, y, 304, 136];
+        let y = 204 + (height + 13) * (pos / 3) as i32;
+        let r = [x, y, 304, height];
         let light = f.tab == 2;
         let bg = if light {
             mix(0xfff8e8, gem, if picked { 78 } else { 27 })
@@ -204,12 +265,19 @@ impl Layout {
         let edge = if light { 0xc8947c } else { mix(PANEL, gem, 81) };
         let selected = if light { 0xc64a59 } else { GOLD };
         if picked {
-            self.block([x - 3, y - 3, 310, 142], selected, 12);
+            self.block([x - 3, y - 3, 310, height + 6], selected, 12);
         }
         self.panel(r, bg, if picked { selected } else { edge }, 10);
-        if slot == 2 && id == 0 {
-            self.panel([x + 29, y + 25, 84, 84], NAV, EDGE, 42);
-            self.txt([x + 29, y + 25, 84, 84], "无", 36, MUTED);
+        let text_y = if compact { y - 17 } else { y };
+        if compact && id == 0 {
+            self.panel([x + 32, y + 14, 74, 74], NAV, EDGE, 37);
+            self.txt([x + 32, y + 14, 74, 74], "无", 34, MUTED);
+        } else if compact {
+            self.sprite(
+                [x + 18, y + 1, 100, 100],
+                &s.icon(2, art::companion_form(id, f.items.forms[i]), 0),
+                0,
+            );
         } else {
             self.sprite(
                 [x + 5, y + 4, 128, 128],
@@ -218,7 +286,7 @@ impl Layout {
             );
         }
         self.txt(
-            [x + 128, y + 21, 162, 48],
+            [x + 122, text_y + 21, 171, 48],
             name,
             29,
             if light { 0x542f48 } else { WHITE },
@@ -231,25 +299,23 @@ impl Layout {
                 _ => MUTED,
             };
             self.txt(
-                [x + 128, y + 71, 162, 44],
-                if worn {
-                    if slot == 2 && id != 0 {
-                        "随行中"
-                    } else {
-                        "已选择"
-                    }
+                [x + 122, text_y + 71, 171, 44],
+                if compact && id != 0 {
+                    partner_status(f, id)
+                } else if worn {
+                    "已选择".into()
                 } else if id == 0 {
-                    "免费"
+                    "免费".into()
                 } else {
-                    "已拥有"
+                    "已拥有".into()
                 },
                 24,
                 c,
             );
         } else {
-            self.coin(x + 152, y + 80, 3);
+            self.coin(x + 152, text_y + 80, 3);
             self.txt(
-                [x + 180, y + 68, 94, 48],
+                [x + 180, text_y + 68, 94, 48],
                 format!("{} 分", price(slot, id).unwrap()),
                 24,
                 if light { 0x963e29 } else { GOLD },
@@ -264,8 +330,8 @@ impl Layout {
         let id = (j + 9) as u8;
         let accent = gem(2, id);
         let x = 620 + 480 * (j % 2) as i32;
-        let y = 207 + 227 * (j / 2) as i32;
-        let r = [x, y, 464, 210];
+        let y = 204 + 173 * (j / 2) as i32;
+        let r = [x, y, 464, 159];
         let selected = f.id() == id;
         let (dark, mid) = match id {
             9 => (0x0b2933, 0x16665e),
@@ -274,7 +340,7 @@ impl Layout {
             _ => (0x0f213c, 0x145571),
         };
         if selected {
-            self.block([x - 3, y - 3, 470, 216], GOLD, 13);
+            self.block([x - 3, y - 3, 470, 165], GOLD, 13);
         }
         self.panel(
             r,
@@ -287,37 +353,47 @@ impl Layout {
             10,
         );
         for (radius, c) in [
-            (93, mix(dark, mid, 143)),
-            (89, dark),
-            (82, mid),
-            (77, mix(dark, mid, 125)),
+            (73, mix(dark, mid, 161)),
+            (70, dark),
+            (64, mid),
+            (61, mix(dark, mid, 125)),
         ] {
             self.block(
-                [x + 109 - radius, y + 105 - radius, 2 * radius, 2 * radius],
+                [x + 109 - radius, y + 80 - radius, 2 * radius, 2 * radius],
                 c,
                 radius,
             );
         }
-        for (dx, dy, size) in [(46, 46, 3), (181, 164, 2), (32, 137, 2), (165, 32, 2)] {
+        for (dx, dy, size) in [(42, 35, 3), (181, 118, 2), (32, 103, 2), (169, 29, 2)] {
             self.twinkle(x + dx, y + dy, size, accent);
         }
-        self.sprite([x + 5, y + 1, 208, 208], &s.icon(2, id, 0), 0);
+        let form = f.items.forms[id as usize];
+        self.sprite(
+            [x + 37, y + 8, 144, 144],
+            &s.icon(2, art::companion_form(id, form), 0),
+            0,
+        );
         let name = NAMES[2][id as usize];
-        self.book([x + 222, y + 19, 210, 65], name, 47, WHITE);
-        self.txt([x + 220, y + 84, 216, 39], BEAST_MOVES[j], 26, accent);
-        self.block([x + 245, y + 132, 165, 2], mid, 0);
+        self.book([x + 208, y + 5, 210, 56], name, 42, WHITE);
+        self.txt(
+            [x + 205, y + 61, 216, 39],
+            move_name(id, form),
+            26,
+            form_color(id, form),
+        );
+        self.block([x + 230, y + 103, 165, 2], mid, 0);
         if f.items.owned[2][id as usize] {
             let carried = f.items.style[2] == id;
             self.txt(
-                [x + 221, y + 139, 214, 60],
-                if carried { "随行中" } else { "已拥有" },
+                [x + 206, y + 105, 214, 49],
+                partner_status(f, id),
                 25,
                 if carried { MINT } else { MUTED },
             );
         } else {
-            self.coin(x + 276, y + 156, 3);
+            self.coin(x + 261, y + 116, 3);
             self.txt(
-                [x + 300, y + 137, 97, 65],
+                [x + 285, y + 105, 97, 49],
                 format!("{} 分", price(2, id).unwrap()),
                 26,
                 GOLD,
@@ -328,6 +404,71 @@ impl Layout {
         }
         self.hit(r, &format!("查看{name}"), TryOn(id));
     }
+    fn evolution_path(&mut self, s: &State, f: &Fitting) {
+        let id = f.id();
+        if id == 0 {
+            self.panel([620, 554, 944, 98], NAV, EDGE, 10);
+            self.txt(
+                [620, 554, 944, 98],
+                "选择一只伙伴，预览它的三阶形态和招式",
+                28,
+                MUTED,
+            );
+            return;
+        }
+        for stage in 1..=3u8 {
+            let i = stage as usize - 1;
+            let x = 620 + i as i32 * 324;
+            let r = [x, 554, 296, 100];
+            let active = stage == f.form;
+            let unlocked = stage <= f.level();
+            let tint = [0x88f3db, 0xcfacff, 0xffd375][i];
+            let line = if active { tint } else { mix(EDGE, tint, 44) };
+            if active {
+                self.block([x - 3, 551, 302, 106], tint, 12);
+            }
+            self.panel(r, mix(BACK, tint, if active { 50 } else { 16 }), line, 10);
+            self.sprite(
+                [x + 6, 558, 92, 92],
+                &s.icon(2, art::companion_form(id, stage), 0),
+                0,
+            );
+            self.txt([x + 103, 562, 85, 41], STAGES[i], 29, tint);
+            for j in 0..stage as i32 {
+                self.twinkle(x + 205 + j * 24, 581, 3, tint);
+            }
+            let carried = f.items.style[2] == id && f.items.forms[id as usize] == stage;
+            let desc = if carried {
+                "随行中".to_string()
+            } else if unlocked {
+                "已解锁".to_string()
+            } else if let Some(cost) = evolution_cost(stage) {
+                format!("进化 {cost} 分")
+            } else {
+                format!("兑换 {} 分", price(2, id).unwrap())
+            };
+            self.txt(
+                [x + 93, 604, 171, 40],
+                desc,
+                24,
+                if unlocked { MINT } else { WHITE },
+            );
+            self.hit(
+                r,
+                &format!("预览{}形态 {}", STAGES[i], form_name(id, stage)),
+                PreviewForm(stage),
+            );
+            if stage < 3 {
+                for j in -2i32..=2 {
+                    self.block(
+                        [x + 313 - 4 * j.abs(), 602 + j * 5, 6, 5],
+                        if unlocked { GOLD } else { EDGE },
+                        0,
+                    );
+                }
+            }
+        }
+    }
     fn sparring(&mut self, s: &State, f: &Fitting, start: f64) {
         self.block([0, 0, 1600, 810], BACK, 0);
         self.book([40, 18, 341, 86], "交锋预览", 49, GOLD);
@@ -336,8 +477,7 @@ impl Layout {
             "准备"
         } else if age < 0.25 + art::BEAT {
             match f.trial[2] {
-                9..=12 => BEAST_MOVES[(f.trial[2] - 9) as usize],
-                1..=8 => "精灵助攻",
+                id @ 1..=12 => move_name(id, f.form),
                 _ => "主将出击",
             }
         } else if age < 0.25 + art::BEAT * 2. {
@@ -363,16 +503,29 @@ impl Layout {
             if slot != 2 || id != 0 {
                 self.sprite(
                     [x + 12, 579, 78, 78],
-                    &s.icon(slot, id, f.shown_weapon()),
+                    &s.icon(slot, f.display_style()[slot], f.shown_weapon()),
                     0,
                 );
             }
-            self.txt(
-                [x + 96, 580, 246, 74],
-                NAMES[slot][id as usize],
-                30,
-                gem(slot, id),
-            );
+            if slot == 2 && id != 0 {
+                self.txt(
+                    [x + 86, 580, 296, 74],
+                    format!(
+                        "{} · {}",
+                        STAGES[f.form as usize - 1],
+                        form_name(id, f.form)
+                    ),
+                    29,
+                    form_color(id, f.form),
+                );
+            } else {
+                self.txt(
+                    [x + 96, 580, 246, 74],
+                    NAMES[slot][id as usize],
+                    30,
+                    gem(slot, id),
+                );
+            }
         }
         self.shop_button([360, 686, 409, 76], "返回装扮", false, ShowDuel(false));
         self.shop_button([831, 686, 409, 76], "再看一次", true, ShowDuel(true));
@@ -459,6 +612,9 @@ impl Layout {
                 self.skin_card(s, f, i);
             }
         }
+        if f.slot == 2 {
+            self.evolution_path(s, f);
+        }
         self.block([620, 667, 944, 2], if fairy { 0xbd7a6e } else { EDGE }, 0);
         let category = f.category();
         let desc = match f.slot {
@@ -466,7 +622,12 @@ impl Layout {
             1 if f.id() > 8 => "仙衣与配套头饰",
             1 if f.id() == 0 => "初始装扮 · 免费换回",
             1 => "战袍、头饰和披风",
-            _ => "精灵和神兽共用一个位置",
+            _ if f.id() == 0 => "精灵和神兽共用一个位置",
+            _ if f.prerequisite() == Some(1) => "请先兑换初遇形态",
+            _ if f.prerequisite() == Some(2) => "请先解锁觉醒形态",
+            _ if f.level() == 3 => "已满阶 · 免费切换形态",
+            _ if f.form > 1 && !f.owned() => "进化后可免费换回",
+            _ => "点上方形态预览进化",
         };
         self.txt(
             [620, 683, 348, 40],
@@ -476,7 +637,7 @@ impl Layout {
         );
         self.txt(
             [620, 727, 348, 36],
-            "兑换不影响排名和战力",
+            "不影响排名和战力",
             22,
             if fairy { DIM } else { MUTED },
         );
@@ -495,7 +656,22 @@ impl Layout {
             );
         }
         let buy = [1198, 686, 366, 80];
-        if f.wearing() || (!f.owned() && f.items.balance < f.cost()) {
+        if let Some(required) = f.prerequisite() {
+            self.shop_button(
+                buy,
+                &format!("查看{}形态", STAGES[required as usize - 1]),
+                false,
+                PreviewForm(required),
+            );
+        } else if f.partner_selected() && f.wearing() && f.level() < 3 {
+            let next = f.level() + 1;
+            self.shop_button(
+                buy,
+                &format!("预览进化 · {}", STAGES[next as usize - 1]),
+                true,
+                PreviewForm(next),
+            );
+        } else if f.wearing() || (!f.owned() && f.items.balance < f.cost()) {
             let label = if f.wearing() {
                 match (f.slot, f.id()) {
                     (2, 0) => "未携带".into(),
@@ -517,6 +693,8 @@ impl Layout {
                         "确认收回".to_string()
                     } else if f.owned() {
                         format!("携带{}", f.name())
+                    } else if f.form > 1 {
+                        format!("进化至{}  ·  {} 分", STAGES[f.form as usize - 1], f.cost())
                     } else {
                         format!("兑换{}  ·  {} 分", f.name(), f.cost())
                     }
@@ -530,7 +708,7 @@ impl Layout {
             );
         }
     }
-    pub(super) fn exchange(&mut self, s: &State, slot: usize, id: u8) {
+    pub(super) fn exchange(&mut self, s: &State, slot: usize, id: u8, evolving: bool) {
         let Some(f) = s.fitting.as_ref() else { return };
         let Some(p) = s.members.iter().find(|p| p.id == f.player) else {
             return;
@@ -540,14 +718,31 @@ impl Layout {
         self.twinkle(1165, 298, 6, GOLD);
         self.book(
             [456, 251, 688, 88],
-            format!("为「{}」兑换{}？", p.name, f.category()),
+            if evolving {
+                format!("为「{}」进化{}？", p.name, NAMES[2][id as usize])
+            } else {
+                format!("为「{}」兑换{}？", p.name, f.category())
+            },
             44,
             WHITE,
         );
-        self.sprite([414, 346, 161, 161], &s.icon(slot, id, f.shown_weapon()), 0);
+        self.sprite(
+            [414, 346, 161, 161],
+            &s.icon(slot, f.display_style()[slot], f.shown_weapon()),
+            0,
+        );
         self.txt(
             [580, 335, 603, 68],
-            format!("{}  ·  {} 分", f.name(), f.cost()),
+            if evolving {
+                format!(
+                    "{} · {}  /  {} 分",
+                    STAGES[f.form as usize - 1],
+                    f.name(),
+                    f.cost()
+                )
+            } else {
+                format!("{}  ·  {} 分", f.name(), f.cost())
+            },
             34,
             GOLD,
         );
@@ -567,7 +762,9 @@ impl Layout {
         );
         self.txt(
             [580, 458, 603, 46],
-            if slot == 2 {
+            if evolving {
+                "进化后立即随行，可免费换回已解锁形态"
+            } else if slot == 2 {
                 "兑换后立即随行，原有伙伴可免费换回"
             } else {
                 "仅兑换这一件，自动装备，以后可免费换穿"
@@ -576,6 +773,15 @@ impl Layout {
             MUTED,
         );
         self.shop_button([355, 534, 418, 85], "取消", false, Cancel);
-        self.shop_button([828, 534, 417, 85], "确认兑换", true, Yes);
+        self.shop_button(
+            [828, 534, 417, 85],
+            if evolving {
+                "确认进化"
+            } else {
+                "确认兑换"
+            },
+            true,
+            Yes,
+        );
     }
 }

@@ -41,8 +41,8 @@ fn glint(c: &mut Image, x: i32, y: i32, col: Color) {
     c.rect(x, y, 1, 1, WHITE);
 }
 
-fn dragon(c: &mut Image, t: f32) {
-    let [ink, shade, base, crest, light, gold, _, _] = DRAGON;
+fn dragon(c: &mut Image, t: f32, p: Palette) {
+    let [ink, shade, base, crest, light, gold, _, _] = p;
     let bob = round((3. * t).sin());
     // A wave runs from the long neck to the tip of the tail. Paint tail first,
     // making the near scales overlap the far half of each coil.
@@ -115,7 +115,7 @@ fn dragon(c: &mut Image, t: f32) {
         c,
         -6,
         -12 + bob,
-        DRAGON,
+        p,
         &[
             ".kkk...kkkgggkk",
             "..klkkkkllhhlllkk",
@@ -148,8 +148,8 @@ fn dragon(c: &mut Image, t: f32) {
     glint(c, 14, 7 - bob, crest);
 }
 
-fn tiger(c: &mut Image, t: f32) {
-    let [ink, shade, base, edge, light, _, _, a] = TIGER;
+fn tiger(c: &mut Image, t: f32, palette: Palette) {
+    let [ink, shade, base, edge, light, _, _, a] = palette;
     let p = t * 4.8;
     let step = round(p.sin() * 2.);
     // Ringed tail sweeps upward in a hook, with a delayed tip.
@@ -187,7 +187,7 @@ fn tiger(c: &mut Image, t: f32) {
             c,
             x - 3,
             y,
-            TIGER,
+            palette,
             &[
                 "..kkk..", ".khlhhk", "khhlhlhk", "klbklblk", "kbakakak", ".kakakak",
             ],
@@ -198,7 +198,7 @@ fn tiger(c: &mut Image, t: f32) {
         c,
         -4,
         -11 + rise,
-        TIGER,
+        palette,
         &[
             ".kkkk.........kkkk.",
             "khhhkk..kkk..kkhhhk",
@@ -240,8 +240,8 @@ fn tiger(c: &mut Image, t: f32) {
     c.rect(5, -7 + rise, 1, 2, shade);
 }
 
-fn phoenix(c: &mut Image, t: f32) {
-    let [ink, shade, base, flare, light, gold, _, _] = FIRE;
+fn phoenix(c: &mut Image, t: f32, palette: Palette) {
+    let [ink, shade, base, flare, light, gold, _, _] = palette;
     let p = t * 5.3;
     let rise = round(1.3 * p.sin());
     // Three independently curling tail ribbons, edged in gold.
@@ -308,7 +308,7 @@ fn phoenix(c: &mut Image, t: f32) {
         c,
         -6,
         -14 + rise,
-        FIRE,
+        palette,
         &[
             "..g.....g....",
             "..hg..gg.....",
@@ -334,8 +334,8 @@ fn phoenix(c: &mut Image, t: f32) {
     );
 }
 
-fn tortoise(c: &mut Image, t: f32) {
-    let [ink, shade, base, edge, light, gold, _, a] = SHELL;
+fn tortoise(c: &mut Image, t: f32, palette: Palette) {
+    let [ink, shade, base, edge, light, gold, _, a] = palette;
     let p = 3.7 * t;
     let bob = round(1.2 * p.sin());
     // A serpent rises behind the shell, with its tail crossing the near rim.
@@ -358,7 +358,7 @@ fn tortoise(c: &mut Image, t: f32) {
         c,
         -6,
         -16 + neck,
-        SHELL,
+        palette,
         &[
             "..kkkkkk....",
             ".klllbbkkk..",
@@ -421,7 +421,7 @@ fn tortoise(c: &mut Image, t: f32) {
         c,
         6,
         -2 + bob,
-        SHELL,
+        palette,
         &[
             "....kkkkk...",
             "..kklllhhkk.",
@@ -444,12 +444,178 @@ fn tortoise(c: &mut Image, t: f32) {
     glint(c, -3, 1, a);
 }
 
-pub(super) fn paint(c: &mut Image, id: u8, t: f32) {
+pub(super) fn paint(c: &mut Image, id: u8, stage: u8, t: f32) {
+    let mut p = [DRAGON, TIGER, FIRE, SHELL][usize::from(id - 9)];
+    let myth = stage == 3;
+    if stage > 1 {
+        let [ink, shade, body, lit, gem] = livery(id, stage);
+        p = [ink, shade, body, lit, WHITE, gem, 0xfa4066, gem];
+        let lift = round((t * 4.8).sin());
+        // Backlit silhouettes use the same joints as the crest, paw or wing.
+        match id {
+            9 => {
+                for j in 0..if myth { 5 } else { 3 } {
+                    let x = -14 + 3 * j;
+                    let y = -14 - lift - j % 3;
+                    c.line(-5, -6, x - 1, y, 3, ink);
+                    c.line(-5, -6, x, y, 2, if j % 2 == 0 { lit } else { gem });
+                    c.line(-6, -7, x, y, 1, WHITE);
+                }
+                if myth {
+                    // Halo surrounding the dragon pearl.
+                    for i in 0..30 {
+                        let a = t * 2.3 + i as f32 * std::f32::consts::TAU / 30.;
+                        if i % 10 >= 8 {
+                            continue;
+                        }
+                        let x = 11 + round(6. * a.cos());
+                        let y = 9 + round(6. * a.sin());
+                        c.rect(x, y, 1, 1, lit);
+                    }
+                }
+            }
+            10 => {
+                for s in [-1, 1] {
+                    for j in 0..if myth { 4 } else { 2 } {
+                        let x = 3 + s * (13 - j);
+                        let y = -13 + j * 3 + lift;
+                        c.line(1, 0, x - 1, y - 1, 4, ink);
+                        c.line(1, 0, x, y, 2, if j % 2 == 0 { lit } else { gem });
+                        c.line(0, 0, x, y, 1, WHITE);
+                    }
+                }
+            }
+            11 => {
+                for s in [-1, 1] {
+                    for j in 0..if myth { 3 } else { 1 } {
+                        let tip = s * (17 - j * 2);
+                        let y = 13 + j + lift;
+                        c.line(0, 0, tip - 1, y - 1, 3, ink);
+                        c.line(0, 0, tip, y, 2, if j == 0 { body } else { lit });
+                        c.line(0, 0, tip, y, 1, gem);
+                    }
+                }
+            }
+            _ => {
+                for j in 0..if myth { 5 } else { 3 } {
+                    // Ice crystals rise in sequence along the shell's ridge.
+                    let x = 2 + j * 3;
+                    let y = -14 + j + round((t * 4. + j as f32).sin() * 2.);
+                    for k in 0..12 {
+                        let r = (k / 2).min(2);
+                        c.rect(x - r, y + k, 2 * r + 1, 1, ink);
+                        c.rect(x - r + 1, y + k, r, 1, lit);
+                        c.rect(x, y + k, 1, 1, if k > 6 { body } else { WHITE });
+                    }
+                }
+            }
+        }
+    }
     match id {
-        9 => dragon(c, t),
-        10 => tiger(c, t),
-        11 => phoenix(c, t),
-        12 => tortoise(c, t),
+        9 => dragon(c, t, p),
+        10 => tiger(c, t, p),
+        11 => phoenix(c, t, p),
+        12 => tortoise(c, t, p),
         _ => {}
+    }
+    if stage == 1 {
+        return;
+    }
+    let [ink, shade, body, lit, light, gem, _, _] = p;
+    let accent = if myth { 0xffc531 } else { gem };
+    match id {
+        9 => {
+            let bob = round((3. * t).sin());
+            let x = 12;
+            let y = 9 - bob;
+            c.oval(x, y, 4, 4, ink);
+            c.oval(x, y, 3, 3, body);
+            c.oval(x, y - 1, 2, 2, gem);
+            glint(c, x - 1, y - 1, light);
+            if myth {
+                stamp(
+                    c,
+                    -4,
+                    -16 + bob,
+                    p,
+                    &[
+                        "....h....",
+                        "h..glg..h",
+                        ".gggagg..",
+                        ".llghgll.",
+                        "..lllll..",
+                    ],
+                );
+                for i in 0..6 {
+                    let x = -12 + i * 3;
+                    let y = 3 + round((3. * t + i as f32).sin());
+                    c.rect(x, y, 2, 1, gem);
+                    c.rect(x + 1, y + 1, 1, 1, light);
+                }
+            }
+        }
+        10 => {
+            let rise = round((t * 4.8 - 0.6).sin());
+            stamp(
+                c,
+                1,
+                -12 + rise,
+                p,
+                &[
+                    "....a....",
+                    "a..aha..a",
+                    "kaaakaakk",
+                    ".kahhhak.",
+                    "..kkakk..",
+                    "...khk...",
+                ],
+            );
+            if myth {
+                for s in [-1, 1] {
+                    c.line(5 + s, -9 + rise, 5 + s * 6, -15 + rise, 2, accent);
+                    c.line(5 + s, -9 + rise, 5 + s * 6, -15 + rise, 1, WHITE);
+                    let x = 5 + s * 8;
+                    c.rect(x, 2 + rise, 1, 5, accent);
+                    glint(c, x, 6 + rise, lit);
+                }
+                glint(c, 5, -13 + rise, accent);
+            }
+        }
+        11 => {
+            let rise = round(1.3 * (t * 5.3).sin());
+            for s in [-1, 1] {
+                let spread = if myth { 3 } else { 2 };
+                for i in 0..spread {
+                    let x = (9 + i * 3) * s;
+                    let y = rise - 6 + 3 * i;
+                    c.oval(x, y, 2, 2, shade);
+                    glint(c, x, y, if myth { 0x50f4f9 } else { gem });
+                }
+                if myth {
+                    c.line(0, -12 + rise, 6 * s, -16 + rise, 2, accent);
+                    c.line(0, -12 + rise, 6 * s, -16 + rise, 1, light);
+                    glint(c, 6 * s, -16 + rise, light);
+                }
+            }
+        }
+        _ => {
+            // Concentric hexagonal bands rotate around the central scute.
+            for ring in 0..if myth { 2 } else { 1 } {
+                let a = t * (if ring == 0 { 1. } else { -1. });
+                let point = |i: i32| {
+                    let phi = a + i as f32 * std::f32::consts::TAU / 6.;
+                    let r = 5. + ring as f32 * 3.;
+                    (-3 + round(r * phi.cos()), 1 + round(r * phi.sin()))
+                };
+                for j in 0..6 {
+                    let (x, y) = point(j);
+                    let (u, v) = point(j + 1);
+                    c.line(x, y, u, v, 1, if ring == 1 { accent } else { lit });
+                    c.rect(x, y, 1, 1, light);
+                }
+            }
+            c.oval(-3, 1, 3, 3, ink);
+            glint(c, -3, 1, gem);
+        }
     }
 }

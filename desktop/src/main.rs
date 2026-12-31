@@ -58,6 +58,47 @@ fn main() {
         ),
         scenes: &[
             ("dragon", |s| demo_shop(s, 4, 9)),
+            ("awaken", |s| demo_form(s, 9, 1, 2)),
+            ("myth", |s| demo_form(s, 9, 2, 3)),
+            ("myth-fox", |s| demo_form(s, 2, 3, 3)),
+            ("myth-tiger", |s| demo_form(s, 10, 3, 3)),
+            ("myth-phoenix", |s| demo_form(s, 11, 3, 3)),
+            ("myth-shell", |s| demo_form(s, 12, 3, 3)),
+            ("myth-flower", |s| demo_form(s, 1, 3, 3)),
+            ("myth-spar", |s| {
+                demo_form(s, 2, 3, 3);
+                let f = s.fitting.as_mut().unwrap();
+                let age = 0.25 + art::BEAT * 0.44;
+                f.duel = Some(s.now - age);
+                f.demonstration(age);
+            }),
+            ("evolve", |s| {
+                demo_form(s, 9, 2, 3);
+                let f = s.fitting.as_ref().unwrap();
+                s.ask = Some(app::Ask::Evolve(f.player, f.id(), f.form));
+            }),
+            ("myth-assist", |s| {
+                demo_costumes(s, true);
+                if !app::demo() {
+                    return;
+                }
+                let class = s.g.class_id;
+                for stage in 2..=3 {
+                    for side in 0..=1 {
+                        s.db.change_form(
+                            class,
+                            s.g.players[side].unwrap(),
+                            [9, 11][side],
+                            stage,
+                            true,
+                        )
+                        .unwrap();
+                    }
+                }
+                s.refresh().unwrap();
+                s.g.forge(0);
+                s.show = Some((app::Show::Battle, s.now - art::BEAT * 0.43));
+            }),
             ("tiger", |s| demo_shop(s, 4, 10)),
             ("phoenix", |s| demo_shop(s, 4, 11)),
             ("tortoise", |s| demo_shop(s, 4, 12)),
@@ -327,11 +368,26 @@ fn demo_shop(s: &mut State, tab: usize, id: u8) {
     s.open_shop(player).unwrap();
     let f = s.fitting.as_mut().unwrap();
     f.select_tab(tab);
-    f.trial[f.slot] = id;
+    f.select_item(id);
     if tab < 2 {
         f.try_set();
     }
     f.draw(0.);
+}
+fn demo_form(s: &mut State, id: u8, level: u8, form: u8) {
+    if !app::demo() {
+        return;
+    }
+    demo_shop(s, if id >= 9 { 4 } else { 3 }, id);
+    let class = s.g.class_id;
+    let f = s.fitting.as_mut().unwrap();
+    f.items = s.db.wear(class, f.player, 2, id, true).unwrap();
+    for stage in 2..=level {
+        f.items = s.db.change_form(class, f.player, id, stage, true).unwrap();
+    }
+    f.form = form;
+    f.draw(0.);
+    s.refresh().unwrap();
 }
 fn demo_costumes(s: &mut State, forging: bool) {
     if !app::demo() {
@@ -360,6 +416,15 @@ fn demo_costumes(s: &mut State, forging: bool) {
             s.g.next();
         }
         s.db.save(&mut s.g).unwrap();
+        if i == 0 {
+            s.db.restart(&mut s.g, 9).unwrap();
+            for _ in 0..8 {
+                s.g.answer(0, s.g.correct());
+                s.g.forge(0);
+                s.g.next();
+            }
+            s.db.save(&mut s.g).unwrap();
+        }
         for (slot, id) in pair.into_iter().enumerate() {
             s.db.wear(s.g.class_id, ids[i], slot, id, true).unwrap();
         }

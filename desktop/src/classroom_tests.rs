@@ -492,7 +492,7 @@ fn beasts_use_a_single_separate_slot_and_sparring_never_spends_or_scores() {
         tap(
             &mut rt,
             770. + 320. * (i % 3) as f32,
-            275. + 151. * (i / 3) as f32,
+            255. + 115. * (i / 3) as f32,
         );
         let f = rt.state.fitting.as_ref().unwrap();
         assert_eq!((f.slot, f.id(), f.model.size()), (2, i, (40, 40)));
@@ -502,7 +502,7 @@ fn beasts_use_a_single_separate_slot_and_sparring_never_spends_or_scores() {
         tap(
             &mut rt,
             830. + 480. * (i % 2) as f32,
-            300. + 227. * (i / 2) as f32,
+            283. + 173. * (i / 2) as f32,
         );
         let f = rt.state.fitting.as_ref().unwrap();
         assert_eq!(
@@ -541,7 +541,7 @@ fn beasts_use_a_single_separate_slot_and_sparring_never_spends_or_scores() {
     tap(&mut rt, 1370., 727.);
     assert_eq!(rt.state.styles()[0][0], [1, 9, 0]);
     tap(&mut rt, 1475., 150.);
-    tap(&mut rt, 1290., 530.);
+    tap(&mut rt, 1290., 460.);
     tap(&mut rt, 1370., 727.);
     let latest = rt.state.db.closet(class, p).unwrap();
     assert_eq!(latest.style, [1, 9, 12]);
@@ -551,4 +551,138 @@ fn beasts_use_a_single_separate_slot_and_sparring_never_spends_or_scores() {
     rt.state.quiet = true;
     tap(&mut rt, 1160., 50.);
     assert!(rt.state.fitting.as_ref().unwrap().duel.is_none());
+}
+
+#[test]
+fn evolution_preview_cannot_spend_skip_or_escape_the_wardrobe() {
+    let mut rt = classroom(1600., 900.);
+    demo_shop(&mut rt.state, 4, 9);
+    rt.state.quiet = false;
+    rt.frame(0.);
+    let player = rt.state.g.players[0].unwrap();
+    let class = rt.state.g.class_id;
+    let power = rt.state.g.power();
+    let saved = rt.state.styles();
+    let balance = rt.state.db.closet(class, player).unwrap().balance;
+    tap(&mut rt, 1410., 600.);
+    let f = rt.state.fitting.as_ref().unwrap();
+    assert_eq!(
+        (f.id(), f.form, f.name(), f.prerequisite()),
+        (9, 3, "金霄苍龙", Some(1))
+    );
+    assert_eq!(f.display_style()[2], 33);
+    tap(&mut rt, 1160., 50.);
+    assert!(rt.state.fitting.as_ref().unwrap().duel.is_some());
+    tap(&mut rt, 550., 723.);
+    assert_eq!(rt.state.styles(), saved);
+    tap(&mut rt, 1370., 727.);
+    assert!(rt.state.ask.is_none());
+    assert_eq!(rt.state.fitting.as_ref().unwrap().form, 1);
+    tap(&mut rt, 1370., 727.);
+    assert_eq!(rt.state.ask, Some(app::Ask::Buy(player, 2, 9)));
+    tap(&mut rt, 1035., 575.);
+    let mut left = balance - 60;
+    assert_eq!(rt.state.db.closet(class, player).unwrap().balance, left);
+    tap(&mut rt, 1410., 600.);
+    tap(&mut rt, 1370., 727.);
+    assert_eq!(rt.state.fitting.as_ref().unwrap().form, 2);
+    assert!(rt.state.ask.is_none());
+    for (stage, cost) in [(2, 30), (3, 60)] {
+        if stage == 3 {
+            tap(&mut rt, 1410., 600.);
+        }
+        tap(&mut rt, 1370., 727.);
+        assert_eq!(rt.state.ask, Some(app::Ask::Evolve(player, 9, stage)));
+        tap(&mut rt, 562., 575.);
+        let old = rt.state.db.closet(class, player).unwrap();
+        assert_eq!(
+            (old.levels[9], old.forms[9], old.balance),
+            (stage - 1, stage - 1, left)
+        );
+        tap(&mut rt, 1370., 727.);
+        tap(&mut rt, 1035., 575.);
+        left -= cost;
+        let new = rt.state.db.closet(class, player).unwrap();
+        assert_eq!(
+            (new.levels[9], new.forms[9], new.balance),
+            (stage, stage, left)
+        );
+        assert_eq!(
+            rt.state.styles()[0][0],
+            [1, 2, art::companion_form(9, stage)]
+        );
+        assert_eq!((rt.state.g.power(), rt.state.ranks[0].score), (power, 220));
+    }
+    tap(&mut rt, 770., 600.);
+    assert_eq!(rt.state.styles()[0][0], [1, 2, 33]);
+    tap(&mut rt, 1370., 727.);
+    assert!(rt.state.ask.is_none());
+    assert_eq!(rt.state.styles()[0][0], [1, 2, 9]);
+    tap(&mut rt, 1410., 600.);
+    tap(&mut rt, 1370., 727.);
+    tap(&mut rt, 1280., 150.);
+    assert_eq!(rt.state.fitting.as_ref().unwrap().form, 1);
+    tap(&mut rt, 1410., 600.);
+    tap(&mut rt, 1450., 50.);
+    assert_eq!(rt.state.styles()[0][0], [1, 2, 33]);
+    let final_closet = rt.state.db.closet(class, player).unwrap();
+    assert_eq!(
+        (
+            final_closet.balance,
+            final_closet.levels[1],
+            final_closet.forms[9]
+        ),
+        (left, 0, 3)
+    );
+}
+
+#[test]
+fn every_form_has_its_own_name_and_skill_and_free_preview() {
+    use std::collections::HashSet;
+    let mut names = HashSet::new();
+    let mut skills = HashSet::new();
+    let mut rt = classroom(1600., 900.);
+    demo_shop(&mut rt.state, 3, 1);
+    rt.frame(0.);
+    let f = rt.state.fitting.as_mut().unwrap();
+    let before = f.items.balance;
+    for id in 1..=12 {
+        if id == 9 {
+            f.select_tab(4);
+        }
+        f.select_item(id);
+        assert_eq!(f.form, 1);
+        for stage in 1..=3 {
+            f.form = stage;
+            assert!(names.insert(f.name()));
+            assert!(skills.insert(wardrobe::move_name(id, stage)));
+            assert_eq!(f.display_style()[2], id + (stage - 1) * 12);
+            assert_eq!(f.prerequisite(), (stage > 1).then_some(1));
+            assert!(!f.owned());
+            assert_eq!(f.items.balance, before);
+            f.draw(0.);
+            f.demonstration(0.66);
+        }
+    }
+    assert_eq!((names.len(), skills.len()), (36, 36));
+}
+
+#[test]
+fn hidden_balance_and_quiet_mode_still_allow_earned_free_switches() {
+    let mut rt = classroom(1600., 900.);
+    demo_form(&mut rt.state, 2, 2, 2);
+    rt.state.public = false;
+    rt.state.refresh().unwrap();
+    rt.frame(0.);
+    tap(&mut rt, 770., 600.);
+    tap(&mut rt, 1370., 727.);
+    assert_eq!(rt.state.styles()[0][0][2], 2);
+    tap(&mut rt, 1083., 600.);
+    tap(&mut rt, 1370., 727.);
+    assert_eq!(rt.state.styles()[0][0][2], 14);
+    let f = rt.state.fitting.as_ref().unwrap();
+    assert_eq!(f.items.balance, 140);
+    assert_eq!(f.sparkle_until, 0.);
+    assert!(!rt.state.public);
+    assert!(rt.state.ask.is_none());
 }

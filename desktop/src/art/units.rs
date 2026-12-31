@@ -322,7 +322,7 @@ impl Fighter {
             c.oval(x, y, if leader { 13 } else { 7 }, 1, 0x4a253a);
         }
         let y = y - pose.lift;
-        if leader && (1..=12).contains(&pet) {
+        if leader && pet != 0 {
             familiar::draw(c, pet, (x, y), team, time, display, false);
             c.reset();
         }
@@ -530,7 +530,7 @@ impl Fighter {
             }
         }
         c.reset();
-        if leader && (1..=12).contains(&pet) {
+        if leader && pet != 0 {
             familiar::draw(c, pet, (x, y), team, time, display, true);
             c.reset();
         }

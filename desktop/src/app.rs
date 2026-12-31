@@ -92,6 +92,7 @@ pub enum Ask {
     Begin(Mode, usize),
     Remove(i64),
     Buy(i64, usize, u8),
+    Evolve(i64, u8, u8),
     Clear,
     Undo,
     Exit,
@@ -119,6 +120,7 @@ pub enum Action {
     Outfit(i64),
     Category(usize),
     TryOn(u8),
+    PreviewForm(u8),
     WholeSet,
     Pose(usize),
     CloseUp(bool),
@@ -353,9 +355,11 @@ impl State {
             let mut slots = [[0; 3]; 4];
             if let Some(player) = self.member(side) {
                 slots[0] = player.style;
+                slots[0][2] = art::companion_form(player.style[2], player.form);
             }
             for (slot, p) in slots[1..].iter_mut().zip(self.teammates(side)) {
                 *slot = p.style;
+                slot[2] = art::companion_form(p.style[2], p.form);
             }
             slots
         })
@@ -397,11 +401,41 @@ impl State {
         let Some(f) = &mut self.fitting else {
             return Ok(());
         };
-        if self.screen != Screen::Wardrobe || (player, slot, id) != (f.player, f.slot, f.id()) {
+        if self.screen != Screen::Wardrobe
+            || f.duel.is_some()
+            || (player, slot, id) != (f.player, f.slot, f.id())
+            || (f.partner_selected() && (!buy || f.form != 1))
+        {
             return Ok(());
         }
         f.items = self.db.wear(self.g.class_id, player, slot, id, buy)?;
         f.sparkle_until = if self.quiet { 0. } else { self.now + 1.1 };
+        self.refresh()
+    }
+    fn apply_form(&mut self, player: i64, id: u8, form: u8, pay: bool) -> Result<(), String> {
+        let Some(f) = &mut self.fitting else {
+            return Ok(());
+        };
+        if self.screen != Screen::Wardrobe
+            || f.duel.is_some()
+            || !f.partner_selected()
+            || (player, id, form) != (f.player, f.id(), f.form)
+        {
+            return Ok(());
+        }
+        f.items = self
+            .db
+            .change_form(self.g.class_id, player, id, form, pay)?;
+        f.sparkle_until = if self.quiet { 0. } else { self.now + 1.1 };
+        if pay {
+            f.closeup = true;
+            let text = format!(
+                "{}进化成功 · 解锁「{}」",
+                f.name(),
+                wardrobe::move_name(id, form)
+            );
+            self.alert(text);
+        }
         self.refresh()
     }
     pub fn available_count(&self) -> usize {
@@ -607,32 +641,48 @@ impl State {
                         self.alert("教师台已关闭动效");
                     } else {
                         f.duel = on.then_some(self.now);
+                        self.notice_until = 0.;
                         self.scene_due = 0.;
                     }
                 }
             }
-            Category(_) | TryOn(_) | Pose(_) | WholeSet | CloseUp(_) => {
+            Category(_) | TryOn(_) | PreviewForm(_) | Pose(_) | WholeSet | CloseUp(_) => {
                 if let Some(f) = &mut self.fitting {
+                    if f.duel.is_some() {
+                        return Ok(());
+                    }
                     match action {
                         Category(tab) if tab < wardrobe::TABS.len() => f.select_tab(tab),
-                        TryOn(id) if wardrobe::price(f.slot, id).is_some() => f.trial[f.slot] = id,
+                        TryOn(id) if wardrobe::price(f.slot, id).is_some() => f.select_item(id),
+                        PreviewForm(form @ 1..=3) if f.partner_selected() => f.form = form,
                         CloseUp(on) => f.closeup = on,
                         Pose(k) if k < 4 => f.weapon = k,
                         WholeSet => f.try_set(),
                         _ => return Ok(()),
                     }
                     f.sparkle_until = 0.;
+                    self.notice_until = 0.;
                     self.scene_due = 0.;
                 }
             }
             Wear => {
                 if let Some(f) = &self.fitting
                     && !f.wearing()
+                    && f.duel.is_none()
+                    && f.prerequisite().is_none()
                 {
                     if f.owned() {
-                        self.apply_outfit(f.player, f.slot, f.id(), false)?;
+                        if f.partner_selected() {
+                            self.apply_form(f.player, f.id(), f.form, false)?;
+                        } else {
+                            self.apply_outfit(f.player, f.slot, f.id(), false)?;
+                        }
                     } else if f.items.balance >= f.cost() {
-                        self.ask = Some(Ask::Buy(f.player, f.slot, f.id()));
+                        self.ask = Some(if f.partner_selected() && f.form > 1 {
+                            Ask::Evolve(f.player, f.id(), f.form)
+                        } else {
+                            Ask::Buy(f.player, f.slot, f.id())
+                        });
                     }
                 }
             }
@@ -785,6 +835,7 @@ impl State {
             Cancel => self.ask = None,
             Yes => match self.ask.take() {
                 Some(Ask::Buy(player, slot, id)) => self.apply_outfit(player, slot, id, true)?,
+                Some(Ask::Evolve(player, id, form)) => self.apply_form(player, id, form, true)?,
                 Some(Ask::Begin(mode, n)) => {
                     self.db.start(&mut self.g, mode, n)?;
                     self.refresh()?;
@@ -948,7 +999,13 @@ pub fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
                 };
             } else {
                 f.draw(if s.quiet { 0. } else { now as f32 });
-                s.scene_due = if s.quiet { f64::INFINITY } else { now + 0.065 };
+                s.scene_due = if s.quiet {
+                    f64::INFINITY
+                } else if f.sparkle_until > now {
+                    now + 0.025
+                } else {
+                    now + 0.05
+                };
             }
             changed = true;
         }

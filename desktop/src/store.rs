@@ -16,6 +16,7 @@ pub struct Player {
     pub avatar: [u8; 8],
     pub team: Option<usize>,
     pub style: [u8; 3],
+    pub form: u8,
 }
 
 #[derive(Clone, Debug)]
@@ -23,6 +24,9 @@ pub struct Closet {
     pub balance: i64,
     pub owned: [[bool; 17]; 3],
     pub style: [u8; 3],
+    // Indexed by the permanent companion ID, not by its rendering variant.
+    pub levels: [u8; 13],
+    pub forms: [u8; 13],
 }
 impl Default for Closet {
     fn default() -> Self {
@@ -34,6 +38,8 @@ impl Default for Closet {
             balance: 0,
             owned,
             style: [0; 3],
+            levels: [0; 13],
+            forms: [1; 13],
         }
     }
 }
@@ -67,6 +73,7 @@ fn read_player(r: &Row<'_>) -> rusqlite::Result<Player> {
         avatar,
         team: r.get::<_, Option<u8>>(3)?.map(usize::from),
         style: [r.get(4)?, r.get(5)?, r.get(6)?],
+        form: r.get(7)?,
     })
 }
 fn valid_name(name: &str) -> Result<&str> {
@@ -146,6 +153,7 @@ fn forget_player(g: &mut Game, id: i64) {
 // neither buying a costume nor changing clothes should equip or unlock a companion.
 fn migrate_outfits(tx: &Transaction<'_>) -> Result<()> {
     const INDEPENDENT_COMPANIONS: i64 = 301;
+    const COMPANION_FORMS: i64 = 302;
     let version: i64 = tx
         .query_row("PRAGMA user_version", [], |r| r.get(0))
         .map_err(err)?;
@@ -194,8 +202,26 @@ fn migrate_outfits(tx: &Transaction<'_>) -> Result<()> {
         )
         .map_err(err)?;
     }
-    if version < INDEPENDENT_COMPANIONS {
-        tx.pragma_update(None, "user_version", INDEPENDENT_COMPANIONS)
+    // This also covers v0.3.0 gifts and new installations. Do not infer unlocks
+    // from prices: a gifted companion can have a zero original purchase price.
+    let has_forms: bool = tx
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('outfits') WHERE name='form')",
+            [],
+            |r| r.get(0),
+        )
+        .map_err(err)?;
+    if !has_forms {
+        tx.execute_batch(
+            "ALTER TABLE outfits ADD COLUMN level INTEGER NOT NULL DEFAULT 1
+                CHECK(level IN (1,2,3) AND (slot=2 OR level=1));
+             ALTER TABLE outfits ADD COLUMN form INTEGER NOT NULL DEFAULT 1
+                CHECK(form IN (1,2,3) AND form<=level);",
+        )
+        .map_err(err)?;
+    }
+    if version < COMPANION_FORMS {
+        tx.pragma_update(None, "user_version", COMPANION_FORMS)
             .map_err(err)?;
     }
     Ok(())
@@ -510,7 +536,7 @@ impl Store {
         let mut stmt = self
             .0
             .prepare(
-                "SELECT p.id,p.name,p.avatar,p.team,coalesce(w.skin,0),coalesce(c.skin,0),coalesce(s.skin,0)
+                "SELECT p.id,p.name,p.avatar,p.team,coalesce(w.skin,0),coalesce(c.skin,0),coalesce(s.skin,0),coalesce(s.form,1)
                 FROM players p
                 LEFT JOIN outfits w ON w.player_id=p.id AND w.slot=0 AND w.equipped=1
                 LEFT JOIN outfits c ON c.player_id=p.id AND c.slot=1 AND c.equipped=1
@@ -545,6 +571,7 @@ impl Store {
             avatar,
             team: None,
             style: [0; 3],
+            form: 1,
         })
     }
     pub fn closet(&self, class_id: i64, player_id: i64) -> Result<Closet> {
@@ -574,7 +601,7 @@ impl Store {
             ..Default::default()
         };
         let mut stmt = db
-            .prepare("SELECT slot,skin,paid,equipped FROM outfits WHERE player_id=?")
+            .prepare("SELECT slot,skin,paid,equipped,level,form FROM outfits WHERE player_id=?")
             .map_err(err)?;
         let mut rows = stmt.query([player_id]).map_err(err)?;
         while let Some(row) = rows.next().map_err(err)? {
@@ -586,6 +613,15 @@ impl Store {
             }
             closet.balance = (closet.balance - paid).max(0);
             closet.owned[slot][usize::from(skin)] = true;
+            if slot == 2 {
+                let level: u8 = row.get(4).map_err(err)?;
+                let form: u8 = row.get(5).map_err(err)?;
+                if !(1..=3).contains(&level) || !(1..=level).contains(&form) {
+                    return Err("伙伴形态无效".into());
+                }
+                closet.levels[usize::from(skin)] = level;
+                closet.forms[usize::from(skin)] = form;
+            }
             if row.get::<_, bool>(3).map_err(err)? {
                 closet.style[slot] = skin;
             }
@@ -626,9 +662,78 @@ impl Store {
             .map_err(err)?;
             closet.balance -= price;
             closet.owned[slot][usize::from(id)] = true;
+            if slot == 2 {
+                closet.levels[usize::from(id)] = 1;
+            }
         } else if !owns {
             return Err("请先兑换这件装扮".into());
         }
+        Self::equip(tx, closet, player_id, slot, id)
+    }
+    pub fn change_form(
+        &self,
+        class_id: i64,
+        player_id: i64,
+        id: u8,
+        stage: u8,
+        pay: bool,
+    ) -> Result<Closet> {
+        if id == 0 || !valid_style(2, id) || !(1..=3).contains(&stage) {
+            return Err("伙伴或形态无效".into());
+        }
+        let tx =
+            Transaction::new_unchecked(&self.0, TransactionBehavior::Immediate).map_err(err)?;
+        let mut closet = Self::read_closet(&tx, class_id, player_id)?;
+        let index = usize::from(id);
+        let level = closet.levels[index];
+        if level == 0 {
+            return Err("请先兑换这只伙伴".into());
+        }
+        // A stale confirmation cannot charge twice or unlock a different stage.
+        let price = if pay {
+            if stage <= level {
+                return Err("已拥有这个形态，可免费切换".into());
+            }
+            if stage != level + 1 {
+                return Err("请按顺序进化".into());
+            }
+            let cost = crate::wardrobe::evolution_cost(stage)
+                .filter(|&cost| cost > 0)
+                .ok_or("进化阶段无效")?;
+            if cost > closet.balance {
+                return Err("可用积分不足".into());
+            }
+            cost
+        } else {
+            if stage > level {
+                return Err("请先进化到这个阶段".into());
+            }
+            0
+        };
+        // Store actual expenditure so later price changes cannot alter the balance.
+        let unlocked = level.max(stage);
+        let changed = tx
+            .execute(
+                "UPDATE outfits SET paid=paid+?,level=?,form=?
+                 WHERE player_id=? AND slot=2 AND skin=?",
+                (price, unlocked, stage, player_id, id),
+            )
+            .map_err(err)?;
+        if changed != 1 {
+            return Err("没有找到这只伙伴".into());
+        }
+        closet.balance -= price;
+        closet.levels[index] = unlocked;
+        closet.forms[index] = stage;
+        Self::equip(tx, closet, player_id, 2, id)
+    }
+    fn equip(
+        tx: Transaction<'_>,
+        mut closet: Closet,
+        player_id: i64,
+        slot: usize,
+        id: u8,
+    ) -> Result<Closet> {
         tx.execute(
             "UPDATE outfits SET equipped=0 WHERE player_id=? AND slot=? AND equipped=1",
             (player_id, slot as i64),
@@ -811,7 +916,7 @@ impl Store {
         let mut stmt = self
             .0
             .prepare(
-                "SELECT p.id,p.name,p.avatar,p.team,coalesce(w.skin,0),coalesce(c.skin,0),coalesce(s.skin,0),
+                "SELECT p.id,p.name,p.avatar,p.team,coalesce(w.skin,0),coalesce(c.skin,0),coalesce(s.skin,0),coalesce(s.form,1),
                    sum(a.delta>0),count(*),sum(a.delta) AS score
             FROM matches m JOIN answers a ON a.game_id=m.id
             JOIN players p ON p.id=CASE a.team WHEN 0 THEN a.red WHEN 1 THEN a.blue END
@@ -826,9 +931,9 @@ impl Store {
             .query_map((g.class_id, cumulative, g.match_id), |r| {
                 Ok(Rank {
                     player: read_player(r)?,
-                    correct: r.get::<_, i64>(7)? as usize,
-                    total: r.get::<_, i64>(8)? as usize,
-                    score: r.get(9)?,
+                    correct: r.get::<_, i64>(8)? as usize,
+                    total: r.get::<_, i64>(9)? as usize,
+                    score: r.get(10)?,
                     rank: 0,
                 })
             })
@@ -948,6 +1053,178 @@ mod tests {
         Ok(())
     }
 
+    #[test]
+    fn all_companions_remember_their_own_unlocked_and_selected_forms() -> Result<()> {
+        let db = Store::open(":memory:")?;
+        let mut g = db.load()?;
+        let class = g.class_id;
+        let p = db.add_player(class, "星澜", random_avatar())?.id;
+        g.seat(0, Some(p));
+        for _ in 0..3 {
+            earn(&db, &mut g, 60)?;
+        }
+        let mut balance = 1800;
+        for id in 1..=12 {
+            let i = id as usize;
+            let first = db.wear(class, p, 2, id, true)?;
+            balance -= crate::wardrobe::price(2, id).unwrap();
+            assert_eq!(
+                (first.levels[i], first.forms[i], first.balance),
+                (1, 1, balance)
+            );
+            for (stage, cost) in [(2, 30), (3, 60)] {
+                let next = db.change_form(class, p, id, stage, true)?;
+                balance -= cost;
+                assert_eq!(
+                    (next.levels[i], next.forms[i], next.balance),
+                    (stage, stage, balance)
+                );
+                assert_eq!(next.style, [0, 0, id]);
+                assert!(db.change_form(class, p, id, stage, true).is_err());
+                let previous = db.change_form(class, p, id, 1, false)?;
+                assert_eq!(
+                    (previous.levels[i], previous.forms[i], previous.balance),
+                    (stage, 1, balance)
+                );
+            }
+            db.change_form(class, p, id, id % 3 + 1, false)?;
+        }
+        assert_eq!(balance, 90);
+        db.wear(class, p, 2, 0, false)?;
+        assert_eq!(db.players(class)?[0].form, 1);
+        for id in 1..=12 {
+            let now = db.wear(class, p, 2, id, false)?;
+            assert_eq!(now.balance, balance);
+            assert_eq!(now.levels[id as usize], 3);
+            assert_eq!(db.players(class)?[0].form, id % 3 + 1);
+            let rank = &db.ranks(&g, true)?[0];
+            assert_eq!(
+                (rank.player.style, rank.player.form),
+                ([0, 0, id], id % 3 + 1)
+            );
+            assert_eq!((rank.score, rank.correct, rank.total), (1800, 180, 180));
+        }
+        assert_eq!(db.ranks(&g, false)?[0].score, 600);
+        db.clear(&mut g)?;
+        assert!(db.closet(class, p).is_err());
+        assert_eq!(
+            db.0.query_row("SELECT count(*) FROM outfits", [], |r| r.get::<_, i64>(0))
+                .map_err(err)?,
+            0
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn evolution_rejects_invalid_requests_and_rolls_back_if_equipping_fails() -> Result<()> {
+        let db = Store::open(":memory:")?;
+        let mut g = db.load()?;
+        let class = g.class_id;
+        let p = db.add_player(class, "小满", random_avatar())?.id;
+        let other = db.add_player(class, "清泉", random_avatar())?.id;
+        g.seat(0, Some(p));
+        earn(&db, &mut g, 6)?;
+        db.wear(class, p, 2, 1, true)?;
+        db.wear(class, p, 2, 2, true)?;
+        for (id, stage, pay) in [
+            (0, 1, false),
+            (13, 2, true),
+            (255, 255, true),
+            (1, 0, false),
+            (1, 4, true),
+            (1, 1, true),
+            (1, 2, false),
+            (1, 3, true),
+            (1, 3, false),
+            (3, 2, true),
+            (3, 1, false),
+        ] {
+            assert!(db.change_form(class, p, id, stage, pay).is_err());
+        }
+        assert!(db.change_form(class, other, 1, 1, false).is_err());
+        assert!(db.change_form(class + 1, p, 1, 2, true).is_err());
+        db.0.execute_batch(
+            "CREATE TRIGGER fail_equip BEFORE UPDATE OF equipped ON outfits
+             WHEN NEW.equipped=1 BEGIN SELECT RAISE(ABORT, 'cannot equip'); END;",
+        )
+        .map_err(err)?;
+        assert!(db.change_form(class, p, 1, 2, true).is_err());
+        let unchanged = db.closet(class, p)?;
+        assert_eq!(
+            (unchanged.style, unchanged.balance, unchanged.levels[1]),
+            ([0, 0, 2], 30, 1)
+        );
+        db.0.execute_batch("DROP TRIGGER fail_equip").map_err(err)?;
+        let awakened = db.change_form(class, p, 1, 2, true)?;
+        assert_eq!((awakened.style, awakened.balance), ([0, 0, 1], 0));
+        assert!(db.change_form(class, p, 1, 3, true).is_err());
+        assert!(db.change_form(class, p, 2, 2, true).is_err());
+        assert!(g.undo());
+        db.save(&mut g)?;
+        let after = db.change_form(class, p, 1, 1, false)?;
+        assert_eq!((after.balance, after.forms[1], after.levels[1]), (0, 1, 2));
+        assert_eq!(db.change_form(class, p, 1, 2, false)?.balance, 0);
+        assert_eq!(db.ranks(&g, true)?[0].score, 50);
+        Ok(())
+    }
+
+    #[test]
+    fn v031_upgrade_and_reopen_do_not_rebill_or_rebind() -> Result<()> {
+        let path =
+            std::env::temp_dir().join(format!("word-army-forms-{}.db", rand::random::<u64>()));
+        let (class, p) = {
+            let db = Store::open(&path)?;
+            let mut g = db.load()?;
+            let class = g.class_id;
+            let p = db.add_player(class, "小满", random_avatar())?.id;
+            g.seat(0, Some(p));
+            earn(&db, &mut g, 16)?;
+            db.wear(class, p, 1, 9, true)?;
+            db.wear(class, p, 2, 12, true)?;
+            db.0.execute_batch(
+                "ALTER TABLE outfits DROP COLUMN form;
+                 ALTER TABLE outfits DROP COLUMN level;
+                 PRAGMA user_version=301;",
+            )
+            .map_err(err)?;
+            (class, p)
+        };
+        {
+            let db = Store::open(&path)?;
+            let second = Store::open(&path)?;
+            let old = db.closet(class, p)?;
+            assert_eq!(
+                (old.balance, old.style, old.levels[12], old.forms[12]),
+                (90, [0, 9, 12], 1, 1)
+            );
+            assert_eq!(old.levels[1], 0);
+            assert_eq!(db.change_form(class, p, 12, 2, true)?.balance, 60);
+            assert!(second.change_form(class, p, 12, 2, true).is_err());
+            assert_eq!(second.change_form(class, p, 12, 3, true)?.balance, 0);
+            db.change_form(class, p, 12, 2, false)?;
+            db.wear(class, p, 2, 0, false)?;
+        }
+        {
+            let db = Store::open(&path)?;
+            let now = db.closet(class, p)?;
+            assert_eq!(
+                (now.balance, now.style, now.levels[12], now.forms[12]),
+                (0, [0, 9, 0], 3, 2)
+            );
+            assert_eq!(db.change_form(class, p, 12, 3, false)?.style, [0, 9, 12]);
+            let mut g = db.load()?;
+            assert_eq!(db.ranks(&g, true)?[0].score, 160);
+            db.delete_player(&mut g, p)?;
+            assert!(db.change_form(class, p, 12, 3, false).is_err());
+            assert_eq!(
+                db.0.query_row("SELECT count(*) FROM outfits", [], |r| r.get::<_, i64>(0))
+                    .map_err(err)?,
+                0
+            );
+        }
+        std::fs::remove_file(path).map_err(err)
+    }
+
     const LEGACY_OUTFITS:&str="
         PRAGMA user_version=0;
         DROP TABLE outfits;
@@ -993,6 +1270,8 @@ mod tests {
             let db = Store::open(&path)?;
             let mut closet = db.closet(first, a)?;
             assert_eq!((closet.balance, closet.style), (200, [1, 11, 3]));
+            assert_eq!(&closet.levels[1..=8], &[1; 8]);
+            assert_eq!(closet.forms, [1; 13]);
             assert!(closet.owned[2][1..=8].iter().all(|&yes| yes));
             assert!(!closet.owned[2][9..].iter().any(|&yes| yes));
             assert!(db.wear(first, a, 2, 3, true).is_err());
@@ -1034,6 +1313,8 @@ mod tests {
             let db = Store::open(&path)?;
             assert_eq!(db.players(first)?[0].style, [1, 16, 12]);
             assert_eq!(db.closet(first, a)?.balance, 140);
+            assert_eq!(db.change_form(first, a, 3, 2, true)?.balance, 110);
+            assert_eq!(db.players(first)?[0].form, 2);
             let mut g = db.switch(first)?;
             db.clear(&mut g)?;
             assert!(db.closet(first, a).is_err());

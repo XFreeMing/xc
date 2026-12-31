@@ -124,6 +124,21 @@ impl Image {
 pub const BEAT: f64 = 0.94;
 pub const RELEASE: f32 = 0.56;
 
+/// Select the artwork only. Inventory keeps the base species and stage separate.
+pub const fn companion_form(id: u8, stage: u8) -> u8 {
+    match (id, stage) {
+        (1..=12, 1..=3) => id + 12 * (stage - 1),
+        _ => 0,
+    }
+}
+
+fn species(form: u8) -> Option<(u8, u8)> {
+    match form {
+        1..=36 => Some(((form - 1) % 12 + 1, (form - 1) / 12 + 1)),
+        _ => None,
+    }
+}
+
 /// Red then blue. Slot 0 commands. Slots 1–3 follow the team's hand order.
 /// An empty slot keeps the original armored fighter.
 pub type Lineup = [[Option<[u8; 8]>; 4]; 2];

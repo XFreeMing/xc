@@ -445,40 +445,52 @@ impl Layout {
                 if i == 0 { 0xffb49b } else { 0xa9d5ff },
             );
         }
-        self.panel([620, -10, 360, 78], NAV, GOLD, 8);
-        for x in [640, 960] {
-            self.block([x - 7, 28, 14, 6], GOLD, 0);
-            self.block([x - 3, 24, 6, 14], GOLD, 0);
-        }
-        self.txt(
-            [653, 1, 294, 61],
-            if let Some((i, u)) = beat {
-                if i < 2 {
-                    format!(
-                        "{} · {}",
-                        TEAM[i],
-                        formation(&g.armies[i].iter().map(|p| p.kind).collect::<Vec<_>>()).1
-                    )
-                } else if u < crate::art::RELEASE {
-                    "决胜一击".to_owned()
-                } else {
-                    s.battle_win().map_or_else(
-                        || "势均力敌".to_owned(),
-                        |winner| format!("{}夺旗", TEAM[winner]),
-                    )
-                }
-            } else {
-                match g.mode {
-                    Mode::Campaign => {
-                        format!("征战「{}」· 第 {} 战", g.question().target, g.idx / 3 + 1)
+        // Clear the sky for the assist. Move the formation cue down to the
+        // existing status strip so the high arcs stay visible on short screens.
+        let assist = beat.and_then(|(side, _)| {
+            if side >= 2 {
+                return None;
+            }
+            s.member(side)
+                .filter(|p| p.style[2] != 0)
+                .map(|p| (side, p))
+        });
+        if assist.is_none() {
+            self.panel([620, -10, 360, 78], NAV, GOLD, 8);
+            for x in [640, 960] {
+                self.block([x - 7, 28, 14, 6], GOLD, 0);
+                self.block([x - 3, 24, 6, 14], GOLD, 0);
+            }
+            self.txt(
+                [653, 1, 294, 61],
+                if let Some((i, u)) = beat {
+                    if i < 2 {
+                        format!(
+                            "{} · {}",
+                            TEAM[i],
+                            formation(&g.armies[i].iter().map(|p| p.kind).collect::<Vec<_>>()).1
+                        )
+                    } else if u < crate::art::RELEASE {
+                        "决胜一击".to_owned()
+                    } else {
+                        s.battle_win().map_or_else(
+                            || "势均力敌".to_owned(),
+                            |winner| format!("{}夺旗", TEAM[winner]),
+                        )
                     }
-                    Mode::Word(i) => format!("「{}」专项 · 第 {} 战", WORDS[i], g.idx / 3 + 1),
-                    _ => format!("{} · 第 {} 战", g.mode.title(), g.idx / 3 + 1),
-                }
-            },
-            27,
-            GOLD,
-        );
+                } else {
+                    match g.mode {
+                        Mode::Campaign => {
+                            format!("征战「{}」· 第 {} 战", g.question().target, g.idx / 3 + 1)
+                        }
+                        Mode::Word(i) => format!("「{}」专项 · 第 {} 战", WORDS[i], g.idx / 3 + 1),
+                        _ => format!("{} · 第 {} 战", g.mode.title(), g.idx / 3 + 1),
+                    }
+                },
+                27,
+                GOLD,
+            );
+        }
         let title = match g.phase {
             Phase::End => "战局结束",
             Phase::Battle => "两军交锋",
@@ -487,22 +499,15 @@ impl Layout {
             _ if g.idx % 3 == 2 => "三兵争旗",
             _ => "共享兵符",
         };
-        if let Some((side, _)) = beat
-            && side < 2
-            && styles[side][0][2] != 0
-        {
-            let id = styles[side][0][2];
-            let name = crate::wardrobe::NAMES[2][id as usize];
-            let skill = if id >= 9 {
-                shop::BEAST_MOVES[(id - 9) as usize]
-            } else {
-                "精灵助攻"
-            };
+        if let Some((side, player)) = assist {
+            let id = player.style[2];
+            let name = crate::wardrobe::form_name(id, player.form);
+            let skill = crate::wardrobe::move_name(id, player.form);
             self.txt(
-                [565, 353, 470, 43],
-                format!("{name} · {skill}"),
+                [500, 353, 600, 43],
+                format!("{} · {name} · {skill}", TEAM[side]),
                 28,
-                crate::wardrobe::gem(2, id),
+                crate::wardrobe::form_color(id, player.form),
             );
         } else {
             self.txt([565, 353, 470, 43], title, 28, GOLD);
@@ -511,7 +516,11 @@ impl Layout {
             [550, 395, 500, 35],
             format!(
                 "{}   ·   第 {} / {} 题",
-                s.class_label(),
+                if let Some((side, _)) = assist {
+                    formation(&g.armies[side].iter().map(|p| p.kind).collect::<Vec<_>>()).1
+                } else {
+                    s.class_label()
+                },
                 g.idx + 1,
                 g.deck.len()
             ),
@@ -545,7 +554,12 @@ impl Layout {
                 self.panel([x, top, step, step], 0xbb3528, 0x89251b, 6);
                 self.panel([x + 4, top + 4, step - 8, step - 8], 0xbb3528, 0xffae6b, 3);
             }
-            let font = if big { SANS } else { BOOK };
+            // Thin calligraphic strokes lose contrast on small classroom panels.
+            let font = if big || self.thickness(size as f32) * self.dpi < 42. {
+                SANS
+            } else {
+                BOOK
+            };
             self.label(
                 [x, y, step, h],
                 &ch.to_string(),
@@ -1714,7 +1728,7 @@ impl Layout {
             (
                 "上场",
                 "「换选手」里点头像当主将，点「加入」当队员。自由上场只记团队分。",
-                "后排按排行榜站位。点主将头像进装扮阁，武器、服装和随行伙伴可分别兑换。",
+                "后排按榜单站位。点主将头像进入装扮阁，可兑换皮肤、进化伙伴，不加战力。",
             ),
             (
                 "选答",
@@ -1768,8 +1782,12 @@ impl Layout {
             self.button([538, 533, 524, 85], "知道了", 32, INK, Dismiss)
         } else if let Some(ask) = s.ask {
             let (title, detail) = match ask {
+                Ask::Evolve(_, id, _) => {
+                    self.exchange(s, 2, id, true);
+                    return;
+                }
                 Ask::Buy(_, slot, id) => {
-                    self.exchange(s, slot, id);
+                    self.exchange(s, slot, id, false);
                     return;
                 }
                 Ask::Clear => (

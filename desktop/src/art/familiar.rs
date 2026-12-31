@@ -3,6 +3,8 @@
 use super::*;
 #[path = "beasts.rs"]
 mod beasts;
+#[path = "evolution.rs"]
+mod evolution;
 
 const WHITE: Color = 0xfffef7;
 const PUPIL: Color = 0x211738;
@@ -271,14 +273,25 @@ pub(super) fn icon(id: u8) -> Vec<u8> {
     portrait(id, 0.42)
 }
 
-pub(super) fn portrait(id: u8, t: f32) -> Vec<u8> {
+pub(super) fn livery(id: u8, stage: u8) -> [Color; 5] {
+    evolution::livery(id, stage)
+}
+
+pub(super) fn portrait(form: u8, t: f32) -> Vec<u8> {
     let mut c = Image::blank(40, 40);
-    if let Some(&p) = id.checked_sub(1).and_then(|i| COATS.get(i as usize)) {
-        c.location(19, 21 + round(1.7 * (3.1 * t).sin()), 0, 8);
-        sprite(&mut c, id, p, t);
-    } else if (9..=12).contains(&id) {
+    let Some((id, stage)) = species(form) else {
+        return c.rgba;
+    };
+    if id <= 8 {
+        if stage == 1 {
+            c.location(19, 21 + round(1.7 * (3.1 * t).sin()), 0, 8);
+        } else {
+            c.location(19, 19 + i32::from((3.1 * t).sin() > 0.), 0, 8);
+        }
+        evolution::fairy(&mut c, id, stage, t);
+    } else {
         c.location(20, 20, 0, 5);
-        beasts::paint(&mut c, id, t);
+        beasts::paint(&mut c, id, stage, t);
     }
     c.rgba
 }
@@ -287,14 +300,17 @@ pub(super) fn portrait(id: u8, t: f32) -> Vec<u8> {
 /// behind the crown. The near path stays outside the portrait's lower corners.
 pub(super) fn draw(
     c: &mut Image,
-    id: u8,
+    form: u8,
     (x, y): (i32, i32),
     team: usize,
     t: f32,
     display: bool,
     front: bool,
 ) {
-    if (9..=12).contains(&id) {
+    let Some((id, stage)) = species(form) else {
+        return;
+    };
+    if id >= 9 {
         if display {
             if !front {
                 return;
@@ -307,19 +323,17 @@ pub(super) fn draw(
             }
             let side = if team == 0 { -1 } else { 1 };
             c.location(
-                x + side * (30 + round((t * 1.8).cos())),
+                x + side * (32 + round((t * 1.8).cos())),
                 y - 51 + round(3. * (t * 2.6).sin()),
                 team,
                 4,
             );
         }
-        beasts::paint(c, id, t);
+        beasts::paint(c, id, stage, t);
         c.reset();
         return;
     }
-    let Some(&p) = id.checked_sub(1).and_then(|i| COATS.get(i as usize)) else {
-        return;
-    };
+    let p = livery(id, stage);
     let angle = t * 1.18 - 0.93;
     let t = t + 0.17 * (id - 1) as f32;
     let (dx, dy, side) = if display {
@@ -346,10 +360,18 @@ pub(super) fn draw(
         }
         let side = if team == 0 { -1 } else { 1 };
         (
-            side * (27 + round(1.8 * (t * 1.8).cos())),
+            side * (29 + round(1.8 * (t * 1.8).cos())),
             -46 + round(3. * (t * 2.4).sin()),
             team,
         )
+    };
+    // Evolved plumes use two extra pixels above and below. Round their orbit
+    // off under the chin rather than resampling the small eye highlights.
+    let dy = if display && stage > 1 && front && dy >= -23 {
+        let k = (((dx.abs() - 18) as f32) / 7.).clamp(0., 1.);
+        round(-9. + (dy + 9) as f32 * k)
+    } else {
+        dy
     };
     c.location(x + dx, y + dy, side, 5);
     if display {
@@ -360,7 +382,7 @@ pub(super) fn draw(
         c.rect(x, y - 1, 1, 3, p[4]);
         c.rect(x, y, 1, 1, WHITE);
     }
-    sprite(c, id, p, t);
+    evolution::fairy(c, id, stage, t);
     c.reset();
 }
 
@@ -371,7 +393,7 @@ mod tests {
     #[test]
     fn independent_companions_have_animated_transparent_portraits() {
         let mut icons = std::collections::HashSet::new();
-        for id in 1..=12 {
+        for id in 1..=36 {
             assert!(icons.insert(icon(id)));
             assert_ne!(portrait(id, 0.), portrait(id, 0.45));
             for frame in 0..96 {
@@ -385,14 +407,14 @@ mod tests {
                 }
             }
         }
-        for id in [0, 13, 255] {
+        for id in [0, 37, 255] {
             assert!(icon(id).iter().all(|&v| v == 0));
         }
     }
 
     #[test]
     fn companion_orbits_leave_the_face_and_outer_border_clear() {
-        for id in 1..=12 {
+        for id in 1..=36 {
             for step in 0..96 {
                 let t = step as f32 / 16.;
                 let mut c = Image::blank(80, 64);
@@ -428,19 +450,26 @@ mod tests {
     #[test]
     fn battle_companions_stay_behind_their_own_captain() {
         for team in 0..2 {
-            for id in 0..=17 {
-                let mut c = Image::blank(120, 80);
-                draw(&mut c, id, (60, 70), team, 0.25, false, true);
-                assert!(c.rgba.iter().all(|&v| v == 0));
-                draw(&mut c, id, (60, 70), team, 0.25, false, false);
-                assert_eq!(c.rgba.iter().any(|&v| v != 0), (1..=12).contains(&id));
-                for (i, p) in c.rgba.chunks_exact(4).enumerate() {
-                    if p[3] != 0 {
-                        assert!(if team == 0 {
-                            i % 120 < 46
-                        } else {
-                            i % 120 > 73
-                        });
+            for id in 0..=37 {
+                for step in 0..48 {
+                    let t = step as f32 / 8.;
+                    let mut c = Image::blank(120, 80);
+                    draw(&mut c, id, (60, 70), team, t, false, true);
+                    assert!(c.rgba.iter().all(|&v| v == 0));
+                    draw(&mut c, id, (60, 70), team, t, false, false);
+                    assert_eq!(c.rgba.iter().any(|&v| v != 0), (1..=36).contains(&id));
+                    for (i, p) in c.rgba.chunks_exact(4).enumerate() {
+                        if p[3] != 0 {
+                            assert!(
+                                if team == 0 {
+                                    i % 120 < 46
+                                } else {
+                                    i % 120 > 73
+                                },
+                                "pet {id} at {t} x={} team {team}",
+                                i % 120
+                            );
+                        }
                     }
                 }
             }

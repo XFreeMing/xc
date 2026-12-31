@@ -1,4 +1,4 @@
-// node desktop/qa/battle-preview.cjs [2|3] [--squad|--skins|--fairies|--beasts]   (Node, sharp 0.35+, rustc)
+// node desktop/qa/battle-preview.cjs [2|3] [--squad|--skins|--fairies|--beasts|--evolution] (Node, sharp 0.35+, rustc)
 // No Cargo build. Render the same 480x132 RGBA frames the game receives.
 'use strict';
 const assert = require('node:assert/strict');
@@ -10,7 +10,8 @@ const { homedir } = require('node:os');
 const bundled = path.join(homedir(), '.cache', 'codex-runtimes', 'codex-primary-runtime',
   'dependencies', 'node', 'node_modules', 'sharp');
 const sharp = require(fs.existsSync(bundled) ? bundled : 'sharp');
-const beasts = process.argv.includes('--beasts');
+const evolution = process.argv.includes('--evolution');
+const beasts = evolution || process.argv.includes('--beasts');
 const fairies = !beasts && process.argv.includes('--fairies');
 const skins = !beasts && (fairies || process.argv.includes('--skins'));
 const squad = beasts || skins || process.argv.includes('--squad');
@@ -19,13 +20,14 @@ assert([2, 3].includes(scale), 'Choose integer scale 2 or 3');
 
 const width = 480, height = 132, frameBytes = width * height * 4;
 const delay = 40, beat = 940, intro = squad && !beasts ? 54 : 0, lead = 370 + intro * delay;
-const count = beasts ? 161 : 90 + intro;
+const count = evolution ? 185 : beasts ? 161 : 90 + intro;
 const beats = [[0, 0], [1, 1], [2, 0]];
-if (beasts) beats.push([0, 1], [1, 2], [2, 1]);
+if (evolution) beats.splice(2,1,[0,0],[1,1],[0,0],[1,1],[2,0]);
+else if (beasts) beats.push([0, 1], [1, 2], [2, 1]);
 const flight = 75;
 const orbit = 133;
 const raw = { width, height: height * count, channels: 4 };
-const name = beasts ? 'beasts' : fairies ? 'fairies' : skins ? 'skins' : squad ? 'squad' : 'battle';
+const name = evolution ? 'evolution' : beasts ? 'beasts' : fairies ? 'fairies' : skins ? 'skins' : squad ? 'squad' : 'battle';
 const gifName = path.join(__dirname, name + '-preview.gif');
 const sheetName = path.join(__dirname, name + '-keyframes.png');
 
@@ -57,7 +59,12 @@ fn main() -> io::Result<()> {
             hands[0].resize(n, 0);
             hands[1].resize(n, 1);
             if ${skins || beasts} {
-                let styles: art::Styles = if ${beasts} && elapsed >= ${beat*3} {
+                let styles: art::Styles = if ${evolution} {
+                    let stage=1 + (elapsed.max(0)/${beat*2}).min(2) as u8;
+                    let dragon=art::companion_form(9,stage);
+                    let fox=art::companion_form(2,stage);
+                    [[[1,1,dragon],[5,9,0],[1,12,0],[4,4,0]], [[5,10,fox],[6,6,0],[2,11,0],[5,15,0]]]
+                } else if ${beasts} && elapsed >= ${beat*3} {
                     hands[0].fill(1);
                     hands[1].fill(2);
                     [[[3,3,11],[5,5,0],[3,8,0],[4,14,0]], [[6,6,12],[1,12,0],[7,7,0],[2,2,0]]]
@@ -79,7 +86,14 @@ fn main() -> io::Result<()> {
         assert!(frame.chunks_exact(4).all(|p| p[3] == 255));
         output.write_all(&frame)?;
     }
-    if ${beasts} {
+    if ${evolution} {
+        for id in [9,10,11,12,1,2,3,4,5,6,7,8] {
+            for stage in 1..=3 {
+                let form=art::companion_form(id,stage);
+                output.write_all(&art::companion(form,0.17))?;
+            }
+        }
+    } else if ${beasts} {
         for sample in 0..${flight} {
             for id in 9..=12 {
                 output.write_all(&art::companion(id, sample as f32*0.04))?;
@@ -114,7 +128,7 @@ fn main() -> io::Result<()> {
       '--crate-name', 'frames', '-', '-o', exe], { cwd: __dirname, input: source, windowsHide: true });
     if (build.error) throw build.error;
     assert.equal(build.status, 0, build.stderr.toString());
-    const totalBytes=count*frameBytes+(beasts ? flight*4*40*40*4 : fairies ? 8*4*(80*64*(orbit+1)+40*40) : skins ? 9*4*(80*64+4*40*40):0);
+    const totalBytes=count*frameBytes+(evolution ? 36*40*40*4 : beasts ? flight*4*40*40*4 : fairies ? 8*4*(80*64*(orbit+1)+40*40) : skins ? 9*4*(80*64+4*40*40):0);
     const run = spawnSync(exe, [], { cwd: scratch, windowsHide: true, maxBuffer: totalBytes + 4096 });
     if (run.error) throw run.error;
     assert.equal(run.status, 0, run.stderr.toString());
@@ -217,10 +231,46 @@ async function guardians(data) {
   fs.writeFileSync(path.join(__dirname,'beasts-companions.gif'),gif);
 }
 
+// Each column of the atlas follows one family. Light diamonds indicate the stage.
+async function evolutionSheet(data) {
+  const w=328, h=328, rgb=Buffer.alloc(w*h*3,Buffer.from([16,15,38]));
+  function dot(x,y,c) {
+    const at=(y*w+x)*3;
+    rgb[at]=(c>>16)&255; rgb[at+1]=(c>>8)&255; rgb[at+2]=c&255;
+  }
+  for(let i=0;i<12;i++) {
+    const left=(i%2)*164, top=Math.floor(i/2)*54;
+    for(let j=0;j<3;j++) {
+      const x0=left+1+j*54, y0=top+2;
+      const accent=[0x70cbdc,0xd2a8ff,0xffca60][j];
+      for(let y=0;y<54;y++)for(let x=0;x<54;x++){
+        const dx=x-26,dy=y-24;
+        let color=0x100f26;
+        if(x>0 && x<53 && y>0 && y<53 && Math.abs(dx)+Math.abs(y-26)<49) {
+          const l=Math.round(23*Math.max(0,1-(dx*dx+dy*dy)/610));
+          color=[0x172042,0x251c49,0x321e3b][j]+l*0x010102;
+          if(y===1 && x>20 && x<32) color=accent;
+        }
+        if(x>=6&&x<46&&y>=4&&y<44) {
+          const src=(((i*3+j)*40+y-4)*40+x-6)*4;
+          if(data[src+3]) color=data.readUIntBE(src,3);
+        }
+        dot(x0+x,y0+y,color);
+      }
+      for(let p=0;p<=j;p++)for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){
+        if(Math.abs(dx)+Math.abs(dy)<=2)dot(x0+26+p*8-j*4+dx,y0+48+dy,dy<0?0xfff7e0:accent);
+      }
+    }
+  }
+  await sharp(rgb,{raw:{width:w,height:h,channels:3}})
+    .resize({width:w*4,kernel:'nearest'}).png().toFile(path.join(__dirname,'evolution-catalog.png'));
+}
+
 async function main() {
   const output = render();
   const frames = output.subarray(0, count * frameBytes);
-  if (beasts) await guardians(output.subarray(frames.length));
+  if (evolution) await evolutionSheet(output.subarray(frames.length));
+  else if (beasts) await guardians(output.subarray(frames.length));
   if (skins) {
     const tiles = [];
     let start = frames.length;

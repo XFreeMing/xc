@@ -85,6 +85,64 @@ pub fn price(slot: usize, id: u8) -> Option<i64> {
         .copied()
 }
 
+pub const STAGES: [&str; 3] = ["初遇", "觉醒", "神话"];
+pub fn evolution_cost(stage: u8) -> Option<i64> {
+    match stage {
+        2 => Some(30),
+        3 => Some(60),
+        _ => None,
+    }
+}
+
+// The first form shares its name with the species. Further forms have their
+// own display names, but never become independent items in the inventory.
+const FORMS: [[&str; 2]; 12] = [
+    ["绯蕾花灵", "金莲花神"],
+    ["焰尾灵狐", "九尾天狐"],
+    ["星环使者", "银河星君"],
+    ["逐风灵雀", "霓羽神鸟"],
+    ["弦月灵兔", "桂宫金兔"],
+    ["铃音灵猫", "星印天猫"],
+    ["泡泡灵鲸", "沧海云鲸"],
+    ["幻影灵蝶", "流光蝶后"],
+    ["霆光青龙", "金霄苍龙"],
+    ["霜锋白虎", "星芒圣虎"],
+    ["红莲朱雀", "鎏金神凰"],
+    ["冰魄玄武", "玄冥帝君"],
+];
+const MOVES: [[&str; 3]; 12] = [
+    ["藤花飞舞", "绯花绽放", "金莲万华"],
+    ["桃雪飞星", "灵焰追影", "九尾流火"],
+    ["星芒闪烁", "星环回旋", "流星天雨"],
+    ["翠羽轻旋", "破空风刃", "七彩翎阵"],
+    ["玉兔捣药", "弯月飞轮", "金月当空"],
+    ["粉爪突袭", "铃音回响", "星印神爪"],
+    ["水花跃击", "泡影之歌", "鲸落千浪"],
+    ["蝶舞花间", "紫蝶幻影", "流光蝶阵"],
+    ["苍龙引雷", "碧霄雷动", "金龙天罚"],
+    ["裂空三爪", "霜刃破空", "星辉十字斩"],
+    ["焚天火羽", "红莲业火", "凤舞九天"],
+    ["玄甲镇潮", "冰晶裂阵", "玄冥星潮"],
+];
+pub fn form_name(id: u8, form: u8) -> &'static str {
+    if id == 0 || form == 1 {
+        NAMES[2][id as usize]
+    } else {
+        FORMS[id as usize - 1][form as usize - 2]
+    }
+}
+pub fn move_name(id: u8, form: u8) -> &'static str {
+    MOVES[id as usize - 1][form as usize - 1]
+}
+pub fn form_color(id: u8, form: u8) -> u32 {
+    let base = COMPANIONS[id as usize];
+    match form {
+        2 => mix(base, 0xccacff, 110),
+        3 => 0xffdc83,
+        _ => base,
+    }
+}
+
 pub struct Fitting {
     pub player: i64,
     pub origin: (Screen, usize),
@@ -92,6 +150,7 @@ pub struct Fitting {
     pub slot: usize,
     pub tab: usize,
     pub trial: [u8; 3],
+    pub form: u8,
     pub closeup: bool,
     pub duel: Option<f64>,
     pub arena: Pixels,
@@ -110,6 +169,7 @@ impl Fitting {
             player: p.id,
             origin,
             trial: items.style,
+            form: items.forms[items.style[2] as usize],
             closeup: false,
             duel: None,
             arena: Pixels::new(),
@@ -128,11 +188,45 @@ impl Fitting {
     pub fn id(&self) -> u8 {
         self.trial[self.slot]
     }
+    pub fn select_item(&mut self, id: u8) {
+        self.trial[self.slot] = id;
+        if self.slot == 2 {
+            self.form = self.items.forms[id as usize];
+        }
+    }
+    pub fn partner_selected(&self) -> bool {
+        self.slot == 2 && self.id() != 0
+    }
+    pub fn level(&self) -> u8 {
+        self.items.levels[self.trial[2] as usize]
+    }
+    pub fn prerequisite(&self) -> Option<u8> {
+        (self.partner_selected() && self.form > self.level() + 1).then(|| self.level() + 1)
+    }
+    pub fn display_style(&self) -> [u8; 3] {
+        let [weapon, clothes, companion] = self.trial;
+        [weapon, clothes, art::companion_form(companion, self.form)]
+    }
+    pub fn accent(&self) -> u32 {
+        if self.partner_selected() {
+            form_color(self.id(), self.form)
+        } else {
+            gem(self.slot, self.id())
+        }
+    }
     pub fn name(&self) -> &'static str {
-        NAMES[self.slot][self.id() as usize]
+        if self.partner_selected() {
+            form_name(self.id(), self.form)
+        } else {
+            NAMES[self.slot][self.id() as usize]
+        }
     }
     pub fn cost(&self) -> i64 {
-        price(self.slot, self.id()).unwrap()
+        if self.partner_selected() && self.form > 1 {
+            evolution_cost(self.form).unwrap()
+        } else {
+            price(self.slot, self.id()).unwrap()
+        }
     }
     pub fn category(&self) -> &'static str {
         if self.slot == 2 && self.id() >= 9 {
@@ -157,11 +251,11 @@ impl Fitting {
         self.closeup = slot == 2;
         if slot == 2 && !(first..=last).contains(&self.trial[2]) {
             let active = self.items.style[2];
-            self.trial[2] = if (first..=last).contains(&active) {
+            self.select_item(if (first..=last).contains(&active) {
                 active
             } else {
                 first
-            };
+            });
         }
         if tab == 2 && self.trial[1] < 9 {
             self.trial[1] = if self.items.style[1] >= 9 {
@@ -211,10 +305,15 @@ impl Fitting {
         }
     }
     pub fn owned(&self) -> bool {
-        self.items.owned[self.slot][self.id() as usize]
+        if self.partner_selected() {
+            self.form <= self.level()
+        } else {
+            self.items.owned[self.slot][self.id() as usize]
+        }
     }
     pub fn wearing(&self) -> bool {
         self.items.style[self.slot] == self.id()
+            && (!self.partner_selected() || self.items.forms[self.id() as usize] == self.form)
     }
     // Simulate a complete clash in the dressing room without borrowing the live game.
     pub fn demonstration(&mut self, age: f64) {
@@ -222,7 +321,7 @@ impl Fitting {
         let mut lineup = [[None; 4]; 2];
         let mut styles = [[[0; 3]; 4]; 2];
         lineup[side][0] = Some(self.avatar);
-        styles[side][0] = self.trial;
+        styles[side][0] = self.display_style();
         let k = self.shown_weapon();
         let mut hands = [vec![1; 3], vec![1; 3]];
         hands[side] = vec![k; 3];
@@ -245,7 +344,7 @@ impl Fitting {
         );
     }
     pub fn draw(&mut self, now: f32) {
-        let accent = gem(self.slot, self.id());
+        let accent = self.accent();
         let (shade, back) = if self.slot == 2 && self.id() > 0 {
             (accent, 2)
         } else if self.trial[1] >= 9 {
@@ -266,12 +365,19 @@ impl Fitting {
             );
         }
         if self.focus() {
-            self.model.set(40, 40, art::companion(self.id(), now));
+            self.model
+                .set(40, 40, art::companion(self.display_style()[2], now));
         } else {
             self.model.set(
                 80,
                 64,
-                art::model(self.avatar, self.team, self.trial, self.weapon, now),
+                art::model(
+                    self.avatar,
+                    self.team,
+                    self.display_style(),
+                    self.weapon,
+                    now,
+                ),
             );
         }
     }

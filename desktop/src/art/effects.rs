@@ -5,6 +5,8 @@ use std::f32::consts::{PI, TAU};
 
 const WHITE: Color = 0xffffee;
 const GOLD: Color = 0xffd66b;
+#[path = "summon.rs"]
+mod summon;
 
 // Shadow, saturated core, reflected light, incandescent edge.
 #[derive(Clone, Copy)]
@@ -34,6 +36,58 @@ const COLORS: [Dye; 20] = [
 
 fn dye(id: u8) -> Option<Dye> {
     COLORS.get(id.wrapping_sub(1) as usize).copied()
+}
+fn companion_dye(id: u8, stage: u8) -> Dye {
+    if stage == 1 {
+        return COLORS[(id + 7) as usize];
+    }
+    let [ink, shadow, coat, light, accent] = familiar::livery(id, stage);
+    match id {
+        2 | 5 => Dye(ink, shadow, accent, light),
+        6 | 8 | 12 => Dye(ink, coat, light, accent),
+        _ => Dye(ink, shadow, coat, light),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn all_forms_have_distinct_assists_and_settle_before_the_next_beat() {
+        let mut attacks = std::collections::HashSet::new();
+        let mut lineup: Lineup = [[None; 4]; 2];
+        lineup[0][0] = Some([0; 8]);
+        for id in 1..=12 {
+            for stage in 1..=3 {
+                let mut styles = [[[0; 3]; 4]; 2];
+                styles[0][0][2] = companion_form(id, stage);
+                assert_eq!(species(styles[0][0][2]), Some((id, stage)));
+                for frame in 0..=32 {
+                    let mut img = Image::blank(480, 132);
+                    Strike::new(0, 1, frame as f32 / 32.)
+                        .unwrap()
+                        .equipped(&styles, &lineup)
+                        .assist(&mut img, 0);
+                    assert!(
+                        img.rgba[..13 * 480 * 4].iter().all(|v| *v == 0),
+                        "cropped assist {id} stage {stage}, frame {frame}"
+                    );
+                    if frame == 0 || frame >= 29 {
+                        assert!(img.rgba.iter().all(|x| *x == 0));
+                    } else if frame == 11 {
+                        assert!(img.rgba.iter().any(|x| *x != 0));
+                        assert!(
+                            attacks.insert(img.rgba),
+                            "duplicate effect {id} stage {stage}"
+                        );
+                    }
+                }
+            }
+        }
+        for (id, stage) in [(0, 1), (1, 0), (13, 2), (12, 4), (255, 255)] {
+            assert_eq!(companion_form(id, stage), 0);
+        }
+    }
 }
 fn glint(c: &mut Image, x: i32, y: i32, r: i32, col: Color) {
     c.rect(x - r, y, 2 * r + 1, 1, col);
@@ -111,7 +165,7 @@ impl Strike {
         let mut p = PALETTES[side];
         if let Some(d) = dye(weapon)
             .or_else(|| dye(cloth))
-            .or_else(|| dye(pet.saturating_add(8)).filter(|_| pet != 0))
+            .or_else(|| species(pet).map(|(id, stage)| companion_dye(id, stage)))
         {
             p[1] = d.0;
             p[2] = d.0;
@@ -220,16 +274,21 @@ impl Strike {
     // This layer is behind every character. The summon starts above the
     // companion and converges with the weapon on the existing contact frame.
     pub(super) fn assist(self, c: &mut Image, side: usize) {
-        let id = self.looks[side][2];
-        if !(1..=12).contains(&id) || !(0.03..0.89).contains(&self.u) {
+        let Some((id, stage)) = species(self.looks[side][2]) else {
+            return;
+        };
+        if !(0.03..0.89).contains(&self.u) {
             return;
         }
-        let d = COLORS[(id + 7) as usize];
+        let d = companion_dye(id, stage);
         let s = dir(side);
         let x = HOME[side] - 30 * s;
         let length = (self.target() - x) * s;
         c.location(x, 0, side, 5);
         let charge = ramp(self.u, 0.04, 0.27);
+        if stage == 3 && charge > 0. && charge < 1. {
+            summon::halo(c, d, charge);
+        }
         if (0.01..1.).contains(&charge) {
             let r = round(30. - charge * 22.);
             for i in 0..12 {
@@ -246,9 +305,12 @@ impl Strike {
         let fly = ramp(self.u, 0.16, HIT);
         let fade = ramp(self.u, HIT, 0.88);
         if fly > 0. && fade < 1. {
-            if id < 9 {
+            if stage > 1 {
+                summon::awaken(c, id, stage, length, d, fly, fade);
+            }
+            if id < 9 && stage == 1 {
                 fairy(c, id + 8, length, d, fly, fade);
-            } else {
+            } else if id >= 9 {
                 match id {
                     9 => dragon(c, length, d, fly, fade),
                     10 => tiger(c, length, d, fly, fade),
