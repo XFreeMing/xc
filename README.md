@@ -2,6 +2,8 @@
 
 一个基于 Streamlit + SQLite 的虚词教学管理系统，帮助教师管理虚词用法、例句，生成试卷并导出为 Word 文档。
 
+希沃大屏上的双队抢答游戏见 [一字成军 · Rune Windows 桌面版](desktop/README.md)。[课堂使用说明](desktop/使用说明.txt) 包含建班、选手入队、拍照和兼容模式的操作步骤。
+
 ## 功能特性
 
 - **虚词用法管理**：CRUD 操作管理虚词用法（EmptyWordAction）

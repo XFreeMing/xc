@@ -1,209 +1,167 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
+"""按原文顺序将《虚词资料》转换为用法和例句，保留原文行号。"""
 
 import json
 import re
-from typing import Dict, List
+from collections import defaultdict
+from pathlib import Path
 
 
-def parse_markdown_to_json(filename: str = "虚词资料.md") -> Dict:
-    """
-    解析虚词资料Markdown文件，转换为JSON格式
+POS_MAP = {
+    "连词": "CONJUNCTION",
+    "副词": "ADVERB",
+    "介词": "PREPOSITION",
+    "代词": "PRONOUN",
+    "疑问代词": "PRONOUN",
+    "疑问副词": "ADVERB",
+    "动词": "VERB",
+    "名词": "NOUN",
+    "语气助词": "PARTICLE",
+    "句末语气词": "PARTICLE",
+    "句中语气词": "PARTICLE",
+    "语气词": "PARTICLE",
+    "形容词": "ADJECTIVE",
+    "助词": "AUXILIARY",
+    "复音虚词": "AUXILIARY",
+    "副音虚词": "AUXILIARY",
+    "兼词": "PRONOUN",
+    "指示代词": "PRONOUN",
+    "第三人称代词": "PRONOUN",
+    "形容词词尾": "PARTICLE",
+}
 
-    格式：
-    ## [汉字序号]、[虚词]
+# 键为（虚词、原始用法、原句），值为（从 0 起的出现次序、命题说明）。
+# 不用 Markdown 行号定位，避免增删前文后错标。两处都落在同一用法的
+# 对举句只出一道题，默认标前一处。测试按原文逐条核对全部 38 处复现。
+_GOVERN = "为国者无使为积威之所劫哉"
+_BLUE = "青，取之于蓝，而青于蓝"
+_RANK = "位卑则足羞，官盛则近谀"
+_TARGETS = {
+    ("乎", "相当于“于”", "生乎吾前，其闻道也固先乎吾。"): (
+        0, "取“生乎吾前”的“乎”，译为“在”。后一个“乎”译为“比”。"
+    ),
+    ("乃", "表示对事物范围的限制", "项王乃复引兵而东，至东城，乃有二十八骑。"): (
+        1, "取“乃有二十八骑”的“乃”，表示仅剩。前一个“乃”表承接。"
+    ),
+    ("为", "表治理", _GOVERN): (0, "取“为国”的“为”，意为治理。"),
+    ("为", "表被动", _GOVERN): (1, "取“为积威之所劫”的“为”，与“所”呼应。"),
+    ("为", "表对象", "谁为大王为此计者"): (
+        0, "取“为大王”的“为”，意为替。后一个“为”是动词。"
+    ),
+    ("焉", "句中语气词", "句读之不知，惑之不解，或师焉，或不焉"): (
+        0, "取“或师焉”的“焉”，对应资料标注的句中停顿。"
+    ),
+    ("于", "表处所/时间", _BLUE): (0, "取“取之于蓝”的“于”，意为从。"),
+    ("于", "表比较", _BLUE): (1, "取“青于蓝”的“于”，意为比。"),
+    ("于", "表对象", "当其欣于所遇，暂得于己"): (
+        0, "取“欣于所遇”的“于”，引出所欣喜的对象。"
+    ),
+    # 原资料将同一句分别列在顺承和并列下，未标明字位。依出现顺序
+    # 分配考点仅为命题约定，不断言两个“则”在语法上必然相异。
+    ("则", "表顺承", _RANK): (0, "原文未单标字位，约定取“位卑则足羞”的“则”考顺承。"),
+    ("则", "表并列", _RANK): (1, "原文未单标字位，约定取“官盛则近谀”的“则”考两句并列。"),
+    ("之", "承前指代", "五亩之宅，树之以桑"): (
+        1, "取“树之以桑”的“之”，指代前文的宅地。"
+    ),
+}
 
-    ### [词性]
 
-    1. [作用]:[意思]
-       - [对应例句]
-       - [对应例句]
-    """
+def _source_path(filename: str) -> Path:
+    path = Path(filename)
+    if path == Path("虚词资料.md") and not path.exists():
+        return Path(__file__).with_name(path.name)
+    return path
 
-    with open(filename, "r", encoding="utf-8") as f:
-        content = f.read()
 
-    # 虚词映射表
-    word_map = {
-        "一": "而",
-        "二": "何",
-        "三": "乎",
-        "四": "乃",
-        "五": "其",
-        "六": "且",
-        "七": "若",
-        "八": "所",
-        "九": "为",
-        "十": "焉",
-        "十一": "也",
-        "十二": "以",
-        "十三": "因",
-        "十四": "于",
-        "十五": "与",
-        "十六": "则",
-        "十七": "者",
-        "十八": "之",
+def _example(sentence: str, action: dict, number: int, line: int) -> dict:
+    word = action["emptyWord"]
+    indices = [i for i, char in enumerate(sentence) if char == word]
+    if not indices:
+        raise ValueError(f"第 {line} 行例句找不到考查字“{word}”：{sentence}")
+
+    occurrence, note = _TARGETS.get(
+        (word, action["action"], sentence),
+        (0, f"原资料列为同一用法，取前一个“{word}”。"),
+    )
+    result = {
+        "id": number,
+        "sentence": sentence,
+        "emptyWord": word,
+        "actionId": action["id"],
+        "targetIndex": indices[occurrence],
+        "sourceLine": line,
     }
+    if len(indices) > 1:
+        result["targetNote"] = note
+    return result
 
-    # 词性枚举映射
-    pos_map = {
-        "连词": "CONJUNCTION",
-        "副词": "ADVERB",
-        "介词": "PREPOSITION",
-        "代词": "PRONOUN",
-        "疑问代词": "PRONOUN",
-        "疑问副词": "ADVERB",
-        "动词": "VERB",
-        "名词": "NOUN",
-        "语气助词": "PARTICLE",
-        "句末语气词": "PARTICLE",
-        "句中语气词": "PARTICLE",
-        "语气词": "PARTICLE",
-        "形容词": "ADJECTIVE",
-        "助词": "AUXILIARY",
-        "复音虚词": "AUXILIARY",
-        "副音虚词": "AUXILIARY",
-        "兼词": "PRONOUN",
-        "指示代词": "PRONOUN",
-        "第三人称代词": "PRONOUN",
-        "形容词词尾": "PARTICLE",
-    }
 
-    empty_word_actions = []
-    example_sentences = []
+def parse_markdown_to_json(filename: str = "虚词资料.md") -> dict:
+    """sourceLine 从 1 起。targetIndex 从 0 起，按 Unicode 码点计入标点。"""
+    actions = []
+    examples = []
+    targets = defaultdict(list)
+    word = pos = ""
+    action = None
 
-    action_id = 1
-    sentence_id = 1
-
-    # 跳过开头的标题行 (# 虚词资料)
-    # 按双井号分割每个虚词
-    sections = re.split(r"^##\s+", content, flags=re.MULTILINE)
-
-    for section in sections:
-        # 跳过第一个可能包含文件标题的部分
-        if not re.match(r"([一二三四五六七八九十]+)、", section):
+    lines = _source_path(filename).read_text(encoding="utf-8-sig").splitlines()
+    for line_no, raw in enumerate(lines, 1):
+        text = raw.strip()
+        if not text or text == "---" or text.startswith("# "):
             continue
-        # 提取虚词序号和名称
-        # 格式：一、而
-        title_match = re.match(
-            r"([一二三四五六七八九十]+)、(.+)", section.split("\n")[0]
-        )
-        if not title_match:
+        if section := re.fullmatch(r"##\s+[一二三四五六七八九十]+、\s*(\S)", text):
+            word = section[1]
+            pos = ""
+            action = None
+        elif word and text.startswith("### "):
+            pos = text[4:].strip()
+            action = None
+        elif pos and (usage := re.fullmatch(r"\d+\.\s*(.+)", text)):
+            # 只在第一个全角或半角冒号处分开。无冒号、冒号后空白都保留用法。
+            parts = re.split(r"[:：]", usage[1], maxsplit=1)
+            label = parts[0].strip()
+            if not label:
+                raise ValueError(f"第 {line_no} 行缺少用法名称")
+            action = {
+                "id": len(actions) + 1,
+                "emptyWord": word,
+                "partOfSpeech": POS_MAP.get(pos, pos.upper()),
+                "action": label,
+                "translation": parts[1].strip() if len(parts) > 1 else "",
+                "posName": pos,
+                "sourceLine": line_no,
+            }
+            actions.append(action)
+        elif action and (bullet := re.fullmatch(r"-\s*(.+)", text)):
+            sentence = bullet[1].strip()
+            example = _example(sentence, action, len(examples) + 1, line_no)
+            examples.append(example)
+            targets[word, sentence, example["targetIndex"]].append(example)
+        else:
+            raise ValueError(f"第 {line_no} 行无法归入虚词、词性、用法或例句：{text}")
+
+    # 相同原句可能考查不同的字，只有同一字位的不同用法才互相冲突。
+    for group in targets.values():
+        if len(group) == 1:
             continue
+        entries = (actions[item["actionId"] - 1] for item in group)
+        meanings = {(a["posName"], a["action"], a["translation"]) for a in entries}
+        if len(meanings) > 1:
+            lines = "、".join(str(item["sourceLine"]) for item in group)
+            for item in group:
+                item["ambiguous"] = True
+                item["targetNote"] = f"资料第 {lines} 行对同一字位给出不同用法，待核对。"
 
-        word_sequence = title_match.group(1)
-        word_name = word_map.get(word_sequence, "")
-
-        if not word_name:
-            continue
-
-        # 提取每个词性段落
-        # 格式：### 连词
-        pos_paragraphs = re.split(r"^###\s+(.+)$", section, flags=re.MULTILINE)
-
-        # re.split的返回值结构：[分割符前的部分, 分割符匹配的内容, 分割符后的内容, ...]
-        # 所以跳过第一个元素（标题），然后每两个元素组成一组（词性名+内容）
-        for i in range(1, len(pos_paragraphs), 2):
-            if i + 1 >= len(pos_paragraphs):
-                break
-
-            pos_name = pos_paragraphs[i].strip()
-            pos_content = pos_paragraphs[i + 1]
-
-            # 提取词性枚举
-            pos_enum = pos_map.get(pos_name, pos_name.upper())
-
-            # 提取用法段落
-            # 格式：
-            # 1. 并列：又
-            #    - 例句1
-            # 例句2
-            usage_pattern = r"(\d+)\.\s*([^:：\n]+)[:：]([^\n]+)"
-
-            for usage_match in re.finditer(usage_pattern, pos_content, re.MULTILINE):
-                usage_num = usage_match.group(1)
-                action_text = usage_match.group(2).strip()
-                translation = usage_match.group(3).strip()
-
-                # 获取该用法的全部内容（用于提取例句）
-                usage_start = usage_match.start()
-                # 查找下一个用法的位置
-                next_usage_match = re.search(
-                    r"\d+\.\s*", pos_content[usage_match.end() :]
-                )
-                if next_usage_match:
-                    usage_end = usage_match.end() + next_usage_match.start()
-                else:
-                    usage_end = len(pos_content)
-
-                usage_block = pos_content[usage_start:usage_end]
-
-                empty_word_actions.append(
-                    {
-                        "id": action_id,
-                        "emptyWord": word_name,
-                        "partOfSpeech": pos_enum,
-                        "action": action_text,
-                        "translation": translation,
-                    }
-                )
-
-                # 提取该用法下的例句
-                # 格式：- 例句文本
-                sentence_pattern = r"-\s*(.+?)(?=\n\s*-|\n\d+\.|\n###|$)"
-                sentences = re.findall(sentence_pattern, usage_block)
-
-                for sentence in sentences:
-                    sent = sentence.strip()
-                    if sent:
-                        example_sentences.append(
-                            {
-                                "id": sentence_id,
-                                "sentence": sent,
-                                "emptyWord": word_name,
-                                "actionId": action_id,
-                            }
-                        )
-                        sentence_id += 1
-
-                action_id += 1
-
-    return {
-        "emptyWordActions": empty_word_actions,
-        "exampleSentences": example_sentences,
-    }
+    return {"emptyWordActions": actions, "exampleSentences": examples}
 
 
 if __name__ == "__main__":
-    try:
-        # 解析文件
-        data = parse_markdown_to_json("虚词资料.md")
-
-        # 输出JSON
-        output_file = "虚词数据.json"
-        with open(output_file, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-
-        print(f"✓ 成功解析 {len(data['emptyWordActions'])} 个虚词用法")
-        print(f"✓ 成功解析 {len(data['exampleSentences'])} 个例句")
-        print(f"\n数据已保存到: {output_file}")
-
-        # 统计各虚词数量
-        from collections import Counter
-
-        word_counts = Counter(
-            action["emptyWord"] for action in data["emptyWordActions"]
-        )
-
-        print("\n各虚词用法统计:")
-        for word in sorted(word_counts.keys()):
-            print(f"  {word}: {word_counts[word]} 个用法")
-
-    except FileNotFoundError:
-        print(f"错误: 找不到文件 '虚词资料.md'")
-        print("请确保文件在当前目录")
-    except Exception as e:
-        print(f"错误: {e}")
-        import traceback
-
-        traceback.print_exc()
+    source = _source_path("虚词资料.md")
+    data = parse_markdown_to_json(source)
+    output = source.with_name("虚词数据.json")
+    contents = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    output.write_text(contents, encoding="utf-8", newline="\n")
+    print(
+        f"已生成 {output}，共 {len(data['emptyWordActions'])} 条用法、"
+        f"{len(data['exampleSentences'])} 条例句。"
+    )

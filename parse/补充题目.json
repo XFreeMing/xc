@@ -1,0 +1,342 @@
+[
+  {
+    "sentence": "于人为可讥。",
+    "emptyWord": "于",
+    "actionId": 134,
+    "targetIndex": 0,
+    "sourceNumbers": [
+      10
+    ],
+    "note": "“于人”指在别人看来。“于”引出评价的主体，可译为“对……来说”。"
+  },
+  {
+    "sentence": "嗟乎！师道之不传也久矣！",
+    "emptyWord": "也",
+    "actionId": 97,
+    "targetIndex": 8,
+    "sourceNumbers": [
+      30
+    ],
+    "note": "比资料中的短句多了“嗟乎”。“也”放在“师道之不传”后，表示句中停顿。"
+  },
+  {
+    "sentence": "均之二策，宁许以负秦曲",
+    "emptyWord": "之",
+    "actionId": 175,
+    "targetIndex": 1,
+    "sourceNumbers": [
+      37
+    ],
+    "note": "“均之二策”指权衡这两种办法。“之”指示下文的“二策”，意为“这”。"
+  },
+  {
+    "sentence": "天下熙熙，皆为利来；天下壤壤，皆为利往",
+    "emptyWord": "为",
+    "actionId": 75,
+    "targetIndex": 6,
+    "sourceNumbers": [
+      39
+    ],
+    "note": "“为利”意为为了利益。资料中写作“攘攘”，“壤壤”亦见《史记·货殖列传》，保留原字。"
+  },
+  {
+    "sentence": "天之苍苍，其正色邪？",
+    "emptyWord": "其",
+    "actionId": 45,
+    "targetIndex": 5,
+    "sourceNumbers": [
+      54
+    ],
+    "note": "下文接“其远而无所至极邪”。前后两个“其”构成选择问句，意为“是……还是……”。"
+  },
+  {
+    "sentence": "宋何罪之有？",
+    "emptyWord": "之",
+    "actionId": 179,
+    "targetIndex": 3,
+    "sourceNumbers": [
+      62
+    ],
+    "note": "“何罪”是“有”的宾语，提前到“有”前。“之”是宾语前置的标志。"
+  },
+  {
+    "sentence": "失其所与",
+    "emptyWord": "与",
+    "actionId": 146,
+    "targetIndex": 3,
+    "sourceNumbers": [
+      67
+    ],
+    "note": "全句为“失其所与，不知”。“与”是结交，“所与”指结交的盟友。"
+  },
+  {
+    "sentence": "不如须臾之所学也。",
+    "emptyWord": "所",
+    "actionId": 64,
+    "targetIndex": 5,
+    "sourceNumbers": [
+      78
+    ],
+    "note": "“所”与“学”组成名词性短语，“须臾之所学”指片刻间学到的东西。"
+  },
+  {
+    "sentence": "因击沛公于坐",
+    "emptyWord": "因",
+    "actionId": 124,
+    "targetIndex": 0,
+    "sourceNumbers": [
+      85
+    ],
+    "note": "下文接“杀之”。“因”意为趁此机会，指趁机在座位上攻击沛公。"
+  },
+  {
+    "sentence": "俯察品类之盛",
+    "emptyWord": "之",
+    "actionId": 180,
+    "targetIndex": 4,
+    "sourceNumbers": [
+      100
+    ],
+    "note": "节选自“仰观宇宙之大，俯察品类之盛”。依资料按定语后置处理，“品类之盛”指繁多的万物。"
+  },
+  {
+    "sentence": "与战胜而得者",
+    "emptyWord": "而",
+    "actionId": 6,
+    "targetIndex": 3,
+    "sourceNumbers": [
+      130
+    ],
+    "note": "上文为“较秦之所得”。“战胜”说明“得”的方式，意为通过战胜而获得。"
+  },
+  {
+    "sentence": "所以遣将守关者",
+    "emptyWord": "所",
+    "actionId": 66,
+    "targetIndex": 0,
+    "sourceNumbers": [
+      132
+    ],
+    "note": "“所以”合起来表示原因。下文解释派兵守关是为了防备盗贼和意外变故。"
+  },
+  {
+    "sentence": "爱其子，择师而教之；于其身也，则耻师焉。",
+    "emptyWord": "则",
+    "actionId": 155,
+    "targetIndex": 15,
+    "sourceNumbers": [
+      138
+    ],
+    "note": "两半句在资料中分列。为孩子择师，自己却以从师为耻，“则”表示转折。"
+  },
+  {
+    "sentence": "秦亦不以城予赵，赵亦终不予秦璧",
+    "emptyWord": "以",
+    "actionId": 100,
+    "targetIndex": 3,
+    "sourceNumbers": [
+      143
+    ],
+    "note": "资料只列前半句。“以城予赵”意为把城池给赵国，“以”引出被处置的城池。"
+  },
+  {
+    "sentence": "秦以攻取之外，小则获邑，大则得城。",
+    "emptyWord": "则",
+    "actionId": 158,
+    "targetIndex": 8,
+    "sourceNumbers": [
+      145
+    ],
+    "note": "资料只列“秦以攻取之外”。“小则……，大则……”并举两种情况，考查第一处“则”。"
+  },
+  {
+    "sentence": "而为秦人积威之所劫",
+    "emptyWord": "为",
+    "actionId": 74,
+    "targetIndex": 1,
+    "sourceNumbers": [
+      154
+    ],
+    "note": "“为……所……”是被动句式，意为被秦国长期积累的威势所胁迫。"
+  },
+  {
+    "sentence": "去时里正与裹头",
+    "emptyWord": "与",
+    "actionId": 142,
+    "targetIndex": 4,
+    "sourceNumbers": [
+      167
+    ],
+    "note": "“与”后省略代词，指里正替年轻的征人裹上头巾。"
+  },
+  {
+    "sentence": "遂与李及道士别",
+    "emptyWord": "与",
+    "actionId": 141,
+    "targetIndex": 1,
+    "sourceNumbers": [
+      190
+    ],
+    "note": "“与”引出告别的对象，意为“跟”。“及”连接李千户和道士。"
+  },
+  {
+    "sentence": "是时以大中丞抚吴者为魏之私人",
+    "emptyWord": "为",
+    "actionId": 70,
+    "targetIndex": 9,
+    "sourceNumbers": [
+      200
+    ],
+    "note": "“以大中丞抚吴者”是主语，“为魏之私人”指是魏忠贤的亲信。"
+  },
+  {
+    "sentence": "衡善机巧，尤致思于天文阴阳历算",
+    "emptyWord": "于",
+    "actionId": 134,
+    "targetIndex": 8,
+    "sourceNumbers": [
+      206
+    ],
+    "note": "“于”引出张衡特别用心钻研的方面，意为“对、对于”。"
+  },
+  {
+    "sentence": "顷之",
+    "emptyWord": "之",
+    "actionId": 181,
+    "targetIndex": 1,
+    "sourceNumbers": [
+      209
+    ],
+    "note": "“顷之”意为过了一会儿，“之”放在时间词后凑足音节。"
+  },
+  {
+    "sentence": "岂敢盘桓，有所希冀！",
+    "emptyWord": "所",
+    "actionId": 64,
+    "targetIndex": 6,
+    "sourceNumbers": [
+      221
+    ],
+    "note": "资料前文还有“过蒙拔擢，宠命优渥”。“所希冀”指所企求的东西。"
+  },
+  {
+    "sentence": "吾王庶几无疾病与",
+    "emptyWord": "与",
+    "actionId": 152,
+    "targetIndex": 7,
+    "sourceNumbers": [
+      223
+    ],
+    "note": "句末“与”通“欤”，表示疑问，可译为“吧、吗”。"
+  },
+  {
+    "sentence": "然此可为智者道，难为俗人言也",
+    "emptyWord": "为",
+    "actionId": 77,
+    "targetIndex": 3,
+    "sourceNumbers": [
+      250
+    ],
+    "note": "第一处“为”引出说话的对象。“为智者道”指向明智的人讲述。"
+  },
+  {
+    "sentence": "秦人拱手而取西河之外",
+    "emptyWord": "而",
+    "actionId": 6,
+    "targetIndex": 4,
+    "sourceNumbers": [
+      252
+    ],
+    "note": "资料句首另有“于是”。“拱手”表示“取”时的状态，形容不费力气。"
+  },
+  {
+    "sentence": "故燕王欲结于君",
+    "emptyWord": "于",
+    "actionId": 137,
+    "targetIndex": 5,
+    "sourceNumbers": [
+      254
+    ],
+    "note": "资料中的短句省去“故”。“结于君”意为同您结交。"
+  },
+  {
+    "sentence": "与嬴而不助五国也",
+    "emptyWord": "与",
+    "actionId": 146,
+    "targetIndex": 0,
+    "sourceNumbers": [
+      262
+    ],
+    "note": "原句“羸”据《六国论》和资料订为“嬴”，指嬴姓的秦国。“与嬴”意为亲附秦国。"
+  },
+  {
+    "sentence": "若使烛之武见秦君，师必退",
+    "emptyWord": "若",
+    "actionId": 58,
+    "targetIndex": 0,
+    "sourceNumbers": [
+      275
+    ],
+    "note": "原句“见秦师”据《烛之武退秦师》和资料订为“见秦君”。“若使”表示假设。"
+  },
+  {
+    "sentence": "仰观宇宙之大",
+    "emptyWord": "之",
+    "actionId": 180,
+    "targetIndex": 4,
+    "sourceNumbers": [
+      290
+    ],
+    "note": "与“俯察品类之盛”相对。依资料按定语后置处理，“宇宙之大”指广大的宇宙。"
+  },
+  {
+    "sentence": "若民，则无恒产，因无恒心。",
+    "emptyWord": "若",
+    "actionId": 60,
+    "targetIndex": 0,
+    "sourceNumbers": [
+      350
+    ],
+    "note": "原句末尾“无恒产”据《齐桓晋文之事》和资料订为“无恒心”。“若民”意为至于百姓。"
+  },
+  {
+    "sentence": "欲速则不达",
+    "emptyWord": "则",
+    "actionId": 155,
+    "targetIndex": 2,
+    "sourceNumbers": [
+      351
+    ],
+    "note": "“欲速”与“不达”形成反差，急于求快，反而达不到目的。“则”表转折。"
+  },
+  {
+    "sentence": "若潜师以来，国可得也",
+    "emptyWord": "若",
+    "actionId": 58,
+    "targetIndex": 0,
+    "sourceNumbers": [
+      357
+    ],
+    "note": "“若”引出假设，意为如果秘密派军队前来。"
+  },
+  {
+    "sentence": "燕雀安知鸿鹄之志",
+    "emptyWord": "之",
+    "actionId": 177,
+    "targetIndex": 6,
+    "sourceNumbers": [
+      360
+    ],
+    "note": "这里节取“燕雀安知鸿鹄之志哉”。“之”连接“鸿鹄”和“志”，意为“的”。"
+  },
+  {
+    "sentence": "高者抑之，下者举之",
+    "emptyWord": "者",
+    "actionId": 165,
+    "targetIndex": 1,
+    "sourceNumbers": [
+      377
+    ],
+    "note": "第一处“者”与“高”组成名词性短语，指高的部分，和“下者”相对。"
+  }
+]

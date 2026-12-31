@@ -611,198 +611,105 @@ class Database:
                 )
         print(f"成功导入 {len(final_sentences_dict)} 个去重后的句子")
 
-    # 初始化数据（从JSON导入）
-    def import_from_json(self, json_file: str):
-        """从JSON文件导入数据"""
-        print("暂时跳过 JSON 数据导入（数据文件缺失）")
-        return
-        # 原有的导入逻辑暂时注释掉
-        """
-        import re
+    def import_from_json(self, json_file: Optional[str] = None):
+        """按完整原句、虚词和用法增量导入，保留已有记录及其本地编号。"""
+        if json_file is None:
+            from pathlib import Path
 
-        def normalize_text(text):
-            # 去除所有空白和标点符号
-            return re.sub(r"[^\w\u4e00-\u9fa5]", "", text)
-
-        with open(json_file, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        
-        # ... (rest of the code)
-        """
+            json_file = Path(__file__).parent / "parse" / "虚词数据.json"
+        with open(json_file, encoding="utf-8-sig") as source:
+            data = json.load(source)
 
         with self.get_connection() as conn:
-            cursor = conn.cursor()
+            # 两个导入进程不能同时读到「尚不存在」并各自插入一份。
+            conn.execute("PRAGMA foreign_keys = ON")
+            conn.execute("BEGIN IMMEDIATE")
 
-            # 1. 导入 emptyWordActions（虚词定义）
-            for ewa in data["emptyWordActions"]:
-                cursor.execute(
-                    """
-                    INSERT OR IGNORE INTO empty_word_action (id, empty_word, part_of_speech, action, translation)
-                    VALUES (?, ?, ?, ?, ?)
-                """,
-                    (
-                        ewa["id"],
-                        ewa["emptyWord"],
-                        ewa["partOfSpeech"],
-                        ewa["action"],
-                        ewa.get("translation", ""),
-                    ),
+            # 文件内的编号只用于关联。现有库可能在相同编号上有其他手工用法。
+            actions = {}
+            for entry in data["emptyWordActions"]:
+                source_id = entry["id"]
+                if source_id in actions:
+                    raise ValueError(f"重复的用法编号 {source_id}")
+                key = (
+                    entry["emptyWord"],
+                    entry["partOfSpeech"],
+                    entry["action"],
+                    entry.get("translation") or "",
                 )
-
-            # 添加一个默认的 UNKNOWN 动作，ID 0
-            cursor.execute(
-                """
-                INSERT OR IGNORE INTO empty_word_action (id, empty_word, part_of_speech, action, translation)
-                VALUES (0, 'UNKNOWN', 'UNKNOWN', '待补充', '')
-                """
-            )
-
-            # 2. 获取所有现有句子（已从markdown导入），构建 normalized -> id 映射
-            cursor.execute("SELECT id, sentence FROM sentence")
-            sentence_rows = cursor.fetchall()
-            sentence_map = {
-                normalize_text(row["sentence"]): row["id"] for row in sentence_rows
-            }
-            existing_sentences_set = set(sentence_map.keys())
-
-            # 3. 导入 JSON 中的 exampleSentences (已知配置的句子)
-            # 同时记录哪些句子已经被配置了
-            configured_sentences_set = set()
-
-            for es in data["exampleSentences"]:
-                normalized_sentence = normalize_text(es["sentence"])
-
-                # 尝试查找句子ID
-                sentence_id = None
-
-                # 1. 精确匹配
-                if normalized_sentence in sentence_map:
-                    sentence_id = sentence_map[normalized_sentence]
-                else:
-                    # 2. 尝试模糊匹配/包含匹配
-                    # 遍历所有现有句子，检查 JSON 句子是否是现有句子的子集
-                    # 或者现有句子是 JSON 句子的子集（如果是后者，可能需要更新数据库，但简单起见我们优先保留已有的长句子）
-
-                    best_match_id = None
-                    best_match_len = 0
-
-                    for existing_norm, existing_id in sentence_map.items():
-                        # Case A: JSON 句子是现有句子的子集 (e.g. JSON="仰观宇宙", DB="仰观宇宙之大")
-                        if normalized_sentence in existing_norm:
-                            # 找到了一个父句子，使用这个父句子ID
-                            sentence_id = existing_id
-                            break
-
-                        # Case B: 现有句子是 JSON 句子的子集 (e.g. JSON="仰观宇宙之大", DB="仰观宇宙")
-                        # 这种情况比较少见，因为我们已经导入了最完整的 Markdown 数据
-                        # 但如果发生了，我们可以认为匹配上了，但继续使用数据库里的那个（为了ID稳定性）
-                        if existing_norm in normalized_sentence:
-                            # 找到了一个子句子，暂时记录下来，如果没找到父句子，就用这个
-                            if len(existing_norm) > best_match_len:
-                                best_match_id = existing_id
-                                best_match_len = len(existing_norm)
-
-                    if not sentence_id and best_match_id:
-                        sentence_id = best_match_id
-
-                    if not sentence_id:
-                        # 3. 确实找不到，且没有包含关系
-                        # 策略修改：严格只使用 Markdown 中的句子，不从 JSON 插入新句子
-                        # print(f"Info: Skipping JSON-only sentence (not in markdown): {es['sentence']}")
-                        pass
-
-                # 记录配置
-                if sentence_id:
-                    # 获取该ID对应的标准化文本（可能是长句子的）
-                    cursor.execute(
-                        "SELECT sentence FROM sentence WHERE id = ?", (sentence_id,)
-                    )
-                    row = cursor.fetchone()
-                    if row:
-                        actual_sentence = row[0]
-                        configured_sentences_set.add(normalize_text(actual_sentence))
-
-                    cursor.execute(
-                        """
-                        INSERT OR IGNORE INTO example_sentence (id, sentence_id, empty_word)
-                        VALUES (?, ?, ?)
+                existing = conn.execute(
+                    """
+                    SELECT id FROM empty_word_action
+                    WHERE empty_word = ? AND part_of_speech = ?
+                      AND action = ? AND COALESCE(translation, '') = ?
+                    ORDER BY id LIMIT 1
                     """,
-                        (es["id"], sentence_id, es["emptyWord"]),
-                    )
+                    key,
+                ).fetchone()
+                if existing:
+                    action_id = existing["id"]
+                else:
+                    action_id = conn.execute(
+                        """
+                        INSERT INTO empty_word_action
+                            (empty_word, part_of_speech, action, translation)
+                        VALUES (?, ?, ?, ?)
+                        """,
+                        key,
+                    ).lastrowid
+                actions[source_id] = (entry["emptyWord"], action_id)
 
-                # 创建句子-用法关联
-                cursor.execute(
+            for example in data["exampleSentences"]:
+                text, word = example["sentence"], example["emptyWord"]
+                source_id = example["actionId"]
+                if source_id not in actions or actions[source_id][0] != word:
+                    raise ValueError(f"例句“{text}”的用法编号 {source_id} 与“{word}”不符")
+                if not word or word not in text:
+                    raise ValueError(f"例句“{text}”中找不到“{word}”")
+                action_id = actions[source_id][1]
+
+                # 不用包含关系合并长短句，也不替换手工设置的序号、标签。
+                sentence = conn.execute(
+                    "SELECT id FROM sentence WHERE sentence = ?", (text,)
+                ).fetchone()
+                if sentence:
+                    sentence_id = sentence["id"]
+                else:
+                    sentence_id = conn.execute(
+                        "INSERT INTO sentence (sentence, nos, tags) VALUES (?, '', '')",
+                        (text,),
+                    ).lastrowid
+
+                # 旧数据可能只在关联表里记录用法。该表的 sentence_id 指向
+                # example_sentence.id，而非基础表 sentence.id。
+                existing = conn.execute(
                     """
-                    INSERT OR IGNORE INTO sentence_action (sentence_id, action_id)
-                    VALUES (?, ?)
-                """,
-                    (es["id"], es["actionId"]),
+                    SELECT es.id, sa.action_id AS linked
+                    FROM example_sentence AS es
+                    LEFT JOIN sentence_action AS sa
+                      ON sa.sentence_id = es.id AND sa.action_id = ?
+                    WHERE es.sentence_id = ? AND es.empty_word = ?
+                      AND (es.action_id = ? OR sa.action_id IS NOT NULL)
+                    ORDER BY sa.action_id IS NOT NULL DESC, es.id LIMIT 1
+                    """,
+                    (action_id, sentence_id, word, action_id),
+                ).fetchone()
+                if existing:
+                    if existing["linked"] is not None:
+                        continue
+                    example_id = existing["id"]
+                else:
+                    example_id = conn.execute(
+                        """
+                        INSERT INTO example_sentence (sentence_id, empty_word, action_id)
+                        VALUES (?, ?, ?)
+                        """,
+                        (sentence_id, word, action_id),
+                    ).lastrowid
+                conn.execute(
+                    "INSERT INTO sentence_action (sentence_id, action_id) VALUES (?, ?)",
+                    (example_id, action_id),
                 )
-
-            # 4. 遍历检查所有 MD 中的句子，找出未配置的句子
-            # 自动识别其中的虚词，并添加为默认配置（action_id=0）
-            EMPTY_WORDS = [
-                "而",
-                "何",
-                "乎",
-                "乃",
-                "其",
-                "且",
-                "若",
-                "所",
-                "为",
-                "焉",
-                "也",
-                "以",
-                "因",
-                "于",
-                "与",
-                "则",
-                "者",
-                "之",
-            ]
-
-            count_auto_added = 0
-            for row in sentence_rows:
-                original_text = row["sentence"]
-                norm_text = normalize_text(original_text)
-
-                if norm_text not in configured_sentences_set:
-                    # 这是一个未配置的句子
-                    # 自动检测包含哪些虚词
-                    found_words = []
-                    for word in EMPTY_WORDS:
-                        if word in original_text:
-                            found_words.append(word)
-
-                    if found_words:
-                        sentence_id = row["id"]
-                        print(
-                            f"Auto-configuring sentence: {original_text} -> Found: {found_words}"
-                        )
-
-                        for word in found_words:
-                            # 插入 example_sentence
-                            cursor.execute(
-                                "INSERT INTO example_sentence (sentence_id, empty_word) VALUES (?, ?)",
-                                (sentence_id, word),
-                            )
-                            es_id = cursor.lastrowid
-
-                            # 插入关联，使用默认ID 0
-                            cursor.execute(
-                                "INSERT INTO sentence_action (sentence_id, action_id) VALUES (?, 0)",
-                                (es_id,),
-                            )
-                        count_auto_added += 1
-                    else:
-                        print(
-                            f"Skipping sentence (no empty words found): {original_text}"
-                        )
-
-            print(
-                f"自动补充了 {count_auto_added} 个未配置句子的虚词记录（Action ID = 0）"
-            )
 
 
 if __name__ == "__main__":

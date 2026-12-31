@@ -1,0 +1,5726 @@
+{
+  "emptyWordActions": [
+    {
+      "id": 1,
+      "emptyWord": "而",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "并列",
+      "translation": "又",
+      "posName": "连词",
+      "sourceLine": 7
+    },
+    {
+      "id": 2,
+      "emptyWord": "而",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "递进",
+      "translation": "并且、而且",
+      "posName": "连词",
+      "sourceLine": 13
+    },
+    {
+      "id": 3,
+      "emptyWord": "而",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "承接",
+      "translation": "就、接着（或不译）",
+      "posName": "连词",
+      "sourceLine": 19
+    },
+    {
+      "id": 4,
+      "emptyWord": "而",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "转折",
+      "translation": "却",
+      "posName": "连词",
+      "sourceLine": 34
+    },
+    {
+      "id": 5,
+      "emptyWord": "而",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "假设",
+      "translation": "如果、假如",
+      "posName": "连词",
+      "sourceLine": 52
+    },
+    {
+      "id": 6,
+      "emptyWord": "而",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "修饰",
+      "translation": "可不译",
+      "posName": "连词",
+      "sourceLine": 57
+    },
+    {
+      "id": 7,
+      "emptyWord": "而",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "因果",
+      "translation": "因而",
+      "posName": "连词",
+      "sourceLine": 70
+    },
+    {
+      "id": 8,
+      "emptyWord": "而",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "目的",
+      "translation": "来、以便",
+      "posName": "连词",
+      "sourceLine": 75
+    },
+    {
+      "id": 9,
+      "emptyWord": "而",
+      "partOfSpeech": "PRONOUN",
+      "action": "通“尔”",
+      "translation": "第二人称，你、你的",
+      "posName": "代词",
+      "sourceLine": 81
+    },
+    {
+      "id": 10,
+      "emptyWord": "而",
+      "partOfSpeech": "AUXILIARY",
+      "action": "而已",
+      "translation": "罢了",
+      "posName": "复音虚词",
+      "sourceLine": 86
+    },
+    {
+      "id": 11,
+      "emptyWord": "何",
+      "partOfSpeech": "PRONOUN",
+      "action": "单独做谓语，后面常有语气助词“哉”“也”",
+      "translation": "为什么，什么原因",
+      "posName": "疑问代词",
+      "sourceLine": 93
+    },
+    {
+      "id": 12,
+      "emptyWord": "何",
+      "partOfSpeech": "PRONOUN",
+      "action": "做动词或介词的宾语",
+      "translation": "哪里，什么",
+      "posName": "疑问代词",
+      "sourceLine": 102
+    },
+    {
+      "id": 13,
+      "emptyWord": "何",
+      "partOfSpeech": "PRONOUN",
+      "action": "作定语",
+      "translation": "什么，哪",
+      "posName": "疑问代词",
+      "sourceLine": 108
+    },
+    {
+      "id": 14,
+      "emptyWord": "何",
+      "partOfSpeech": "ADVERB",
+      "action": "放在句首或动词前，常表示反问",
+      "translation": "为什么，怎么",
+      "posName": "疑问副词",
+      "sourceLine": 114
+    },
+    {
+      "id": 15,
+      "emptyWord": "何",
+      "partOfSpeech": "ADVERB",
+      "action": "用在形容词前，表示程度深",
+      "translation": "怎么，多么，怎么这样",
+      "posName": "疑问副词",
+      "sourceLine": 120
+    },
+    {
+      "id": 16,
+      "emptyWord": "何",
+      "partOfSpeech": "PARTICLE",
+      "action": "相当于“啊”",
+      "translation": "啊",
+      "posName": "语气助词",
+      "sourceLine": 126
+    },
+    {
+      "id": 17,
+      "emptyWord": "何",
+      "partOfSpeech": "VERB",
+      "action": "通“呵”，喝问",
+      "translation": "喝问",
+      "posName": "动词",
+      "sourceLine": 131
+    },
+    {
+      "id": 18,
+      "emptyWord": "何",
+      "partOfSpeech": "AUXILIARY",
+      "action": "“何如”表示疑问或诘问",
+      "translation": "怎么样，什么样",
+      "posName": "复音虚词",
+      "sourceLine": 136
+    },
+    {
+      "id": 19,
+      "emptyWord": "何",
+      "partOfSpeech": "AUXILIARY",
+      "action": "“何以”即“以何”，介宾短语",
+      "translation": "拿什么，凭什么",
+      "posName": "复音虚词",
+      "sourceLine": 140
+    },
+    {
+      "id": 20,
+      "emptyWord": "乎",
+      "partOfSpeech": "PARTICLE",
+      "action": "表疑问语气",
+      "translation": "吗，呢",
+      "posName": "语气助词",
+      "sourceLine": 147
+    },
+    {
+      "id": 21,
+      "emptyWord": "乎",
+      "partOfSpeech": "PARTICLE",
+      "action": "表反问语气",
+      "translation": "吗，呢",
+      "posName": "语气助词",
+      "sourceLine": 152
+    },
+    {
+      "id": 22,
+      "emptyWord": "乎",
+      "partOfSpeech": "PARTICLE",
+      "action": "表揣度或商量语气",
+      "translation": "吧",
+      "posName": "语气助词",
+      "sourceLine": 157
+    },
+    {
+      "id": 23,
+      "emptyWord": "乎",
+      "partOfSpeech": "PARTICLE",
+      "action": "用于感叹句或祈使句",
+      "translation": "啊，呀",
+      "posName": "语气助词",
+      "sourceLine": 161
+    },
+    {
+      "id": 24,
+      "emptyWord": "乎",
+      "partOfSpeech": "PARTICLE",
+      "action": "用在句中停顿处",
+      "translation": "（凑音节，无实义）",
+      "posName": "语气助词",
+      "sourceLine": 165
+    },
+    {
+      "id": 25,
+      "emptyWord": "乎",
+      "partOfSpeech": "PARTICLE",
+      "action": "形容词、副词词尾",
+      "translation": "……的样子，……地，或不译",
+      "posName": "语气助词",
+      "sourceLine": 169
+    },
+    {
+      "id": 26,
+      "emptyWord": "乎",
+      "partOfSpeech": "PREPOSITION",
+      "action": "相当于“于”",
+      "translation": "在，比，对，在……中",
+      "posName": "介词",
+      "sourceLine": 176
+    },
+    {
+      "id": 27,
+      "emptyWord": "乃",
+      "partOfSpeech": "ADVERB",
+      "action": "时间上的紧接",
+      "translation": "于是，就",
+      "posName": "副词",
+      "sourceLine": 186
+    },
+    {
+      "id": 28,
+      "emptyWord": "乃",
+      "partOfSpeech": "ADVERB",
+      "action": "强调行为出乎意料或违背常理",
+      "translation": "却，竟然，反而",
+      "posName": "副词",
+      "sourceLine": 192
+    },
+    {
+      "id": 29,
+      "emptyWord": "乃",
+      "partOfSpeech": "ADVERB",
+      "action": "表示对事物范围的限制",
+      "translation": "只，仅",
+      "posName": "副词",
+      "sourceLine": 200
+    },
+    {
+      "id": 30,
+      "emptyWord": "乃",
+      "partOfSpeech": "ADVERB",
+      "action": "用在判断句中，起确认作用",
+      "translation": "是，就是",
+      "posName": "副词",
+      "sourceLine": 204
+    },
+    {
+      "id": 31,
+      "emptyWord": "乃",
+      "partOfSpeech": "ADVERB",
+      "action": "表示条件",
+      "translation": "才",
+      "posName": "副词",
+      "sourceLine": 210
+    },
+    {
+      "id": 32,
+      "emptyWord": "乃",
+      "partOfSpeech": "PRONOUN",
+      "action": "第二人称，作定语或主语",
+      "translation": "你的，你（不作宾语）",
+      "posName": "代词",
+      "sourceLine": 216
+    },
+    {
+      "id": 33,
+      "emptyWord": "乃",
+      "partOfSpeech": "PRONOUN",
+      "action": "指示代词",
+      "translation": "这样",
+      "posName": "代词",
+      "sourceLine": 221
+    },
+    {
+      "id": 34,
+      "emptyWord": "乃",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "又",
+      "translation": "又",
+      "posName": "连词",
+      "sourceLine": 226
+    },
+    {
+      "id": 35,
+      "emptyWord": "其",
+      "partOfSpeech": "PRONOUN",
+      "action": "第三人称领属性定语",
+      "translation": "他的，他们的，她的，她们的，它的，它们的",
+      "posName": "代词",
+      "sourceLine": 233
+    },
+    {
+      "id": 36,
+      "emptyWord": "其",
+      "partOfSpeech": "PRONOUN",
+      "action": "第三人称主谓短语中的小主语",
+      "translation": "他，他们，她，她们，它，它们",
+      "posName": "代词",
+      "sourceLine": 239
+    },
+    {
+      "id": 37,
+      "emptyWord": "其",
+      "partOfSpeech": "PRONOUN",
+      "action": "活用为第一或第二人称",
+      "translation": "我的，我（自己），你的，你",
+      "posName": "代词",
+      "sourceLine": 249
+    },
+    {
+      "id": 38,
+      "emptyWord": "其",
+      "partOfSpeech": "PRONOUN",
+      "action": "指示代词，远指",
+      "translation": "那，那个，那些，那里",
+      "posName": "代词",
+      "sourceLine": 254
+    },
+    {
+      "id": 39,
+      "emptyWord": "其",
+      "partOfSpeech": "PRONOUN",
+      "action": "指示代词，近指",
+      "translation": "这，这个，这样，这里",
+      "posName": "代词",
+      "sourceLine": 263
+    },
+    {
+      "id": 40,
+      "emptyWord": "其",
+      "partOfSpeech": "PRONOUN",
+      "action": "指示代词，“其中的”",
+      "translation": "其中的",
+      "posName": "代词",
+      "sourceLine": 267
+    },
+    {
+      "id": 41,
+      "emptyWord": "其",
+      "partOfSpeech": "ADVERB",
+      "action": "加强祈使语气",
+      "translation": "可，还是",
+      "posName": "副词",
+      "sourceLine": 273
+    },
+    {
+      "id": 42,
+      "emptyWord": "其",
+      "partOfSpeech": "ADVERB",
+      "action": "加强揣测语气",
+      "translation": "恐怕，或许，大概，可能",
+      "posName": "副词",
+      "sourceLine": 278
+    },
+    {
+      "id": 43,
+      "emptyWord": "其",
+      "partOfSpeech": "ADVERB",
+      "action": "加强反问语气",
+      "translation": "难道，怎么",
+      "posName": "副词",
+      "sourceLine": 283
+    },
+    {
+      "id": 44,
+      "emptyWord": "其",
+      "partOfSpeech": "ADVERB",
+      "action": "婉商",
+      "translation": "还是",
+      "posName": "副词",
+      "sourceLine": 290
+    },
+    {
+      "id": 45,
+      "emptyWord": "其",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表示选择关系",
+      "translation": "是……还是……",
+      "posName": "连词",
+      "sourceLine": 295
+    },
+    {
+      "id": 46,
+      "emptyWord": "其",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表示假设关系",
+      "translation": "如果",
+      "posName": "连词",
+      "sourceLine": 300
+    },
+    {
+      "id": 47,
+      "emptyWord": "其",
+      "partOfSpeech": "AUXILIARY",
+      "action": "起调节音节作用",
+      "translation": "（不译）",
+      "posName": "助词",
+      "sourceLine": 306
+    },
+    {
+      "id": 48,
+      "emptyWord": "且",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表递进关系",
+      "translation": "而且，并且，况且，再说",
+      "posName": "连词",
+      "sourceLine": 315
+    },
+    {
+      "id": 49,
+      "emptyWord": "且",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表让步关系",
+      "translation": "尚且，还",
+      "posName": "连词",
+      "sourceLine": 321
+    },
+    {
+      "id": 50,
+      "emptyWord": "且",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表并列关系",
+      "translation": "又，又……又……，一面……一面……",
+      "posName": "连词",
+      "sourceLine": 326
+    },
+    {
+      "id": 51,
+      "emptyWord": "且",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表转折",
+      "translation": "然而，可",
+      "posName": "连词",
+      "sourceLine": 332
+    },
+    {
+      "id": 52,
+      "emptyWord": "且",
+      "partOfSpeech": "ADVERB",
+      "action": "表时间",
+      "translation": "将要",
+      "posName": "副词",
+      "sourceLine": 337
+    },
+    {
+      "id": 53,
+      "emptyWord": "且",
+      "partOfSpeech": "ADVERB",
+      "action": "表暂且",
+      "translation": "姑且",
+      "posName": "副词",
+      "sourceLine": 343
+    },
+    {
+      "id": 54,
+      "emptyWord": "若",
+      "partOfSpeech": "VERB",
+      "action": "表比喻",
+      "translation": "像、好像",
+      "posName": "动词",
+      "sourceLine": 352
+    },
+    {
+      "id": 55,
+      "emptyWord": "若",
+      "partOfSpeech": "VERB",
+      "action": "表比较",
+      "translation": "比得上，及",
+      "posName": "动词",
+      "sourceLine": 358
+    },
+    {
+      "id": 56,
+      "emptyWord": "若",
+      "partOfSpeech": "PRONOUN",
+      "action": "表第二人称",
+      "translation": "你，你们，你的，你们的",
+      "posName": "代词",
+      "sourceLine": 363
+    },
+    {
+      "id": 57,
+      "emptyWord": "若",
+      "partOfSpeech": "PRONOUN",
+      "action": "表近指",
+      "translation": "这，这样，如此",
+      "posName": "代词",
+      "sourceLine": 371
+    },
+    {
+      "id": 58,
+      "emptyWord": "若",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表假设",
+      "translation": "如果，假设",
+      "posName": "连词",
+      "sourceLine": 376
+    },
+    {
+      "id": 59,
+      "emptyWord": "若",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表选择",
+      "translation": "或，或者",
+      "posName": "连词",
+      "sourceLine": 381
+    },
+    {
+      "id": 60,
+      "emptyWord": "若",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表话题转换",
+      "translation": "至，至于",
+      "posName": "连词",
+      "sourceLine": 386
+    },
+    {
+      "id": 61,
+      "emptyWord": "若",
+      "partOfSpeech": "AUXILIARY",
+      "action": "若夫",
+      "translation": "用在一段开头，表转换话题，可译为“再说，至于”",
+      "posName": "复音虚词",
+      "sourceLine": 391
+    },
+    {
+      "id": 62,
+      "emptyWord": "若",
+      "partOfSpeech": "PARTICLE",
+      "action": "同“然”",
+      "translation": "……的样子",
+      "posName": "形容词词尾",
+      "sourceLine": 396
+    },
+    {
+      "id": 63,
+      "emptyWord": "所",
+      "partOfSpeech": "NOUN",
+      "action": "表处所",
+      "translation": "地方",
+      "posName": "名词",
+      "sourceLine": 403
+    },
+    {
+      "id": 64,
+      "emptyWord": "所",
+      "partOfSpeech": "AUXILIARY",
+      "action": "构成“所”字结构",
+      "translation": "所……的人（事物、情况）",
+      "posName": "助词",
+      "sourceLine": 410
+    },
+    {
+      "id": 65,
+      "emptyWord": "所",
+      "partOfSpeech": "AUXILIARY",
+      "action": "所+动词作定语",
+      "translation": "……的",
+      "posName": "助词",
+      "sourceLine": 419
+    },
+    {
+      "id": 66,
+      "emptyWord": "所",
+      "partOfSpeech": "AUXILIARY",
+      "action": "所以",
+      "translation": "……的原因",
+      "posName": "复音虚词",
+      "sourceLine": 425
+    },
+    {
+      "id": 67,
+      "emptyWord": "所",
+      "partOfSpeech": "AUXILIARY",
+      "action": "所以",
+      "translation": "用来……的",
+      "posName": "复音虚词",
+      "sourceLine": 430
+    },
+    {
+      "id": 68,
+      "emptyWord": "为",
+      "partOfSpeech": "VERB",
+      "action": "表动作",
+      "translation": "做、作为、充当、变成、成为",
+      "posName": "动词",
+      "sourceLine": 438
+    },
+    {
+      "id": 69,
+      "emptyWord": "为",
+      "partOfSpeech": "VERB",
+      "action": "表心理",
+      "translation": "以为、认为",
+      "posName": "动词",
+      "sourceLine": 447
+    },
+    {
+      "id": 70,
+      "emptyWord": "为",
+      "partOfSpeech": "VERB",
+      "action": "表判断",
+      "translation": "是",
+      "posName": "动词",
+      "sourceLine": 451
+    },
+    {
+      "id": 71,
+      "emptyWord": "为",
+      "partOfSpeech": "VERB",
+      "action": "表治理",
+      "translation": "治理",
+      "posName": "动词",
+      "sourceLine": 456
+    },
+    {
+      "id": 72,
+      "emptyWord": "为",
+      "partOfSpeech": "VERB",
+      "action": "表建立",
+      "translation": "建立",
+      "posName": "动词",
+      "sourceLine": 461
+    },
+    {
+      "id": 73,
+      "emptyWord": "为",
+      "partOfSpeech": "VERB",
+      "action": "表起草",
+      "translation": "起草、制定",
+      "posName": "动词",
+      "sourceLine": 465
+    },
+    {
+      "id": 74,
+      "emptyWord": "为",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表被动",
+      "translation": "被",
+      "posName": "介词",
+      "sourceLine": 470
+    },
+    {
+      "id": 75,
+      "emptyWord": "为",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表目的",
+      "translation": "为了",
+      "posName": "介词",
+      "sourceLine": 479
+    },
+    {
+      "id": 76,
+      "emptyWord": "为",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表对象",
+      "translation": "给、替",
+      "posName": "介词",
+      "sourceLine": 483
+    },
+    {
+      "id": 77,
+      "emptyWord": "为",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表方向",
+      "translation": "对、向、拿",
+      "posName": "介词",
+      "sourceLine": 493
+    },
+    {
+      "id": 78,
+      "emptyWord": "为",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表时间",
+      "translation": "当、等到",
+      "posName": "介词",
+      "sourceLine": 499
+    },
+    {
+      "id": 79,
+      "emptyWord": "为",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表原因",
+      "translation": "因为、由于",
+      "posName": "介词",
+      "sourceLine": 503
+    },
+    {
+      "id": 80,
+      "emptyWord": "为",
+      "partOfSpeech": "PARTICLE",
+      "action": "表疑问或反诘",
+      "translation": "呢",
+      "posName": "语气词",
+      "sourceLine": 510
+    },
+    {
+      "id": 81,
+      "emptyWord": "为",
+      "partOfSpeech": "AUXILIARY",
+      "action": "宾语前置标志",
+      "translation": "（不译）",
+      "posName": "助词",
+      "sourceLine": 516
+    },
+    {
+      "id": 82,
+      "emptyWord": "焉",
+      "partOfSpeech": "PRONOUN",
+      "action": "相当于“于之/于此/于彼”",
+      "translation": "在其中、从这里、在那里",
+      "posName": "兼词",
+      "sourceLine": 523
+    },
+    {
+      "id": 83,
+      "emptyWord": "焉",
+      "partOfSpeech": "PRONOUN",
+      "action": "相当于“于何”",
+      "translation": "在哪里，从哪里",
+      "posName": "兼词",
+      "sourceLine": 531
+    },
+    {
+      "id": 84,
+      "emptyWord": "焉",
+      "partOfSpeech": "PRONOUN",
+      "action": "相当于“之”",
+      "translation": "他/她/它/之",
+      "posName": "代词",
+      "sourceLine": 536
+    },
+    {
+      "id": 85,
+      "emptyWord": "焉",
+      "partOfSpeech": "PRONOUN",
+      "action": "表疑问",
+      "translation": "哪里，怎么，为什么",
+      "posName": "代词",
+      "sourceLine": 541
+    },
+    {
+      "id": 86,
+      "emptyWord": "焉",
+      "partOfSpeech": "PARTICLE",
+      "action": "句末语气词",
+      "translation": "了、啊、呢",
+      "posName": "语气词",
+      "sourceLine": 548
+    },
+    {
+      "id": 87,
+      "emptyWord": "焉",
+      "partOfSpeech": "PARTICLE",
+      "action": "句中语气词",
+      "translation": "表示停顿，相当于“也”",
+      "posName": "语气词",
+      "sourceLine": 554
+    },
+    {
+      "id": 88,
+      "emptyWord": "焉",
+      "partOfSpeech": "PARTICLE",
+      "action": "词尾，相当于“然”",
+      "translation": "……的样子，……地",
+      "posName": "语气词",
+      "sourceLine": 558
+    },
+    {
+      "id": 89,
+      "emptyWord": "焉",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表承接",
+      "translation": "于是，就",
+      "posName": "连词",
+      "sourceLine": 564
+    },
+    {
+      "id": 90,
+      "emptyWord": "也",
+      "partOfSpeech": "PARTICLE",
+      "action": "表判断",
+      "translation": "不译（判断句标志）",
+      "posName": "句末语气词",
+      "sourceLine": 571
+    },
+    {
+      "id": 91,
+      "emptyWord": "也",
+      "partOfSpeech": "PARTICLE",
+      "action": "表陈述或解释",
+      "translation": "可不译",
+      "posName": "句末语气词",
+      "sourceLine": 578
+    },
+    {
+      "id": 92,
+      "emptyWord": "也",
+      "partOfSpeech": "PARTICLE",
+      "action": "表肯定、感叹",
+      "translation": "啊、呀、吧",
+      "posName": "句末语气词",
+      "sourceLine": 582
+    },
+    {
+      "id": 93,
+      "emptyWord": "也",
+      "partOfSpeech": "PARTICLE",
+      "action": "表疑问或反诘",
+      "translation": "呢、吗",
+      "posName": "句末语气词",
+      "sourceLine": 589
+    },
+    {
+      "id": 94,
+      "emptyWord": "也",
+      "partOfSpeech": "PARTICLE",
+      "action": "表婉商",
+      "translation": "吧",
+      "posName": "句末语气词",
+      "sourceLine": 595
+    },
+    {
+      "id": 95,
+      "emptyWord": "也",
+      "partOfSpeech": "PARTICLE",
+      "action": "表原因",
+      "translation": "……的原因",
+      "posName": "句末语气词",
+      "sourceLine": 599
+    },
+    {
+      "id": 96,
+      "emptyWord": "也",
+      "partOfSpeech": "PARTICLE",
+      "action": "表祈使",
+      "translation": "吧",
+      "posName": "句末语气词",
+      "sourceLine": 603
+    },
+    {
+      "id": 97,
+      "emptyWord": "也",
+      "partOfSpeech": "PARTICLE",
+      "action": "表停顿",
+      "translation": "不译",
+      "posName": "句中语气词",
+      "sourceLine": 608
+    },
+    {
+      "id": 98,
+      "emptyWord": "以",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表工具",
+      "translation": "拿、用、凭着",
+      "posName": "介词",
+      "sourceLine": 617
+    },
+    {
+      "id": 99,
+      "emptyWord": "以",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表凭借",
+      "translation": "凭、靠",
+      "posName": "介词",
+      "sourceLine": 632
+    },
+    {
+      "id": 100,
+      "emptyWord": "以",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表处置对象",
+      "translation": "把",
+      "posName": "介词",
+      "sourceLine": 636
+    },
+    {
+      "id": 101,
+      "emptyWord": "以",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表时间处所",
+      "translation": "在",
+      "posName": "介词",
+      "sourceLine": 644
+    },
+    {
+      "id": 102,
+      "emptyWord": "以",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表原因",
+      "translation": "因为、由于",
+      "posName": "介词",
+      "sourceLine": 651
+    },
+    {
+      "id": 103,
+      "emptyWord": "以",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表依据",
+      "translation": "按照、依照、根据",
+      "posName": "介词",
+      "sourceLine": 663
+    },
+    {
+      "id": 104,
+      "emptyWord": "以",
+      "partOfSpeech": "PREPOSITION",
+      "action": "宾语前置/省略",
+      "translation": "把",
+      "posName": "介词",
+      "sourceLine": 668
+    },
+    {
+      "id": 105,
+      "emptyWord": "以",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表对象",
+      "translation": "和、跟、率领",
+      "posName": "介词",
+      "sourceLine": 672
+    },
+    {
+      "id": 106,
+      "emptyWord": "以",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表并列递进",
+      "translation": "而、又、而且、并且",
+      "posName": "连词",
+      "sourceLine": 677
+    },
+    {
+      "id": 107,
+      "emptyWord": "以",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表承接",
+      "translation": "而",
+      "posName": "连词",
+      "sourceLine": 682
+    },
+    {
+      "id": 108,
+      "emptyWord": "以",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表目的",
+      "translation": "而、来、用来",
+      "posName": "连词",
+      "sourceLine": 688
+    },
+    {
+      "id": 109,
+      "emptyWord": "以",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表因果",
+      "translation": "因为",
+      "posName": "连词",
+      "sourceLine": 703
+    },
+    {
+      "id": 110,
+      "emptyWord": "以",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表修饰",
+      "translation": "而",
+      "posName": "连词",
+      "sourceLine": 710
+    },
+    {
+      "id": 111,
+      "emptyWord": "以",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表转折",
+      "translation": "却",
+      "posName": "连词",
+      "sourceLine": 718
+    },
+    {
+      "id": 112,
+      "emptyWord": "以",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "连接方位",
+      "translation": "往",
+      "posName": "连词",
+      "sourceLine": 723
+    },
+    {
+      "id": 113,
+      "emptyWord": "以",
+      "partOfSpeech": "AUXILIARY",
+      "action": "表时间方位范围",
+      "translation": "……以来、……以内",
+      "posName": "助词",
+      "sourceLine": 728
+    },
+    {
+      "id": 114,
+      "emptyWord": "以",
+      "partOfSpeech": "AUXILIARY",
+      "action": "调节音节",
+      "translation": "（不译）",
+      "posName": "助词",
+      "sourceLine": 733
+    },
+    {
+      "id": 115,
+      "emptyWord": "以",
+      "partOfSpeech": "VERB",
+      "action": "认为、以为",
+      "translation": "",
+      "posName": "动词",
+      "sourceLine": 738
+    },
+    {
+      "id": 116,
+      "emptyWord": "以",
+      "partOfSpeech": "VERB",
+      "action": "任用",
+      "translation": "",
+      "posName": "动词",
+      "sourceLine": 743
+    },
+    {
+      "id": 117,
+      "emptyWord": "以",
+      "partOfSpeech": "VERB",
+      "action": "率领",
+      "translation": "",
+      "posName": "动词",
+      "sourceLine": 747
+    },
+    {
+      "id": 118,
+      "emptyWord": "以",
+      "partOfSpeech": "NOUN",
+      "action": "缘由、原因",
+      "translation": "",
+      "posName": "名词",
+      "sourceLine": 752
+    },
+    {
+      "id": 119,
+      "emptyWord": "以",
+      "partOfSpeech": "通假",
+      "action": "通“已”",
+      "translation": "已经",
+      "posName": "通假",
+      "sourceLine": 757
+    },
+    {
+      "id": 120,
+      "emptyWord": "以",
+      "partOfSpeech": "通假",
+      "action": "通“已”",
+      "translation": "止",
+      "posName": "通假",
+      "sourceLine": 762
+    },
+    {
+      "id": 121,
+      "emptyWord": "以",
+      "partOfSpeech": "固定句式",
+      "action": "以……为……（被动）",
+      "translation": "让……被……",
+      "posName": "固定句式",
+      "sourceLine": 767
+    },
+    {
+      "id": 122,
+      "emptyWord": "以",
+      "partOfSpeech": "固定句式",
+      "action": "以……为……（意动）",
+      "translation": "把……作为……",
+      "posName": "固定句式",
+      "sourceLine": 771
+    },
+    {
+      "id": 123,
+      "emptyWord": "因",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表凭借",
+      "translation": "依靠、凭借、根据",
+      "posName": "介词",
+      "sourceLine": 778
+    },
+    {
+      "id": 124,
+      "emptyWord": "因",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表时机",
+      "translation": "趁着、趁机",
+      "posName": "介词",
+      "sourceLine": 784
+    },
+    {
+      "id": 125,
+      "emptyWord": "因",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表经由",
+      "translation": "通过、经由",
+      "posName": "介词",
+      "sourceLine": 791
+    },
+    {
+      "id": 126,
+      "emptyWord": "因",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表原因",
+      "translation": "因为、由于",
+      "posName": "介词",
+      "sourceLine": 796
+    },
+    {
+      "id": 127,
+      "emptyWord": "因",
+      "partOfSpeech": "ADVERB",
+      "action": "表承接",
+      "translation": "于是、就、因而",
+      "posName": "副词",
+      "sourceLine": 801
+    },
+    {
+      "id": 128,
+      "emptyWord": "因",
+      "partOfSpeech": "ADVERB",
+      "action": "表机缘",
+      "translation": "缘由、机会",
+      "posName": "副词",
+      "sourceLine": 807
+    },
+    {
+      "id": 129,
+      "emptyWord": "因",
+      "partOfSpeech": "VERB",
+      "action": "表沿袭",
+      "translation": "沿袭、继续",
+      "posName": "动词",
+      "sourceLine": 812
+    },
+    {
+      "id": 130,
+      "emptyWord": "因",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表承接",
+      "translation": "于是、便",
+      "posName": "连词",
+      "sourceLine": 818
+    },
+    {
+      "id": 131,
+      "emptyWord": "因",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表结果",
+      "translation": "因此、因而",
+      "posName": "连词",
+      "sourceLine": 822
+    },
+    {
+      "id": 132,
+      "emptyWord": "于",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表处所/时间",
+      "translation": "在、从、到",
+      "posName": "介词",
+      "sourceLine": 829
+    },
+    {
+      "id": 133,
+      "emptyWord": "于",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表原因",
+      "translation": "由于",
+      "posName": "介词",
+      "sourceLine": 842
+    },
+    {
+      "id": 134,
+      "emptyWord": "于",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表对象",
+      "translation": "向、对、对于",
+      "posName": "介词",
+      "sourceLine": 846
+    },
+    {
+      "id": 135,
+      "emptyWord": "于",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表被动",
+      "translation": "被",
+      "posName": "介词",
+      "sourceLine": 853
+    },
+    {
+      "id": 136,
+      "emptyWord": "于",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表比较",
+      "translation": "比",
+      "posName": "介词",
+      "sourceLine": 862
+    },
+    {
+      "id": 137,
+      "emptyWord": "于",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表伴随",
+      "translation": "与、跟、同",
+      "posName": "介词",
+      "sourceLine": 869
+    },
+    {
+      "id": 138,
+      "emptyWord": "于",
+      "partOfSpeech": "PREPOSITION",
+      "action": "引出对象",
+      "translation": "",
+      "posName": "介词",
+      "sourceLine": 874
+    },
+    {
+      "id": 139,
+      "emptyWord": "于",
+      "partOfSpeech": "AUXILIARY",
+      "action": "于是（连）",
+      "translation": "因此",
+      "posName": "复音虚词",
+      "sourceLine": 880
+    },
+    {
+      "id": 140,
+      "emptyWord": "于",
+      "partOfSpeech": "AUXILIARY",
+      "action": "于是（介宾）",
+      "translation": "在这、从这",
+      "posName": "复音虚词",
+      "sourceLine": 884
+    },
+    {
+      "id": 141,
+      "emptyWord": "与",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表伴随",
+      "translation": "和、跟、同",
+      "posName": "介词",
+      "sourceLine": 893
+    },
+    {
+      "id": 142,
+      "emptyWord": "与",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表替代",
+      "translation": "给、替",
+      "posName": "介词",
+      "sourceLine": 902
+    },
+    {
+      "id": 143,
+      "emptyWord": "与",
+      "partOfSpeech": "PREPOSITION",
+      "action": "表比较",
+      "translation": "和……比",
+      "posName": "介词",
+      "sourceLine": 906
+    },
+    {
+      "id": 144,
+      "emptyWord": "与",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表并列",
+      "translation": "和、跟、同",
+      "posName": "连词",
+      "sourceLine": 911
+    },
+    {
+      "id": 145,
+      "emptyWord": "与",
+      "partOfSpeech": "VERB",
+      "action": "给予、授予",
+      "translation": "",
+      "posName": "动词",
+      "sourceLine": 919
+    },
+    {
+      "id": 146,
+      "emptyWord": "与",
+      "partOfSpeech": "VERB",
+      "action": "结交、亲附",
+      "translation": "",
+      "posName": "动词",
+      "sourceLine": 925
+    },
+    {
+      "id": 147,
+      "emptyWord": "与",
+      "partOfSpeech": "VERB",
+      "action": "对付",
+      "translation": "",
+      "posName": "动词",
+      "sourceLine": 930
+    },
+    {
+      "id": 148,
+      "emptyWord": "与",
+      "partOfSpeech": "VERB",
+      "action": "参加、参与",
+      "translation": "",
+      "posName": "动词",
+      "sourceLine": 934
+    },
+    {
+      "id": 149,
+      "emptyWord": "与",
+      "partOfSpeech": "VERB",
+      "action": "赞许、同意",
+      "translation": "",
+      "posName": "动词",
+      "sourceLine": 938
+    },
+    {
+      "id": 150,
+      "emptyWord": "与",
+      "partOfSpeech": "VERB",
+      "action": "依据",
+      "translation": "",
+      "posName": "动词",
+      "sourceLine": 942
+    },
+    {
+      "id": 151,
+      "emptyWord": "与",
+      "partOfSpeech": "VERB",
+      "action": "等待",
+      "translation": "",
+      "posName": "动词",
+      "sourceLine": 946
+    },
+    {
+      "id": 152,
+      "emptyWord": "与",
+      "partOfSpeech": "PARTICLE",
+      "action": "通“欤”",
+      "translation": "表感叹或疑问",
+      "posName": "句末语气词",
+      "sourceLine": 951
+    },
+    {
+      "id": 153,
+      "emptyWord": "则",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表顺承",
+      "translation": "就、便、原来是、已经是",
+      "posName": "连词",
+      "sourceLine": 961
+    },
+    {
+      "id": 154,
+      "emptyWord": "则",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表假设/条件",
+      "translation": "如果……就……、那么",
+      "posName": "连词",
+      "sourceLine": 967
+    },
+    {
+      "id": 155,
+      "emptyWord": "则",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表转折",
+      "translation": "却、可是",
+      "posName": "连词",
+      "sourceLine": 974
+    },
+    {
+      "id": 156,
+      "emptyWord": "则",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表让步",
+      "translation": "虽然",
+      "posName": "连词",
+      "sourceLine": 979
+    },
+    {
+      "id": 157,
+      "emptyWord": "则",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表选择",
+      "translation": "就是、不是……就是……",
+      "posName": "连词",
+      "sourceLine": 983
+    },
+    {
+      "id": 158,
+      "emptyWord": "则",
+      "partOfSpeech": "CONJUNCTION",
+      "action": "表并列",
+      "translation": "就（或不译）",
+      "posName": "连词",
+      "sourceLine": 987
+    },
+    {
+      "id": 159,
+      "emptyWord": "则",
+      "partOfSpeech": "ADVERB",
+      "action": "判断强调",
+      "translation": "是、就是",
+      "posName": "副词",
+      "sourceLine": 992
+    },
+    {
+      "id": 160,
+      "emptyWord": "则",
+      "partOfSpeech": "ADVERB",
+      "action": "表已然",
+      "translation": "已经、原来已经",
+      "posName": "副词",
+      "sourceLine": 997
+    },
+    {
+      "id": 161,
+      "emptyWord": "则",
+      "partOfSpeech": "ADVERB",
+      "action": "通“辄”",
+      "translation": "总是、常常",
+      "posName": "副词",
+      "sourceLine": 1001
+    },
+    {
+      "id": 162,
+      "emptyWord": "则",
+      "partOfSpeech": "NOUN",
+      "action": "条文、条数",
+      "translation": "",
+      "posName": "名词",
+      "sourceLine": 1006
+    },
+    {
+      "id": 163,
+      "emptyWord": "则",
+      "partOfSpeech": "NOUN",
+      "action": "准则、法则",
+      "translation": "",
+      "posName": "名词",
+      "sourceLine": 1010
+    },
+    {
+      "id": 164,
+      "emptyWord": "则",
+      "partOfSpeech": "VERB",
+      "action": "效法",
+      "translation": "",
+      "posName": "动词",
+      "sourceLine": 1015
+    },
+    {
+      "id": 165,
+      "emptyWord": "者",
+      "partOfSpeech": "PRONOUN",
+      "action": "指人、物、事、时、地等",
+      "translation": "……的（人/事/物）",
+      "posName": "代词",
+      "sourceLine": 1022
+    },
+    {
+      "id": 166,
+      "emptyWord": "者",
+      "partOfSpeech": "PRONOUN",
+      "action": "用于数词后",
+      "translation": "……个方面/样东西/件事情",
+      "posName": "代词",
+      "sourceLine": 1028
+    },
+    {
+      "id": 167,
+      "emptyWord": "者",
+      "partOfSpeech": "PRONOUN",
+      "action": "作“若/似/如”宾语",
+      "translation": "……的样子",
+      "posName": "代词",
+      "sourceLine": 1033
+    },
+    {
+      "id": 168,
+      "emptyWord": "者",
+      "partOfSpeech": "PRONOUN",
+      "action": "定语后置标志",
+      "translation": "的",
+      "posName": "代词",
+      "sourceLine": 1037
+    },
+    {
+      "id": 169,
+      "emptyWord": "者",
+      "partOfSpeech": "PRONOUN",
+      "action": "用于时间词后",
+      "translation": "（不译）",
+      "posName": "代词",
+      "sourceLine": 1043
+    },
+    {
+      "id": 170,
+      "emptyWord": "者",
+      "partOfSpeech": "PARTICLE",
+      "action": "疑问句末",
+      "translation": "呢、吗",
+      "posName": "语气词",
+      "sourceLine": 1050
+    },
+    {
+      "id": 171,
+      "emptyWord": "者",
+      "partOfSpeech": "PARTICLE",
+      "action": "引出判断",
+      "translation": "（不译）",
+      "posName": "语气词",
+      "sourceLine": 1055
+    },
+    {
+      "id": 172,
+      "emptyWord": "者",
+      "partOfSpeech": "PARTICLE",
+      "action": "引出原因/解释",
+      "translation": "……的原因",
+      "posName": "语气词",
+      "sourceLine": 1061
+    },
+    {
+      "id": 173,
+      "emptyWord": "者",
+      "partOfSpeech": "PARTICLE",
+      "action": "表停顿",
+      "translation": "（不译）",
+      "posName": "语气词",
+      "sourceLine": 1066
+    },
+    {
+      "id": 174,
+      "emptyWord": "之",
+      "partOfSpeech": "PRONOUN",
+      "action": "第三人称代词",
+      "translation": "他、她、它（们）",
+      "posName": "代词",
+      "sourceLine": 1075
+    },
+    {
+      "id": 175,
+      "emptyWord": "之",
+      "partOfSpeech": "PRONOUN",
+      "action": "指示代词",
+      "translation": "这、此、那",
+      "posName": "代词",
+      "sourceLine": 1084
+    },
+    {
+      "id": 176,
+      "emptyWord": "之",
+      "partOfSpeech": "PRONOUN",
+      "action": "承前指代",
+      "translation": "（承上内容）",
+      "posName": "代词",
+      "sourceLine": 1091
+    },
+    {
+      "id": 177,
+      "emptyWord": "之",
+      "partOfSpeech": "AUXILIARY",
+      "action": "定语标志",
+      "translation": "的",
+      "posName": "助词",
+      "sourceLine": 1096
+    },
+    {
+      "id": 178,
+      "emptyWord": "之",
+      "partOfSpeech": "AUXILIARY",
+      "action": "取消句子独立性",
+      "translation": "（不译）",
+      "posName": "助词",
+      "sourceLine": 1106
+    },
+    {
+      "id": 179,
+      "emptyWord": "之",
+      "partOfSpeech": "AUXILIARY",
+      "action": "宾语前置标志",
+      "translation": "（不译）",
+      "posName": "助词",
+      "sourceLine": 1127
+    },
+    {
+      "id": 180,
+      "emptyWord": "之",
+      "partOfSpeech": "AUXILIARY",
+      "action": "定语后置标志",
+      "translation": "的",
+      "posName": "助词",
+      "sourceLine": 1135
+    },
+    {
+      "id": 181,
+      "emptyWord": "之",
+      "partOfSpeech": "AUXILIARY",
+      "action": "凑足音节",
+      "translation": "（不译）",
+      "posName": "助词",
+      "sourceLine": 1143
+    },
+    {
+      "id": 182,
+      "emptyWord": "之",
+      "partOfSpeech": "VERB",
+      "action": "到……去",
+      "translation": "",
+      "posName": "动词",
+      "sourceLine": 1151
+    }
+  ],
+  "exampleSentences": [
+    {
+      "id": 1,
+      "sentence": "蟹六跪而二螯",
+      "emptyWord": "而",
+      "actionId": 1,
+      "targetIndex": 3,
+      "sourceLine": 9
+    },
+    {
+      "id": 2,
+      "sentence": "此四君者，皆明智而忠信，宽厚而爱人",
+      "emptyWord": "而",
+      "actionId": 1,
+      "targetIndex": 8,
+      "sourceLine": 10,
+      "targetNote": "原资料列为同一用法，取前一个“而”。"
+    },
+    {
+      "id": 3,
+      "sentence": "剑阁峥嵘而崔嵬",
+      "emptyWord": "而",
+      "actionId": 1,
+      "targetIndex": 4,
+      "sourceLine": 11
+    },
+    {
+      "id": 4,
+      "sentence": "君子博学而日参省乎己",
+      "emptyWord": "而",
+      "actionId": 2,
+      "targetIndex": 4,
+      "sourceLine": 15
+    },
+    {
+      "id": 5,
+      "sentence": "以其求思之深而无不在也",
+      "emptyWord": "而",
+      "actionId": 2,
+      "targetIndex": 6,
+      "sourceLine": 16
+    },
+    {
+      "id": 6,
+      "sentence": "技经肯綮之未尝，而况大軱乎",
+      "emptyWord": "而",
+      "actionId": 2,
+      "targetIndex": 8,
+      "sourceLine": 17
+    },
+    {
+      "id": 7,
+      "sentence": "臣诚恐见欺于王而负赵",
+      "emptyWord": "而",
+      "actionId": 3,
+      "targetIndex": 7,
+      "sourceLine": 21
+    },
+    {
+      "id": 8,
+      "sentence": "置之地，拔剑撞而破之",
+      "emptyWord": "而",
+      "actionId": 3,
+      "targetIndex": 7,
+      "sourceLine": 22
+    },
+    {
+      "id": 9,
+      "sentence": "图穷而匕见",
+      "emptyWord": "而",
+      "actionId": 3,
+      "targetIndex": 2,
+      "sourceLine": 23
+    },
+    {
+      "id": 10,
+      "sentence": "鼓瑟希，铿尔，舍瑟而作",
+      "emptyWord": "而",
+      "actionId": 3,
+      "targetIndex": 9,
+      "sourceLine": 24
+    },
+    {
+      "id": 11,
+      "sentence": "余方心动欲还，而大声发于水上",
+      "emptyWord": "而",
+      "actionId": 3,
+      "targetIndex": 7,
+      "sourceLine": 25
+    },
+    {
+      "id": 12,
+      "sentence": "而神明自得",
+      "emptyWord": "而",
+      "actionId": 3,
+      "targetIndex": 0,
+      "sourceLine": 26
+    },
+    {
+      "id": 13,
+      "sentence": "臣所以去亲戚而事君者",
+      "emptyWord": "而",
+      "actionId": 3,
+      "targetIndex": 6,
+      "sourceLine": 27
+    },
+    {
+      "id": 14,
+      "sentence": "朝济而夕设版焉",
+      "emptyWord": "而",
+      "actionId": 3,
+      "targetIndex": 2,
+      "sourceLine": 28
+    },
+    {
+      "id": 15,
+      "sentence": "旦视而暮抚，已去而复顾",
+      "emptyWord": "而",
+      "actionId": 3,
+      "targetIndex": 2,
+      "sourceLine": 29,
+      "targetNote": "原资料列为同一用法，取前一个“而”。"
+    },
+    {
+      "id": 16,
+      "sentence": "今急而求子",
+      "emptyWord": "而",
+      "actionId": 3,
+      "targetIndex": 2,
+      "sourceLine": 30
+    },
+    {
+      "id": 17,
+      "sentence": "度义而后动",
+      "emptyWord": "而",
+      "actionId": 3,
+      "targetIndex": 2,
+      "sourceLine": 31
+    },
+    {
+      "id": 18,
+      "sentence": "赂秦而力亏，破灭之道也",
+      "emptyWord": "而",
+      "actionId": 3,
+      "targetIndex": 2,
+      "sourceLine": 32
+    },
+    {
+      "id": 19,
+      "sentence": "青，取之于蓝，而青于蓝",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 7,
+      "sourceLine": 36
+    },
+    {
+      "id": 20,
+      "sentence": "因人之力而敝之",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 4,
+      "sourceLine": 37
+    },
+    {
+      "id": 21,
+      "sentence": "小学而大遗",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 2,
+      "sourceLine": 38
+    },
+    {
+      "id": 22,
+      "sentence": "其称文小而其指极大",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 4,
+      "sourceLine": 39
+    },
+    {
+      "id": 23,
+      "sentence": "事不目见耳闻，而臆断其有无",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 7,
+      "sourceLine": 40
+    },
+    {
+      "id": 24,
+      "sentence": "而耻学于师",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 0,
+      "sourceLine": 41
+    },
+    {
+      "id": 25,
+      "sentence": "吾力足以举百钧，而不足以举一羽",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 8,
+      "sourceLine": 42
+    },
+    {
+      "id": 26,
+      "sentence": "苟非吾之所有，虽一毫而莫取",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 10,
+      "sourceLine": 43
+    },
+    {
+      "id": 27,
+      "sentence": "恶得不禁恶而劝爱",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 5,
+      "sourceLine": 44
+    },
+    {
+      "id": 28,
+      "sentence": "信而见疑，忠而被谤",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 1,
+      "sourceLine": 45,
+      "targetNote": "原资料列为同一用法，取前一个“而”。"
+    },
+    {
+      "id": 29,
+      "sentence": "根不固而求木之长",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 3,
+      "sourceLine": 46
+    },
+    {
+      "id": 30,
+      "sentence": "今行而无信",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 2,
+      "sourceLine": 47
+    },
+    {
+      "id": 31,
+      "sentence": "惑而不从师",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 1,
+      "sourceLine": 48
+    },
+    {
+      "id": 32,
+      "sentence": "有是四端而自谓不能者",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 4,
+      "sourceLine": 49
+    },
+    {
+      "id": 33,
+      "sentence": "与嬴而不助五国也",
+      "emptyWord": "而",
+      "actionId": 4,
+      "targetIndex": 2,
+      "sourceLine": 50
+    },
+    {
+      "id": 34,
+      "sentence": "人而不仁，如礼何？",
+      "emptyWord": "而",
+      "actionId": 5,
+      "targetIndex": 1,
+      "sourceLine": 54
+    },
+    {
+      "id": 35,
+      "sentence": "人而无信，不知其可也",
+      "emptyWord": "而",
+      "actionId": 5,
+      "targetIndex": 1,
+      "sourceLine": 55
+    },
+    {
+      "id": 36,
+      "sentence": "吾常跂而望矣，不如登高之博见也",
+      "emptyWord": "而",
+      "actionId": 6,
+      "targetIndex": 3,
+      "sourceLine": 59
+    },
+    {
+      "id": 37,
+      "sentence": "吾尝终日而思矣",
+      "emptyWord": "而",
+      "actionId": 6,
+      "targetIndex": 4,
+      "sourceLine": 60
+    },
+    {
+      "id": 38,
+      "sentence": "扣舷而歌之",
+      "emptyWord": "而",
+      "actionId": 6,
+      "targetIndex": 2,
+      "sourceLine": 61
+    },
+    {
+      "id": 39,
+      "sentence": "弃甲曳兵而走",
+      "emptyWord": "而",
+      "actionId": 6,
+      "targetIndex": 4,
+      "sourceLine": 62
+    },
+    {
+      "id": 40,
+      "sentence": "于是秦人拱手而取西河之外",
+      "emptyWord": "而",
+      "actionId": 6,
+      "targetIndex": 6,
+      "sourceLine": 63
+    },
+    {
+      "id": 41,
+      "sentence": "较秦之所得与战胜而得者",
+      "emptyWord": "而",
+      "actionId": 6,
+      "targetIndex": 8,
+      "sourceLine": 64
+    },
+    {
+      "id": 42,
+      "sentence": "有牵牛而过堂下者",
+      "emptyWord": "而",
+      "actionId": 6,
+      "targetIndex": 3,
+      "sourceLine": 65
+    },
+    {
+      "id": 43,
+      "sentence": "提刀而立，为之四顾",
+      "emptyWord": "而",
+      "actionId": 6,
+      "targetIndex": 2,
+      "sourceLine": 66
+    },
+    {
+      "id": 44,
+      "sentence": "项王按剑而跽曰：“客何为者？”",
+      "emptyWord": "而",
+      "actionId": 6,
+      "targetIndex": 4,
+      "sourceLine": 67
+    },
+    {
+      "id": 45,
+      "sentence": "子路率尔而对曰",
+      "emptyWord": "而",
+      "actionId": 6,
+      "targetIndex": 4,
+      "sourceLine": 68
+    },
+    {
+      "id": 46,
+      "sentence": "余亦悔其随之而不得极夫游之乐也",
+      "emptyWord": "而",
+      "actionId": 7,
+      "targetIndex": 6,
+      "sourceLine": 72
+    },
+    {
+      "id": 47,
+      "sentence": "我非爱其财而易之以羊也",
+      "emptyWord": "而",
+      "actionId": 7,
+      "targetIndex": 5,
+      "sourceLine": 73
+    },
+    {
+      "id": 48,
+      "sentence": "缦立远视，而望幸焉",
+      "emptyWord": "而",
+      "actionId": 8,
+      "targetIndex": 5,
+      "sourceLine": 76
+    },
+    {
+      "id": 49,
+      "sentence": "籍吏民，封府库，而待将军",
+      "emptyWord": "而",
+      "actionId": 8,
+      "targetIndex": 8,
+      "sourceLine": 77
+    },
+    {
+      "id": 50,
+      "sentence": "某所，而母立于兹",
+      "emptyWord": "而",
+      "actionId": 9,
+      "targetIndex": 3,
+      "sourceLine": 82
+    },
+    {
+      "id": 51,
+      "sentence": "闻道有先后，术业有专攻，如是而已",
+      "emptyWord": "而",
+      "actionId": 10,
+      "targetIndex": 14,
+      "sourceLine": 87
+    },
+    {
+      "id": 52,
+      "sentence": "何者？严大国之威以修敬也。",
+      "emptyWord": "何",
+      "actionId": 11,
+      "targetIndex": 0,
+      "sourceLine": 95
+    },
+    {
+      "id": 53,
+      "sentence": "予尝求古仁人之心，或异二者之为，何哉？",
+      "emptyWord": "何",
+      "actionId": 11,
+      "targetIndex": 16,
+      "sourceLine": 96
+    },
+    {
+      "id": 54,
+      "sentence": "而陛下说之，何也？",
+      "emptyWord": "何",
+      "actionId": 11,
+      "targetIndex": 6,
+      "sourceLine": 97
+    },
+    {
+      "id": 55,
+      "sentence": "昔取之而有余，今守之而不足，何也？",
+      "emptyWord": "何",
+      "actionId": 11,
+      "targetIndex": 14,
+      "sourceLine": 98
+    },
+    {
+      "id": 56,
+      "sentence": "齐人未尝赂秦，终继五国迁灭，何哉？",
+      "emptyWord": "何",
+      "actionId": 11,
+      "targetIndex": 14,
+      "sourceLine": 99
+    },
+    {
+      "id": 57,
+      "sentence": "今恩足以及禽兽，而功不至于百姓者，独何与？",
+      "emptyWord": "何",
+      "actionId": 11,
+      "targetIndex": 18,
+      "sourceLine": 100
+    },
+    {
+      "id": 58,
+      "sentence": "豫州今欲何至？",
+      "emptyWord": "何",
+      "actionId": 12,
+      "targetIndex": 4,
+      "sourceLine": 104
+    },
+    {
+      "id": 59,
+      "sentence": "大王来何操？",
+      "emptyWord": "何",
+      "actionId": 12,
+      "targetIndex": 3,
+      "sourceLine": 105
+    },
+    {
+      "id": 60,
+      "sentence": "何以汝为见？",
+      "emptyWord": "何",
+      "actionId": 12,
+      "targetIndex": 0,
+      "sourceLine": 106
+    },
+    {
+      "id": 61,
+      "sentence": "其间旦暮闻何物？杜鹃啼血猿哀鸣。",
+      "emptyWord": "何",
+      "actionId": 13,
+      "targetIndex": 5,
+      "sourceLine": 109
+    },
+    {
+      "id": 62,
+      "sentence": "然则何时而乐耶？",
+      "emptyWord": "何",
+      "actionId": 13,
+      "targetIndex": 2,
+      "sourceLine": 110
+    },
+    {
+      "id": 63,
+      "sentence": "徐公何能及君也？",
+      "emptyWord": "何",
+      "actionId": 14,
+      "targetIndex": 2,
+      "sourceLine": 116
+    },
+    {
+      "id": 64,
+      "sentence": "何不杀张仪？",
+      "emptyWord": "何",
+      "actionId": 14,
+      "targetIndex": 0,
+      "sourceLine": 117
+    },
+    {
+      "id": 65,
+      "sentence": "何竟日默默在此？",
+      "emptyWord": "何",
+      "actionId": 14,
+      "targetIndex": 0,
+      "sourceLine": 118
+    },
+    {
+      "id": 66,
+      "sentence": "至于誓天断发，泣下沾襟，何其衰也！",
+      "emptyWord": "何",
+      "actionId": 15,
+      "targetIndex": 12,
+      "sourceLine": 121
+    },
+    {
+      "id": 67,
+      "sentence": "青泥何盘盘，百步九折萦岩峦。",
+      "emptyWord": "何",
+      "actionId": 15,
+      "targetIndex": 2,
+      "sourceLine": 122
+    },
+    {
+      "id": 68,
+      "sentence": "新妇车在后，隐隐何甸甸。",
+      "emptyWord": "何",
+      "actionId": 16,
+      "targetIndex": 8,
+      "sourceLine": 127
+    },
+    {
+      "id": 69,
+      "sentence": "信臣精卒陈利兵而谁何。",
+      "emptyWord": "何",
+      "actionId": 17,
+      "targetIndex": 9,
+      "sourceLine": 132
+    },
+    {
+      "id": 70,
+      "sentence": "樊哙曰：“今日之事何如？”",
+      "emptyWord": "何",
+      "actionId": 18,
+      "targetIndex": 9,
+      "sourceLine": 138
+    },
+    {
+      "id": 71,
+      "sentence": "不然，籍何以至此？",
+      "emptyWord": "何",
+      "actionId": 19,
+      "targetIndex": 4,
+      "sourceLine": 141
+    },
+    {
+      "id": 72,
+      "sentence": "儿寒乎？欲食乎？",
+      "emptyWord": "乎",
+      "actionId": 20,
+      "targetIndex": 2,
+      "sourceLine": 149,
+      "targetNote": "原资料列为同一用法，取前一个“乎”。"
+    },
+    {
+      "id": 73,
+      "sentence": "料大王士卒足以当项王乎？",
+      "emptyWord": "乎",
+      "actionId": 20,
+      "targetIndex": 10,
+      "sourceLine": 150
+    },
+    {
+      "id": 74,
+      "sentence": "布衣之交尚不相欺，况大国乎？",
+      "emptyWord": "乎",
+      "actionId": 21,
+      "targetIndex": 12,
+      "sourceLine": 154
+    },
+    {
+      "id": 75,
+      "sentence": "吾师道也，夫庸知其年之先后生于吾乎？",
+      "emptyWord": "乎",
+      "actionId": 21,
+      "targetIndex": 16,
+      "sourceLine": 155
+    },
+    {
+      "id": 76,
+      "sentence": "圣人之所以为圣，愚人之所以为愚，其皆出于此乎？",
+      "emptyWord": "乎",
+      "actionId": 22,
+      "targetIndex": 21,
+      "sourceLine": 159
+    },
+    {
+      "id": 77,
+      "sentence": "危乎高哉！",
+      "emptyWord": "乎",
+      "actionId": 23,
+      "targetIndex": 1,
+      "sourceLine": 163
+    },
+    {
+      "id": 78,
+      "sentence": "胡为乎遑遑欲何之？",
+      "emptyWord": "乎",
+      "actionId": 24,
+      "targetIndex": 2,
+      "sourceLine": 167
+    },
+    {
+      "id": 79,
+      "sentence": "浩浩乎如冯虚御风，而不知其所止；飘飘乎如遗世独立，羽化而登仙。",
+      "emptyWord": "乎",
+      "actionId": 25,
+      "targetIndex": 2,
+      "sourceLine": 170,
+      "targetNote": "原资料列为同一用法，取前一个“乎”。"
+    },
+    {
+      "id": 80,
+      "sentence": "恢恢乎其于游刃必有余地矣！",
+      "emptyWord": "乎",
+      "actionId": 25,
+      "targetIndex": 2,
+      "sourceLine": 171
+    },
+    {
+      "id": 81,
+      "sentence": "西望夏口，东望武昌，山川相缪，郁乎苍苍。",
+      "emptyWord": "乎",
+      "actionId": 25,
+      "targetIndex": 16,
+      "sourceLine": 172
+    },
+    {
+      "id": 82,
+      "sentence": "醉翁之意不在酒，在乎山水之间也。",
+      "emptyWord": "乎",
+      "actionId": 26,
+      "targetIndex": 9,
+      "sourceLine": 177
+    },
+    {
+      "id": 83,
+      "sentence": "生乎吾前，其闻道也固先乎吾。",
+      "emptyWord": "乎",
+      "actionId": 26,
+      "targetIndex": 1,
+      "sourceLine": 178,
+      "targetNote": "取“生乎吾前”的“乎”，译为“在”。后一个“乎”译为“比”。"
+    },
+    {
+      "id": 84,
+      "sentence": "君子博学而日参省乎己。",
+      "emptyWord": "乎",
+      "actionId": 26,
+      "targetIndex": 8,
+      "sourceLine": 179
+    },
+    {
+      "id": 85,
+      "sentence": "相与枕藉乎舟中。",
+      "emptyWord": "乎",
+      "actionId": 26,
+      "targetIndex": 4,
+      "sourceLine": 180
+    },
+    {
+      "id": 86,
+      "sentence": "项伯乃夜驰之沛公军，私见张良。",
+      "emptyWord": "乃",
+      "actionId": 27,
+      "targetIndex": 2,
+      "sourceLine": 188
+    },
+    {
+      "id": 87,
+      "sentence": "乃使蒙恬北筑长城而守藩篱。",
+      "emptyWord": "乃",
+      "actionId": 27,
+      "targetIndex": 0,
+      "sourceLine": 189
+    },
+    {
+      "id": 88,
+      "sentence": "乃使人复葺南阁子。",
+      "emptyWord": "乃",
+      "actionId": 27,
+      "targetIndex": 0,
+      "sourceLine": 190
+    },
+    {
+      "id": 89,
+      "sentence": "问今是何世，乃不知有汉。",
+      "emptyWord": "乃",
+      "actionId": 28,
+      "targetIndex": 6,
+      "sourceLine": 194
+    },
+    {
+      "id": 90,
+      "sentence": "今君乃亡赵走燕。",
+      "emptyWord": "乃",
+      "actionId": 28,
+      "targetIndex": 2,
+      "sourceLine": 195
+    },
+    {
+      "id": 91,
+      "sentence": "今其智乃反不能及。",
+      "emptyWord": "乃",
+      "actionId": 28,
+      "targetIndex": 3,
+      "sourceLine": 196
+    },
+    {
+      "id": 92,
+      "sentence": "而陋者乃以斧斤考击而求之。",
+      "emptyWord": "乃",
+      "actionId": 28,
+      "targetIndex": 3,
+      "sourceLine": 197
+    },
+    {
+      "id": 93,
+      "sentence": "今乃弃黔首以资敌国。",
+      "emptyWord": "乃",
+      "actionId": 28,
+      "targetIndex": 1,
+      "sourceLine": 198
+    },
+    {
+      "id": 94,
+      "sentence": "项王乃复引兵而东，至东城，乃有二十八骑。",
+      "emptyWord": "乃",
+      "actionId": 29,
+      "targetIndex": 13,
+      "sourceLine": 202,
+      "targetNote": "取“乃有二十八骑”的“乃”，表示仅剩。前一个“乃”表承接。"
+    },
+    {
+      "id": 95,
+      "sentence": "若事之不济，此乃天也。",
+      "emptyWord": "乃",
+      "actionId": 30,
+      "targetIndex": 7,
+      "sourceLine": 206
+    },
+    {
+      "id": 96,
+      "sentence": "以其乃华山之阳名之也。",
+      "emptyWord": "乃",
+      "actionId": 30,
+      "targetIndex": 2,
+      "sourceLine": 207
+    },
+    {
+      "id": 97,
+      "sentence": "无伤也，是乃仁术也。",
+      "emptyWord": "乃",
+      "actionId": 30,
+      "targetIndex": 5,
+      "sourceLine": 208
+    },
+    {
+      "id": 98,
+      "sentence": "设九宾于廷，臣乃敢上璧。",
+      "emptyWord": "乃",
+      "actionId": 31,
+      "targetIndex": 7,
+      "sourceLine": 211
+    },
+    {
+      "id": 99,
+      "sentence": "度我至军中，公乃入。",
+      "emptyWord": "乃",
+      "actionId": 31,
+      "targetIndex": 7,
+      "sourceLine": 212
+    },
+    {
+      "id": 100,
+      "sentence": "王师北定中原日，家祭无忘告乃翁。",
+      "emptyWord": "乃",
+      "actionId": 32,
+      "targetIndex": 13,
+      "sourceLine": 218
+    },
+    {
+      "id": 101,
+      "sentence": "与尔三矢，尔其无忘乃父之志。",
+      "emptyWord": "乃",
+      "actionId": 32,
+      "targetIndex": 9,
+      "sourceLine": 219
+    },
+    {
+      "id": 102,
+      "sentence": "夫我乃行之，反而求之，不得吾心。",
+      "emptyWord": "乃",
+      "actionId": 33,
+      "targetIndex": 2,
+      "sourceLine": 222
+    },
+    {
+      "id": 103,
+      "sentence": "合于《桑林》之舞，乃中《经首》之会。",
+      "emptyWord": "乃",
+      "actionId": 34,
+      "targetIndex": 9,
+      "sourceLine": 227
+    },
+    {
+      "id": 104,
+      "sentence": "臣从其计，大王亦幸赦臣。",
+      "emptyWord": "其",
+      "actionId": 35,
+      "targetIndex": 2,
+      "sourceLine": 235
+    },
+    {
+      "id": 105,
+      "sentence": "爱其子，择师而教之。",
+      "emptyWord": "其",
+      "actionId": 35,
+      "targetIndex": 1,
+      "sourceLine": 236
+    },
+    {
+      "id": 106,
+      "sentence": "欲治其国者，先齐其家。",
+      "emptyWord": "其",
+      "actionId": 35,
+      "targetIndex": 2,
+      "sourceLine": 237,
+      "targetNote": "原资料列为同一用法，取前一个“其”。"
+    },
+    {
+      "id": 107,
+      "sentence": "秦王恐其破璧。",
+      "emptyWord": "其",
+      "actionId": 36,
+      "targetIndex": 3,
+      "sourceLine": 241
+    },
+    {
+      "id": 108,
+      "sentence": "其闻道也固先乎吾。",
+      "emptyWord": "其",
+      "actionId": 36,
+      "targetIndex": 0,
+      "sourceLine": 242
+    },
+    {
+      "id": 109,
+      "sentence": "方其破荆州。",
+      "emptyWord": "其",
+      "actionId": 36,
+      "targetIndex": 1,
+      "sourceLine": 243
+    },
+    {
+      "id": 110,
+      "sentence": "抑本其成败之迹，而皆自于人欤。",
+      "emptyWord": "其",
+      "actionId": 36,
+      "targetIndex": 2,
+      "sourceLine": 244
+    },
+    {
+      "id": 111,
+      "sentence": "以其无礼于晋，且贰于楚也。",
+      "emptyWord": "其",
+      "actionId": 36,
+      "targetIndex": 1,
+      "sourceLine": 245
+    },
+    {
+      "id": 112,
+      "sentence": "吾不忍其觳觫。",
+      "emptyWord": "其",
+      "actionId": 36,
+      "targetIndex": 3,
+      "sourceLine": 246
+    },
+    {
+      "id": 113,
+      "sentence": "故方其盛也。",
+      "emptyWord": "其",
+      "actionId": 36,
+      "targetIndex": 2,
+      "sourceLine": 247
+    },
+    {
+      "id": 114,
+      "sentence": "失其所与，不知。",
+      "emptyWord": "其",
+      "actionId": 37,
+      "targetIndex": 1,
+      "sourceLine": 251
+    },
+    {
+      "id": 115,
+      "sentence": "而予亦悔其随之而不得极夫游之乐也。",
+      "emptyWord": "其",
+      "actionId": 37,
+      "targetIndex": 4,
+      "sourceLine": 252
+    },
+    {
+      "id": 116,
+      "sentence": "不嫁义郎体，其往欲何云？",
+      "emptyWord": "其",
+      "actionId": 38,
+      "targetIndex": 6,
+      "sourceLine": 256
+    },
+    {
+      "id": 117,
+      "sentence": "则或咎其欲出者。",
+      "emptyWord": "其",
+      "actionId": 38,
+      "targetIndex": 3,
+      "sourceLine": 257
+    },
+    {
+      "id": 118,
+      "sentence": "屈平既绌，其后秦欲伐齐。",
+      "emptyWord": "其",
+      "actionId": 38,
+      "targetIndex": 5,
+      "sourceLine": 258
+    },
+    {
+      "id": 119,
+      "sentence": "距其院东五里。",
+      "emptyWord": "其",
+      "actionId": 38,
+      "targetIndex": 1,
+      "sourceLine": 259
+    },
+    {
+      "id": 120,
+      "sentence": "其为惑也，终不解矣。",
+      "emptyWord": "其",
+      "actionId": 38,
+      "targetIndex": 0,
+      "sourceLine": 260
+    },
+    {
+      "id": 121,
+      "sentence": "其意气之盛，可谓壮哉！",
+      "emptyWord": "其",
+      "actionId": 38,
+      "targetIndex": 0,
+      "sourceLine": 261
+    },
+    {
+      "id": 122,
+      "sentence": "有蒋氏者，专其利三世矣。",
+      "emptyWord": "其",
+      "actionId": 39,
+      "targetIndex": 6,
+      "sourceLine": 265
+    },
+    {
+      "id": 123,
+      "sentence": "于乱石间择其一二扣之。",
+      "emptyWord": "其",
+      "actionId": 40,
+      "targetIndex": 5,
+      "sourceLine": 268
+    },
+    {
+      "id": 124,
+      "sentence": "其一人夜亡。",
+      "emptyWord": "其",
+      "actionId": 40,
+      "targetIndex": 0,
+      "sourceLine": 269
+    },
+    {
+      "id": 125,
+      "sentence": "寡人欲以五百里之地易安陵，安陵君其许寡人。",
+      "emptyWord": "其",
+      "actionId": 41,
+      "targetIndex": 16,
+      "sourceLine": 275
+    },
+    {
+      "id": 126,
+      "sentence": "尔其无忘乃父之志。",
+      "emptyWord": "其",
+      "actionId": 41,
+      "targetIndex": 1,
+      "sourceLine": 276
+    },
+    {
+      "id": 127,
+      "sentence": "圣人之所以为圣，愚人之所以为愚，其皆出于此乎？",
+      "emptyWord": "其",
+      "actionId": 42,
+      "targetIndex": 16,
+      "sourceLine": 280
+    },
+    {
+      "id": 128,
+      "sentence": "其恕乎！己所不欲，勿施于人。",
+      "emptyWord": "其",
+      "actionId": 42,
+      "targetIndex": 0,
+      "sourceLine": 281
+    },
+    {
+      "id": 129,
+      "sentence": "以残年余力，曾不能毁山之一毛，其如土石何？",
+      "emptyWord": "其",
+      "actionId": 43,
+      "targetIndex": 15,
+      "sourceLine": 285
+    },
+    {
+      "id": 130,
+      "sentence": "其孰能讥之乎？",
+      "emptyWord": "其",
+      "actionId": 43,
+      "targetIndex": 0,
+      "sourceLine": 286
+    },
+    {
+      "id": 131,
+      "sentence": "奔车朽索，其可忽乎？",
+      "emptyWord": "其",
+      "actionId": 43,
+      "targetIndex": 5,
+      "sourceLine": 287
+    },
+    {
+      "id": 132,
+      "sentence": "其可怪也欤？",
+      "emptyWord": "其",
+      "actionId": 43,
+      "targetIndex": 0,
+      "sourceLine": 288
+    },
+    {
+      "id": 133,
+      "sentence": "吾其还也。",
+      "emptyWord": "其",
+      "actionId": 44,
+      "targetIndex": 1,
+      "sourceLine": 291
+    },
+    {
+      "id": 134,
+      "sentence": "其真无马邪？其真不知马也。",
+      "emptyWord": "其",
+      "actionId": 45,
+      "targetIndex": 0,
+      "sourceLine": 297,
+      "targetNote": "原资料列为同一用法，取前一个“其”。"
+    },
+    {
+      "id": 135,
+      "sentence": "天之苍苍，其正色邪？其远而无所至极邪？",
+      "emptyWord": "其",
+      "actionId": 45,
+      "targetIndex": 5,
+      "sourceLine": 298,
+      "targetNote": "原资料列为同一用法，取前一个“其”。"
+    },
+    {
+      "id": 136,
+      "sentence": "其业有不精，德有不成者，非天质之卑，则心不若余之专耳。",
+      "emptyWord": "其",
+      "actionId": 46,
+      "targetIndex": 0,
+      "sourceLine": 301
+    },
+    {
+      "id": 137,
+      "sentence": "其若是，孰能御之？",
+      "emptyWord": "其",
+      "actionId": 46,
+      "targetIndex": 0,
+      "sourceLine": 302
+    },
+    {
+      "id": 138,
+      "sentence": "路漫漫其修远兮，吾将上下而求索。",
+      "emptyWord": "其",
+      "actionId": 47,
+      "targetIndex": 3,
+      "sourceLine": 307
+    },
+    {
+      "id": 139,
+      "sentence": "既其出。",
+      "emptyWord": "其",
+      "actionId": 47,
+      "targetIndex": 1,
+      "sourceLine": 308
+    },
+    {
+      "id": 140,
+      "sentence": "日月忽其不淹兮，春与秋其代序。",
+      "emptyWord": "其",
+      "actionId": 47,
+      "targetIndex": 3,
+      "sourceLine": 309,
+      "targetNote": "原资料列为同一用法，取前一个“其”。"
+    },
+    {
+      "id": 141,
+      "sentence": "且君尝为晋军赐矣",
+      "emptyWord": "且",
+      "actionId": 48,
+      "targetIndex": 0,
+      "sourceLine": 317
+    },
+    {
+      "id": 142,
+      "sentence": "且壮士不死既已，死既举大名耳",
+      "emptyWord": "且",
+      "actionId": 48,
+      "targetIndex": 0,
+      "sourceLine": 318
+    },
+    {
+      "id": 143,
+      "sentence": "以其无礼于晋，且贰于楚也",
+      "emptyWord": "且",
+      "actionId": 48,
+      "targetIndex": 7,
+      "sourceLine": 319
+    },
+    {
+      "id": 144,
+      "sentence": "臣死且不避，卮酒安足辞",
+      "emptyWord": "且",
+      "actionId": 49,
+      "targetIndex": 2,
+      "sourceLine": 323
+    },
+    {
+      "id": 145,
+      "sentence": "犹且从师而问焉",
+      "emptyWord": "且",
+      "actionId": 49,
+      "targetIndex": 1,
+      "sourceLine": 324
+    },
+    {
+      "id": 146,
+      "sentence": "不义而富且贵，于我如浮云",
+      "emptyWord": "且",
+      "actionId": 50,
+      "targetIndex": 4,
+      "sourceLine": 328
+    },
+    {
+      "id": 147,
+      "sentence": "命如南山石，四体康且直",
+      "emptyWord": "且",
+      "actionId": 50,
+      "targetIndex": 9,
+      "sourceLine": 329
+    },
+    {
+      "id": 148,
+      "sentence": "又有若老人咳且笑于山谷中者",
+      "emptyWord": "且",
+      "actionId": 50,
+      "targetIndex": 6,
+      "sourceLine": 330
+    },
+    {
+      "id": 149,
+      "sentence": "固不知也。且为之奈何",
+      "emptyWord": "且",
+      "actionId": 51,
+      "targetIndex": 5,
+      "sourceLine": 333
+    },
+    {
+      "id": 150,
+      "sentence": "北山愚公者，年且九十",
+      "emptyWord": "且",
+      "actionId": 52,
+      "targetIndex": 7,
+      "sourceLine": 339
+    },
+    {
+      "id": 151,
+      "sentence": "吾攻赵旦暮且下",
+      "emptyWord": "且",
+      "actionId": 52,
+      "targetIndex": 5,
+      "sourceLine": 340
+    },
+    {
+      "id": 152,
+      "sentence": "若属皆且为所虏",
+      "emptyWord": "且",
+      "actionId": 52,
+      "targetIndex": 3,
+      "sourceLine": 341
+    },
+    {
+      "id": 153,
+      "sentence": "存者且偷生，死者长已矣",
+      "emptyWord": "且",
+      "actionId": 53,
+      "targetIndex": 2,
+      "sourceLine": 344
+    },
+    {
+      "id": 154,
+      "sentence": "卿但暂还家，吾今且报府",
+      "emptyWord": "且",
+      "actionId": 53,
+      "targetIndex": 8,
+      "sourceLine": 345
+    },
+    {
+      "id": 155,
+      "sentence": "誓不相隔卿，且暂还家去",
+      "emptyWord": "且",
+      "actionId": 53,
+      "targetIndex": 6,
+      "sourceLine": 346
+    },
+    {
+      "id": 156,
+      "sentence": "海内存知己，天涯若比邻",
+      "emptyWord": "若",
+      "actionId": 54,
+      "targetIndex": 8,
+      "sourceLine": 354
+    },
+    {
+      "id": 157,
+      "sentence": "验之以事，合契若神",
+      "emptyWord": "若",
+      "actionId": 54,
+      "targetIndex": 7,
+      "sourceLine": 355
+    },
+    {
+      "id": 158,
+      "sentence": "又有若老人咳且笑于山谷中者",
+      "emptyWord": "若",
+      "actionId": 54,
+      "targetIndex": 2,
+      "sourceLine": 356
+    },
+    {
+      "id": 159,
+      "sentence": "徐公不若君之美也",
+      "emptyWord": "若",
+      "actionId": 55,
+      "targetIndex": 3,
+      "sourceLine": 359
+    },
+    {
+      "id": 160,
+      "sentence": "不者，若属皆且为所虏",
+      "emptyWord": "若",
+      "actionId": 56,
+      "targetIndex": 3,
+      "sourceLine": 365
+    },
+    {
+      "id": 161,
+      "sentence": "若知我不降明",
+      "emptyWord": "若",
+      "actionId": 56,
+      "targetIndex": 0,
+      "sourceLine": 366
+    },
+    {
+      "id": 162,
+      "sentence": "若入前为寿，寿毕，请以剑舞",
+      "emptyWord": "若",
+      "actionId": 56,
+      "targetIndex": 0,
+      "sourceLine": 367
+    },
+    {
+      "id": 163,
+      "sentence": "吾儿久不见若影",
+      "emptyWord": "若",
+      "actionId": 56,
+      "targetIndex": 5,
+      "sourceLine": 368
+    },
+    {
+      "id": 164,
+      "sentence": "若属皆且为所虏",
+      "emptyWord": "若",
+      "actionId": 56,
+      "targetIndex": 0,
+      "sourceLine": 369
+    },
+    {
+      "id": 165,
+      "sentence": "以若所为，求若所欲，犹缘木而求鱼也",
+      "emptyWord": "若",
+      "actionId": 57,
+      "targetIndex": 1,
+      "sourceLine": 372,
+      "targetNote": "原资料列为同一用法，取前一个“若”。"
+    },
+    {
+      "id": 166,
+      "sentence": "若据而有之，此帝王之资也",
+      "emptyWord": "若",
+      "actionId": 58,
+      "targetIndex": 0,
+      "sourceLine": 378
+    },
+    {
+      "id": 167,
+      "sentence": "若使烛之武见秦君，师必退",
+      "emptyWord": "若",
+      "actionId": 58,
+      "targetIndex": 0,
+      "sourceLine": 379
+    },
+    {
+      "id": 168,
+      "sentence": "以万人若一郡降者，封万户",
+      "emptyWord": "若",
+      "actionId": 59,
+      "targetIndex": 3,
+      "sourceLine": 383
+    },
+    {
+      "id": 169,
+      "sentence": "其以军若城邑降者，卒万户，如得大将",
+      "emptyWord": "若",
+      "actionId": 59,
+      "targetIndex": 3,
+      "sourceLine": 384
+    },
+    {
+      "id": 170,
+      "sentence": "若民，则无恒产，因无恒心",
+      "emptyWord": "若",
+      "actionId": 60,
+      "targetIndex": 0,
+      "sourceLine": 387
+    },
+    {
+      "id": 171,
+      "sentence": "若夫淫雨霏霏，连月不开",
+      "emptyWord": "若",
+      "actionId": 61,
+      "targetIndex": 0,
+      "sourceLine": 392
+    },
+    {
+      "id": 172,
+      "sentence": "桑之未落，其叶沃若",
+      "emptyWord": "若",
+      "actionId": 62,
+      "targetIndex": 8,
+      "sourceLine": 397
+    },
+    {
+      "id": 173,
+      "sentence": "又间令吴广之次所旁丛祠中",
+      "emptyWord": "所",
+      "actionId": 63,
+      "targetIndex": 7,
+      "sourceLine": 404
+    },
+    {
+      "id": 174,
+      "sentence": "得无教我猎虫所耶",
+      "emptyWord": "所",
+      "actionId": 63,
+      "targetIndex": 6,
+      "sourceLine": 405
+    },
+    {
+      "id": 175,
+      "sentence": "某所，而母立于兹",
+      "emptyWord": "所",
+      "actionId": 63,
+      "targetIndex": 1,
+      "sourceLine": 406
+    },
+    {
+      "id": 176,
+      "sentence": "会征促织，成不敢敛户口，而又无所赔偿",
+      "emptyWord": "所",
+      "actionId": 64,
+      "targetIndex": 15,
+      "sourceLine": 412
+    },
+    {
+      "id": 177,
+      "sentence": "道之所存，师之所存也",
+      "emptyWord": "所",
+      "actionId": 64,
+      "targetIndex": 2,
+      "sourceLine": 413,
+      "targetNote": "原资料列为同一用法，取前一个“所”。"
+    },
+    {
+      "id": 178,
+      "sentence": "过蒙拔擢，宠命优渥，岂敢盘桓，有所希冀",
+      "emptyWord": "所",
+      "actionId": 64,
+      "targetIndex": 16,
+      "sourceLine": 414
+    },
+    {
+      "id": 179,
+      "sentence": "或因寄所托",
+      "emptyWord": "所",
+      "actionId": 64,
+      "targetIndex": 3,
+      "sourceLine": 415
+    },
+    {
+      "id": 180,
+      "sentence": "失其所与，不知",
+      "emptyWord": "所",
+      "actionId": 64,
+      "targetIndex": 2,
+      "sourceLine": 416
+    },
+    {
+      "id": 181,
+      "sentence": "举所佩玉玦以示之者三",
+      "emptyWord": "所",
+      "actionId": 64,
+      "targetIndex": 1,
+      "sourceLine": 417
+    },
+    {
+      "id": 182,
+      "sentence": "臣所过屠者朱亥",
+      "emptyWord": "所",
+      "actionId": 65,
+      "targetIndex": 1,
+      "sourceLine": 420
+    },
+    {
+      "id": 183,
+      "sentence": "君亦无所害",
+      "emptyWord": "所",
+      "actionId": 65,
+      "targetIndex": 3,
+      "sourceLine": 421
+    },
+    {
+      "id": 184,
+      "sentence": "所以遣将守关者，备他盗之出入与非常也",
+      "emptyWord": "所",
+      "actionId": 66,
+      "targetIndex": 0,
+      "sourceLine": 427
+    },
+    {
+      "id": 185,
+      "sentence": "吾所以为此者，以先国家之急而后私仇也",
+      "emptyWord": "所",
+      "actionId": 66,
+      "targetIndex": 1,
+      "sourceLine": 428
+    },
+    {
+      "id": 186,
+      "sentence": "此非所以跨海内、制诸侯之术也",
+      "emptyWord": "所",
+      "actionId": 67,
+      "targetIndex": 2,
+      "sourceLine": 431
+    },
+    {
+      "id": 187,
+      "sentence": "师者，所以传道授业解惑也",
+      "emptyWord": "所",
+      "actionId": 67,
+      "targetIndex": 3,
+      "sourceLine": 432
+    },
+    {
+      "id": 188,
+      "sentence": "卒相与欢，为刎颈之交",
+      "emptyWord": "为",
+      "actionId": 68,
+      "targetIndex": 5,
+      "sourceLine": 440
+    },
+    {
+      "id": 189,
+      "sentence": "冰，水为之，而寒于水",
+      "emptyWord": "为",
+      "actionId": 68,
+      "targetIndex": 3,
+      "sourceLine": 441
+    },
+    {
+      "id": 190,
+      "sentence": "朝歌夜弦，为秦宫人",
+      "emptyWord": "为",
+      "actionId": 68,
+      "targetIndex": 5,
+      "sourceLine": 442
+    },
+    {
+      "id": 191,
+      "sentence": "客何为者",
+      "emptyWord": "为",
+      "actionId": 68,
+      "targetIndex": 2,
+      "sourceLine": 443
+    },
+    {
+      "id": 192,
+      "sentence": "斩木为兵，揭竿为旗",
+      "emptyWord": "为",
+      "actionId": 68,
+      "targetIndex": 2,
+      "sourceLine": 444,
+      "targetNote": "原资料列为同一用法，取前一个“为”。"
+    },
+    {
+      "id": 193,
+      "sentence": "亲故多劝余为长吏",
+      "emptyWord": "为",
+      "actionId": 68,
+      "targetIndex": 5,
+      "sourceLine": 445
+    },
+    {
+      "id": 194,
+      "sentence": "此亡秦之续耳，窃为大王不取也",
+      "emptyWord": "为",
+      "actionId": 69,
+      "targetIndex": 8,
+      "sourceLine": 449
+    },
+    {
+      "id": 195,
+      "sentence": "如今人方为刀俎，我为鱼肉",
+      "emptyWord": "为",
+      "actionId": 70,
+      "targetIndex": 4,
+      "sourceLine": 453,
+      "targetNote": "原资料列为同一用法，取前一个“为”。"
+    },
+    {
+      "id": 196,
+      "sentence": "皆为陛下所成就",
+      "emptyWord": "为",
+      "actionId": 70,
+      "targetIndex": 1,
+      "sourceLine": 454
+    },
+    {
+      "id": 197,
+      "sentence": "为国以礼，其言不让，是故哂之",
+      "emptyWord": "为",
+      "actionId": 71,
+      "targetIndex": 0,
+      "sourceLine": 458
+    },
+    {
+      "id": 198,
+      "sentence": "为国者无使为积威之所劫哉",
+      "emptyWord": "为",
+      "actionId": 71,
+      "targetIndex": 0,
+      "sourceLine": 459,
+      "targetNote": "取“为国”的“为”，意为治理。"
+    },
+    {
+      "id": 199,
+      "sentence": "而蔺相如徒以口舌为劳",
+      "emptyWord": "为",
+      "actionId": 72,
+      "targetIndex": 8,
+      "sourceLine": 463
+    },
+    {
+      "id": 200,
+      "sentence": "王使屈平为令",
+      "emptyWord": "为",
+      "actionId": 73,
+      "targetIndex": 4,
+      "sourceLine": 466
+    },
+    {
+      "id": 201,
+      "sentence": "不者，若属皆且为所虏",
+      "emptyWord": "为",
+      "actionId": 74,
+      "targetIndex": 7,
+      "sourceLine": 472
+    },
+    {
+      "id": 202,
+      "sentence": "身死人手，为天下笑者，何也",
+      "emptyWord": "为",
+      "actionId": 74,
+      "targetIndex": 5,
+      "sourceLine": 473
+    },
+    {
+      "id": 203,
+      "sentence": "吾属今为之虏矣",
+      "emptyWord": "为",
+      "actionId": 74,
+      "targetIndex": 3,
+      "sourceLine": 474
+    },
+    {
+      "id": 204,
+      "sentence": "为国者无使为积威之所劫哉",
+      "emptyWord": "为",
+      "actionId": 74,
+      "targetIndex": 5,
+      "sourceLine": 475,
+      "targetNote": "取“为积威之所劫”的“为”，与“所”呼应。"
+    },
+    {
+      "id": 205,
+      "sentence": "既自以心为形役",
+      "emptyWord": "为",
+      "actionId": 74,
+      "targetIndex": 4,
+      "sourceLine": 476
+    },
+    {
+      "id": 206,
+      "sentence": "为仲卿母所遣",
+      "emptyWord": "为",
+      "actionId": 74,
+      "targetIndex": 0,
+      "sourceLine": 477
+    },
+    {
+      "id": 207,
+      "sentence": "天下熙熙，皆为利来；天下攘攘，皆为利往",
+      "emptyWord": "为",
+      "actionId": 75,
+      "targetIndex": 6,
+      "sourceLine": 481,
+      "targetNote": "原资料列为同一用法，取前一个“为”。"
+    },
+    {
+      "id": 208,
+      "sentence": "于是秦王不怿，为一击缶",
+      "emptyWord": "为",
+      "actionId": 76,
+      "targetIndex": 7,
+      "sourceLine": 485
+    },
+    {
+      "id": 209,
+      "sentence": "臣为韩王送沛公",
+      "emptyWord": "为",
+      "actionId": 76,
+      "targetIndex": 1,
+      "sourceLine": 486
+    },
+    {
+      "id": 210,
+      "sentence": "公为我献之",
+      "emptyWord": "为",
+      "actionId": 76,
+      "targetIndex": 1,
+      "sourceLine": 487
+    },
+    {
+      "id": 211,
+      "sentence": "故遂忍悲为汝言之",
+      "emptyWord": "为",
+      "actionId": 76,
+      "targetIndex": 4,
+      "sourceLine": 488
+    },
+    {
+      "id": 212,
+      "sentence": "为击破沛公军",
+      "emptyWord": "为",
+      "actionId": 76,
+      "targetIndex": 0,
+      "sourceLine": 489
+    },
+    {
+      "id": 213,
+      "sentence": "请以赵十五城为秦王寿",
+      "emptyWord": "为",
+      "actionId": 76,
+      "targetIndex": 6,
+      "sourceLine": 490
+    },
+    {
+      "id": 214,
+      "sentence": "谁为大王为此计者",
+      "emptyWord": "为",
+      "actionId": 76,
+      "targetIndex": 1,
+      "sourceLine": 491,
+      "targetNote": "取“为大王”的“为”，意为替。后一个“为”是动词。"
+    },
+    {
+      "id": 215,
+      "sentence": "且为之奈何",
+      "emptyWord": "为",
+      "actionId": 77,
+      "targetIndex": 1,
+      "sourceLine": 495
+    },
+    {
+      "id": 216,
+      "sentence": "不足为外人道也",
+      "emptyWord": "为",
+      "actionId": 77,
+      "targetIndex": 2,
+      "sourceLine": 496
+    },
+    {
+      "id": 217,
+      "sentence": "今者出，未辞也，为之奈何",
+      "emptyWord": "为",
+      "actionId": 77,
+      "targetIndex": 8,
+      "sourceLine": 497
+    },
+    {
+      "id": 218,
+      "sentence": "为其来也，臣请缚一人过王而行",
+      "emptyWord": "为",
+      "actionId": 78,
+      "targetIndex": 0,
+      "sourceLine": 501
+    },
+    {
+      "id": 219,
+      "sentence": "慎勿为妇死，贵贱情何薄",
+      "emptyWord": "为",
+      "actionId": 79,
+      "targetIndex": 2,
+      "sourceLine": 504
+    },
+    {
+      "id": 220,
+      "sentence": "吾为其无用而掊之",
+      "emptyWord": "为",
+      "actionId": 79,
+      "targetIndex": 1,
+      "sourceLine": 505
+    },
+    {
+      "id": 221,
+      "sentence": "然则一羽之不举，为不用力焉",
+      "emptyWord": "为",
+      "actionId": 79,
+      "targetIndex": 8,
+      "sourceLine": 506
+    },
+    {
+      "id": 222,
+      "sentence": "何辞为",
+      "emptyWord": "为",
+      "actionId": 80,
+      "targetIndex": 2,
+      "sourceLine": 511
+    },
+    {
+      "id": 223,
+      "sentence": "何故怀瑾握瑜，而自令见放为",
+      "emptyWord": "为",
+      "actionId": 80,
+      "targetIndex": 12,
+      "sourceLine": 512
+    },
+    {
+      "id": 224,
+      "sentence": "何为",
+      "emptyWord": "为",
+      "actionId": 81,
+      "targetIndex": 1,
+      "sourceLine": 517
+    },
+    {
+      "id": 225,
+      "sentence": "三人行，必有我师焉",
+      "emptyWord": "焉",
+      "actionId": 82,
+      "targetIndex": 8,
+      "sourceLine": 525
+    },
+    {
+      "id": 226,
+      "sentence": "积土成山，风雨兴焉",
+      "emptyWord": "焉",
+      "actionId": 82,
+      "targetIndex": 8,
+      "sourceLine": 526
+    },
+    {
+      "id": 227,
+      "sentence": "蛟龙生焉",
+      "emptyWord": "焉",
+      "actionId": 82,
+      "targetIndex": 3,
+      "sourceLine": 527
+    },
+    {
+      "id": 228,
+      "sentence": "有鱼焉，其广数千里",
+      "emptyWord": "焉",
+      "actionId": 82,
+      "targetIndex": 2,
+      "sourceLine": 528
+    },
+    {
+      "id": 229,
+      "sentence": "针针丛棘，青麻头伏焉",
+      "emptyWord": "焉",
+      "actionId": 82,
+      "targetIndex": 9,
+      "sourceLine": 529
+    },
+    {
+      "id": 230,
+      "sentence": "且焉置土石",
+      "emptyWord": "焉",
+      "actionId": 83,
+      "targetIndex": 1,
+      "sourceLine": 532
+    },
+    {
+      "id": 231,
+      "sentence": "犹且从师而问焉",
+      "emptyWord": "焉",
+      "actionId": 84,
+      "targetIndex": 6,
+      "sourceLine": 538
+    },
+    {
+      "id": 232,
+      "sentence": "然力足以至焉",
+      "emptyWord": "焉",
+      "actionId": 84,
+      "targetIndex": 5,
+      "sourceLine": 539
+    },
+    {
+      "id": 233,
+      "sentence": "未知生，焉知死",
+      "emptyWord": "焉",
+      "actionId": 85,
+      "targetIndex": 4,
+      "sourceLine": 542
+    },
+    {
+      "id": 234,
+      "sentence": "焉用亡郑以陪邻",
+      "emptyWord": "焉",
+      "actionId": 85,
+      "targetIndex": 0,
+      "sourceLine": 543
+    },
+    {
+      "id": 235,
+      "sentence": "焉有仁人在位，罔民而可为也",
+      "emptyWord": "焉",
+      "actionId": 85,
+      "targetIndex": 0,
+      "sourceLine": 544
+    },
+    {
+      "id": 236,
+      "sentence": "至丹以荆卿为计，始速祸焉",
+      "emptyWord": "焉",
+      "actionId": 86,
+      "targetIndex": 11,
+      "sourceLine": 550
+    },
+    {
+      "id": 237,
+      "sentence": "万种于我何加焉",
+      "emptyWord": "焉",
+      "actionId": 86,
+      "targetIndex": 6,
+      "sourceLine": 551
+    },
+    {
+      "id": 238,
+      "sentence": "圣心备焉",
+      "emptyWord": "焉",
+      "actionId": 86,
+      "targetIndex": 3,
+      "sourceLine": 552
+    },
+    {
+      "id": 239,
+      "sentence": "句读之不知，惑之不解，或师焉，或不焉",
+      "emptyWord": "焉",
+      "actionId": 87,
+      "targetIndex": 13,
+      "sourceLine": 556,
+      "targetNote": "取“或师焉”的“焉”，对应资料标注的句中停顿。"
+    },
+    {
+      "id": 240,
+      "sentence": "盘盘焉，囷囷焉，蜂房水涡，矗不知其几千万落",
+      "emptyWord": "焉",
+      "actionId": 88,
+      "targetIndex": 2,
+      "sourceLine": 559,
+      "targetNote": "原资料列为同一用法，取前一个“焉”。"
+    },
+    {
+      "id": 241,
+      "sentence": "于乱石间择其一二扣之，硿硿焉",
+      "emptyWord": "焉",
+      "actionId": 88,
+      "targetIndex": 13,
+      "sourceLine": 560
+    },
+    {
+      "id": 242,
+      "sentence": "必知乱之所自起，焉能治之",
+      "emptyWord": "焉",
+      "actionId": 89,
+      "targetIndex": 8,
+      "sourceLine": 565
+    },
+    {
+      "id": 243,
+      "sentence": "城北徐公，齐国之美丽者也",
+      "emptyWord": "也",
+      "actionId": 90,
+      "targetIndex": 11,
+      "sourceLine": 573
+    },
+    {
+      "id": 244,
+      "sentence": "道之所存，师之所存也",
+      "emptyWord": "也",
+      "actionId": 90,
+      "targetIndex": 9,
+      "sourceLine": 574
+    },
+    {
+      "id": 245,
+      "sentence": "亚夫者，范增也",
+      "emptyWord": "也",
+      "actionId": 90,
+      "targetIndex": 6,
+      "sourceLine": 575
+    },
+    {
+      "id": 246,
+      "sentence": "廉颇者，赵之良将也",
+      "emptyWord": "也",
+      "actionId": 90,
+      "targetIndex": 8,
+      "sourceLine": 576
+    },
+    {
+      "id": 247,
+      "sentence": "雷霆乍惊，宫车过也",
+      "emptyWord": "也",
+      "actionId": 91,
+      "targetIndex": 8,
+      "sourceLine": 580
+    },
+    {
+      "id": 248,
+      "sentence": "至于誓天断发，泣下沾襟，何其衰也",
+      "emptyWord": "也",
+      "actionId": 92,
+      "targetIndex": 15,
+      "sourceLine": 584
+    },
+    {
+      "id": 249,
+      "sentence": "古之人不余欺也",
+      "emptyWord": "也",
+      "actionId": 92,
+      "targetIndex": 6,
+      "sourceLine": 585
+    },
+    {
+      "id": 250,
+      "sentence": "苛政猛于虎也",
+      "emptyWord": "也",
+      "actionId": 92,
+      "targetIndex": 5,
+      "sourceLine": 586
+    },
+    {
+      "id": 251,
+      "sentence": "嗟乎！一人之心，千万人之心也",
+      "emptyWord": "也",
+      "actionId": 92,
+      "targetIndex": 13,
+      "sourceLine": 587
+    },
+    {
+      "id": 252,
+      "sentence": "使秦复爱六国之人，则递三世可至万世而为君，谁得而族灭也",
+      "emptyWord": "也",
+      "actionId": 93,
+      "targetIndex": 26,
+      "sourceLine": 591
+    },
+    {
+      "id": 253,
+      "sentence": "身死人手，为天下笑者，何也",
+      "emptyWord": "也",
+      "actionId": 93,
+      "targetIndex": 12,
+      "sourceLine": 592
+    },
+    {
+      "id": 254,
+      "sentence": "焉有仁人在位，罔民而可为也",
+      "emptyWord": "也",
+      "actionId": 93,
+      "targetIndex": 12,
+      "sourceLine": 593
+    },
+    {
+      "id": 255,
+      "sentence": "攻之不克，围之不继，吾其还也",
+      "emptyWord": "也",
+      "actionId": 94,
+      "targetIndex": 13,
+      "sourceLine": 597
+    },
+    {
+      "id": 256,
+      "sentence": "所以遣将守关者，备他盗之出入与非常也",
+      "emptyWord": "也",
+      "actionId": 95,
+      "targetIndex": 17,
+      "sourceLine": 601
+    },
+    {
+      "id": 257,
+      "sentence": "毋从俱死也",
+      "emptyWord": "也",
+      "actionId": 96,
+      "targetIndex": 4,
+      "sourceLine": 604
+    },
+    {
+      "id": 258,
+      "sentence": "其闻道也亦先乎吾",
+      "emptyWord": "也",
+      "actionId": 97,
+      "targetIndex": 3,
+      "sourceLine": 609
+    },
+    {
+      "id": 259,
+      "sentence": "其闻道也固先乎吾",
+      "emptyWord": "也",
+      "actionId": 97,
+      "targetIndex": 3,
+      "sourceLine": 610
+    },
+    {
+      "id": 260,
+      "sentence": "师道之不传也久矣",
+      "emptyWord": "也",
+      "actionId": 97,
+      "targetIndex": 5,
+      "sourceLine": 611
+    },
+    {
+      "id": 261,
+      "sentence": "愿以十五城请易璧",
+      "emptyWord": "以",
+      "actionId": 98,
+      "targetIndex": 1,
+      "sourceLine": 619
+    },
+    {
+      "id": 262,
+      "sentence": "方其系燕父子以组",
+      "emptyWord": "以",
+      "actionId": 98,
+      "targetIndex": 6,
+      "sourceLine": 620
+    },
+    {
+      "id": 263,
+      "sentence": "以三矢赐庄宗",
+      "emptyWord": "以",
+      "actionId": 98,
+      "targetIndex": 0,
+      "sourceLine": 621
+    },
+    {
+      "id": 264,
+      "sentence": "常以身翼蔽沛公",
+      "emptyWord": "以",
+      "actionId": 98,
+      "targetIndex": 1,
+      "sourceLine": 622
+    },
+    {
+      "id": 265,
+      "sentence": "久之，能以足音辨人",
+      "emptyWord": "以",
+      "actionId": 98,
+      "targetIndex": 4,
+      "sourceLine": 623
+    },
+    {
+      "id": 266,
+      "sentence": "虽董之以严刑",
+      "emptyWord": "以",
+      "actionId": 98,
+      "targetIndex": 3,
+      "sourceLine": 624
+    },
+    {
+      "id": 267,
+      "sentence": "以乱易整，不武",
+      "emptyWord": "以",
+      "actionId": 98,
+      "targetIndex": 0,
+      "sourceLine": 625
+    },
+    {
+      "id": 268,
+      "sentence": "若亡郑而有益于君，敢以烦执事",
+      "emptyWord": "以",
+      "actionId": 98,
+      "targetIndex": 10,
+      "sourceLine": 626
+    },
+    {
+      "id": 269,
+      "sentence": "垣墙周庭，以当南日",
+      "emptyWord": "以",
+      "actionId": 98,
+      "targetIndex": 5,
+      "sourceLine": 627
+    },
+    {
+      "id": 270,
+      "sentence": "陋者乃以斧斤考击而求之",
+      "emptyWord": "以",
+      "actionId": 98,
+      "targetIndex": 3,
+      "sourceLine": 628
+    },
+    {
+      "id": 271,
+      "sentence": "臣具以表闻",
+      "emptyWord": "以",
+      "actionId": 98,
+      "targetIndex": 2,
+      "sourceLine": 629
+    },
+    {
+      "id": 272,
+      "sentence": "为国以礼，其言不让",
+      "emptyWord": "以",
+      "actionId": 98,
+      "targetIndex": 2,
+      "sourceLine": 630
+    },
+    {
+      "id": 273,
+      "sentence": "以勇气闻于诸侯",
+      "emptyWord": "以",
+      "actionId": 99,
+      "targetIndex": 0,
+      "sourceLine": 634
+    },
+    {
+      "id": 274,
+      "sentence": "操当以肃还付乡党",
+      "emptyWord": "以",
+      "actionId": 100,
+      "targetIndex": 2,
+      "sourceLine": 638
+    },
+    {
+      "id": 275,
+      "sentence": "具告以事",
+      "emptyWord": "以",
+      "actionId": 100,
+      "targetIndex": 2,
+      "sourceLine": 639
+    },
+    {
+      "id": 276,
+      "sentence": "秦亦不以城予赵",
+      "emptyWord": "以",
+      "actionId": 100,
+      "targetIndex": 3,
+      "sourceLine": 640
+    },
+    {
+      "id": 277,
+      "sentence": "然后以六合为家",
+      "emptyWord": "以",
+      "actionId": 100,
+      "targetIndex": 2,
+      "sourceLine": 641
+    },
+    {
+      "id": 278,
+      "sentence": "张胜许之，以货物与常",
+      "emptyWord": "以",
+      "actionId": 100,
+      "targetIndex": 5,
+      "sourceLine": 642
+    },
+    {
+      "id": 279,
+      "sentence": "秦以攻取之外",
+      "emptyWord": "以",
+      "actionId": 101,
+      "targetIndex": 1,
+      "sourceLine": 646
+    },
+    {
+      "id": 280,
+      "sentence": "臣以洪武六年冬十一月受诏",
+      "emptyWord": "以",
+      "actionId": 101,
+      "targetIndex": 1,
+      "sourceLine": 647
+    },
+    {
+      "id": 281,
+      "sentence": "武以始元六年春至京师",
+      "emptyWord": "以",
+      "actionId": 101,
+      "targetIndex": 1,
+      "sourceLine": 648
+    },
+    {
+      "id": 282,
+      "sentence": "余以乾隆三十九年十二月",
+      "emptyWord": "以",
+      "actionId": 101,
+      "targetIndex": 1,
+      "sourceLine": 649
+    },
+    {
+      "id": 283,
+      "sentence": "赵王岂以一璧之故欺秦邪",
+      "emptyWord": "以",
+      "actionId": 102,
+      "targetIndex": 3,
+      "sourceLine": 653
+    },
+    {
+      "id": 284,
+      "sentence": "臣以险衅",
+      "emptyWord": "以",
+      "actionId": 102,
+      "targetIndex": 1,
+      "sourceLine": 654
+    },
+    {
+      "id": 285,
+      "sentence": "犹不能不以之兴怀",
+      "emptyWord": "以",
+      "actionId": 102,
+      "targetIndex": 4,
+      "sourceLine": 655
+    },
+    {
+      "id": 286,
+      "sentence": "至阙，以其学最闻",
+      "emptyWord": "以",
+      "actionId": 102,
+      "targetIndex": 3,
+      "sourceLine": 656
+    },
+    {
+      "id": 287,
+      "sentence": "不赂者以赂者丧",
+      "emptyWord": "以",
+      "actionId": 102,
+      "targetIndex": 3,
+      "sourceLine": 657
+    },
+    {
+      "id": 288,
+      "sentence": "洎牧以谗诛",
+      "emptyWord": "以",
+      "actionId": 102,
+      "targetIndex": 2,
+      "sourceLine": 658
+    },
+    {
+      "id": 289,
+      "sentence": "母孙二人，更相为命，是以区区不能废远",
+      "emptyWord": "以",
+      "actionId": 102,
+      "targetIndex": 11,
+      "sourceLine": 659
+    },
+    {
+      "id": 290,
+      "sentence": "是以十九年而刀刃若新发于硎",
+      "emptyWord": "以",
+      "actionId": 102,
+      "targetIndex": 1,
+      "sourceLine": 660
+    },
+    {
+      "id": 291,
+      "sentence": "如君实责我以在位久",
+      "emptyWord": "以",
+      "actionId": 102,
+      "targetIndex": 5,
+      "sourceLine": 661
+    },
+    {
+      "id": 292,
+      "sentence": "余船以次俱进",
+      "emptyWord": "以",
+      "actionId": 103,
+      "targetIndex": 2,
+      "sourceLine": 665
+    },
+    {
+      "id": 293,
+      "sentence": "斧斤以时入山林",
+      "emptyWord": "以",
+      "actionId": 103,
+      "targetIndex": 2,
+      "sourceLine": 666
+    },
+    {
+      "id": 294,
+      "sentence": "秋以为期",
+      "emptyWord": "以",
+      "actionId": 104,
+      "targetIndex": 1,
+      "sourceLine": 670
+    },
+    {
+      "id": 295,
+      "sentence": "欲以客往赴秦军，与赵俱死",
+      "emptyWord": "以",
+      "actionId": 105,
+      "targetIndex": 1,
+      "sourceLine": 673
+    },
+    {
+      "id": 296,
+      "sentence": "夫夷以近，则游者众",
+      "emptyWord": "以",
+      "actionId": 106,
+      "targetIndex": 2,
+      "sourceLine": 679
+    },
+    {
+      "id": 297,
+      "sentence": "险以远，则至者少",
+      "emptyWord": "以",
+      "actionId": 106,
+      "targetIndex": 1,
+      "sourceLine": 680
+    },
+    {
+      "id": 298,
+      "sentence": "樊哙侧其盾以撞",
+      "emptyWord": "以",
+      "actionId": 107,
+      "targetIndex": 5,
+      "sourceLine": 684
+    },
+    {
+      "id": 299,
+      "sentence": "挟太山以超北海",
+      "emptyWord": "以",
+      "actionId": 107,
+      "targetIndex": 3,
+      "sourceLine": 685
+    },
+    {
+      "id": 300,
+      "sentence": "暴霜露，斩荆棘，以有尺寸之地",
+      "emptyWord": "以",
+      "actionId": 107,
+      "targetIndex": 8,
+      "sourceLine": 686
+    },
+    {
+      "id": 301,
+      "sentence": "请立太子为王，以绝秦望",
+      "emptyWord": "以",
+      "actionId": 108,
+      "targetIndex": 7,
+      "sourceLine": 690
+    },
+    {
+      "id": 302,
+      "sentence": "谨拜表以闻",
+      "emptyWord": "以",
+      "actionId": 108,
+      "targetIndex": 3,
+      "sourceLine": 691
+    },
+    {
+      "id": 303,
+      "sentence": "大夫各爱其家，不爱异家，故乱异家以利其家",
+      "emptyWord": "以",
+      "actionId": 108,
+      "targetIndex": 16,
+      "sourceLine": 692
+    },
+    {
+      "id": 304,
+      "sentence": "阙秦以利晋",
+      "emptyWord": "以",
+      "actionId": 108,
+      "targetIndex": 2,
+      "sourceLine": 693
+    },
+    {
+      "id": 305,
+      "sentence": "挟飞仙以遨游，抱明月而长终",
+      "emptyWord": "以",
+      "actionId": 108,
+      "targetIndex": 3,
+      "sourceLine": 694
+    },
+    {
+      "id": 306,
+      "sentence": "作《师说》以贻之",
+      "emptyWord": "以",
+      "actionId": 108,
+      "targetIndex": 5,
+      "sourceLine": 695
+    },
+    {
+      "id": 307,
+      "sentence": "还军霸上，以待大王来",
+      "emptyWord": "以",
+      "actionId": 108,
+      "targetIndex": 5,
+      "sourceLine": 696
+    },
+    {
+      "id": 308,
+      "sentence": "蹈其背以出血",
+      "emptyWord": "以",
+      "actionId": 108,
+      "targetIndex": 3,
+      "sourceLine": 697
+    },
+    {
+      "id": 309,
+      "sentence": "斯亦伐根以求木茂",
+      "emptyWord": "以",
+      "actionId": 108,
+      "targetIndex": 4,
+      "sourceLine": 698,
+      "ambiguous": true,
+      "targetNote": "资料第 698、721 行对同一字位给出不同用法，待核对。"
+    },
+    {
+      "id": 310,
+      "sentence": "不敢兴兵以拒大王",
+      "emptyWord": "以",
+      "actionId": 108,
+      "targetIndex": 4,
+      "sourceLine": 699
+    },
+    {
+      "id": 311,
+      "sentence": "君臣固守以窥周室",
+      "emptyWord": "以",
+      "actionId": 108,
+      "targetIndex": 4,
+      "sourceLine": 700
+    },
+    {
+      "id": 312,
+      "sentence": "以致天下之士",
+      "emptyWord": "以",
+      "actionId": 108,
+      "targetIndex": 0,
+      "sourceLine": 701
+    },
+    {
+      "id": 313,
+      "sentence": "臣以供养无主，辞不赴命",
+      "emptyWord": "以",
+      "actionId": 109,
+      "targetIndex": 1,
+      "sourceLine": 705
+    },
+    {
+      "id": 314,
+      "sentence": "但以刘日薄西山",
+      "emptyWord": "以",
+      "actionId": 109,
+      "targetIndex": 1,
+      "sourceLine": 706
+    },
+    {
+      "id": 315,
+      "sentence": "以吾一日长乎尔",
+      "emptyWord": "以",
+      "actionId": 109,
+      "targetIndex": 0,
+      "sourceLine": 707
+    },
+    {
+      "id": 316,
+      "sentence": "以其无礼于晋，且贰于楚也",
+      "emptyWord": "以",
+      "actionId": 109,
+      "targetIndex": 0,
+      "sourceLine": 708
+    },
+    {
+      "id": 317,
+      "sentence": "木欣欣以向荣，泉涓涓而始流",
+      "emptyWord": "以",
+      "actionId": 110,
+      "targetIndex": 3,
+      "sourceLine": 712
+    },
+    {
+      "id": 318,
+      "sentence": "余与四人拥火以入",
+      "emptyWord": "以",
+      "actionId": 110,
+      "targetIndex": 6,
+      "sourceLine": 713
+    },
+    {
+      "id": 319,
+      "sentence": "余始循以入",
+      "emptyWord": "以",
+      "actionId": 110,
+      "targetIndex": 3,
+      "sourceLine": 714
+    },
+    {
+      "id": 320,
+      "sentence": "既得志，则纵情以傲物",
+      "emptyWord": "以",
+      "actionId": 110,
+      "targetIndex": 7,
+      "sourceLine": 715
+    },
+    {
+      "id": 321,
+      "sentence": "云无心以出岫",
+      "emptyWord": "以",
+      "actionId": 110,
+      "targetIndex": 3,
+      "sourceLine": 716
+    },
+    {
+      "id": 322,
+      "sentence": "处涸辙以犹欢",
+      "emptyWord": "以",
+      "actionId": 111,
+      "targetIndex": 3,
+      "sourceLine": 720
+    },
+    {
+      "id": 323,
+      "sentence": "斯亦伐根以求木茂",
+      "emptyWord": "以",
+      "actionId": 111,
+      "targetIndex": 4,
+      "sourceLine": 721,
+      "ambiguous": true,
+      "targetNote": "资料第 698、721 行对同一字位给出不同用法，待核对。"
+    },
+    {
+      "id": 324,
+      "sentence": "回视日观以西峰",
+      "emptyWord": "以",
+      "actionId": 112,
+      "targetIndex": 4,
+      "sourceLine": 724
+    },
+    {
+      "id": 325,
+      "sentence": "受命以来，夙夜忧叹",
+      "emptyWord": "以",
+      "actionId": 113,
+      "targetIndex": 2,
+      "sourceLine": 730
+    },
+    {
+      "id": 326,
+      "sentence": "指从此以往十五都予赵",
+      "emptyWord": "以",
+      "actionId": 113,
+      "targetIndex": 3,
+      "sourceLine": 731
+    },
+    {
+      "id": 327,
+      "sentence": "逆以煎我怀",
+      "emptyWord": "以",
+      "actionId": 114,
+      "targetIndex": 1,
+      "sourceLine": 734
+    },
+    {
+      "id": 328,
+      "sentence": "皆以美于徐公",
+      "emptyWord": "以",
+      "actionId": 115,
+      "targetIndex": 1,
+      "sourceLine": 740
+    },
+    {
+      "id": 329,
+      "sentence": "成以其小，劣之",
+      "emptyWord": "以",
+      "actionId": 115,
+      "targetIndex": 1,
+      "sourceLine": 741
+    },
+    {
+      "id": 330,
+      "sentence": "忠不必用兮，贤不必以",
+      "emptyWord": "以",
+      "actionId": 116,
+      "targetIndex": 9,
+      "sourceLine": 745
+    },
+    {
+      "id": 331,
+      "sentence": "欲以客往赴秦军",
+      "emptyWord": "以",
+      "actionId": 117,
+      "targetIndex": 1,
+      "sourceLine": 748
+    },
+    {
+      "id": 332,
+      "sentence": "古人秉烛夜游，良有以也",
+      "emptyWord": "以",
+      "actionId": 118,
+      "targetIndex": 9,
+      "sourceLine": 753
+    },
+    {
+      "id": 333,
+      "sentence": "固以怪之矣",
+      "emptyWord": "以",
+      "actionId": 119,
+      "targetIndex": 1,
+      "sourceLine": 759
+    },
+    {
+      "id": 334,
+      "sentence": "前以降及物故",
+      "emptyWord": "以",
+      "actionId": 119,
+      "targetIndex": 1,
+      "sourceLine": 760
+    },
+    {
+      "id": 335,
+      "sentence": "无以，则王乎",
+      "emptyWord": "以",
+      "actionId": 120,
+      "targetIndex": 1,
+      "sourceLine": 763
+    },
+    {
+      "id": 336,
+      "sentence": "既自以心为形役",
+      "emptyWord": "以",
+      "actionId": 121,
+      "targetIndex": 2,
+      "sourceLine": 769
+    },
+    {
+      "id": 337,
+      "sentence": "壹是皆以修身为本",
+      "emptyWord": "以",
+      "actionId": 122,
+      "targetIndex": 3,
+      "sourceLine": 772
+    },
+    {
+      "id": 338,
+      "sentence": "因利乘便，宰割天下，分裂山河",
+      "emptyWord": "因",
+      "actionId": 123,
+      "targetIndex": 0,
+      "sourceLine": 780
+    },
+    {
+      "id": 339,
+      "sentence": "因人之力而敝之，不仁",
+      "emptyWord": "因",
+      "actionId": 123,
+      "targetIndex": 0,
+      "sourceLine": 781
+    },
+    {
+      "id": 340,
+      "sentence": "或因寄所托，放浪形骸之外",
+      "emptyWord": "因",
+      "actionId": 123,
+      "targetIndex": 1,
+      "sourceLine": 782
+    },
+    {
+      "id": 341,
+      "sentence": "不如因善遇之",
+      "emptyWord": "因",
+      "actionId": 124,
+      "targetIndex": 2,
+      "sourceLine": 786
+    },
+    {
+      "id": 342,
+      "sentence": "因击沛公于坐，杀之",
+      "emptyWord": "因",
+      "actionId": 124,
+      "targetIndex": 0,
+      "sourceLine": 787
+    },
+    {
+      "id": 343,
+      "sentence": "不如因而厚遇之",
+      "emptyWord": "因",
+      "actionId": 124,
+      "targetIndex": 2,
+      "sourceLine": 788
+    },
+    {
+      "id": 344,
+      "sentence": "又因厚币用事者臣靳尚",
+      "emptyWord": "因",
+      "actionId": 124,
+      "targetIndex": 1,
+      "sourceLine": 789
+    },
+    {
+      "id": 345,
+      "sentence": "因宾客至蔺相如门谢罪",
+      "emptyWord": "因",
+      "actionId": 125,
+      "targetIndex": 0,
+      "sourceLine": 793
+    },
+    {
+      "id": 346,
+      "sentence": "君因我降，与君为兄弟",
+      "emptyWord": "因",
+      "actionId": 125,
+      "targetIndex": 1,
+      "sourceLine": 794
+    },
+    {
+      "id": 347,
+      "sentence": "恩所加，则思无因喜以谬赏",
+      "emptyWord": "因",
+      "actionId": 126,
+      "targetIndex": 7,
+      "sourceLine": 797
+    },
+    {
+      "id": 348,
+      "sentence": "相如因持璧却立",
+      "emptyWord": "因",
+      "actionId": 127,
+      "targetIndex": 2,
+      "sourceLine": 803
+    },
+    {
+      "id": 349,
+      "sentence": "因求假暂归",
+      "emptyWord": "因",
+      "actionId": 127,
+      "targetIndex": 0,
+      "sourceLine": 804
+    },
+    {
+      "id": 350,
+      "sentence": "项王即日因留沛公与饮",
+      "emptyWord": "因",
+      "actionId": 127,
+      "targetIndex": 4,
+      "sourceLine": 805
+    },
+    {
+      "id": 351,
+      "sentence": "于今无会因",
+      "emptyWord": "因",
+      "actionId": 128,
+      "targetIndex": 4,
+      "sourceLine": 808
+    },
+    {
+      "id": 352,
+      "sentence": "蒙故业，因遗策",
+      "emptyWord": "因",
+      "actionId": 129,
+      "targetIndex": 4,
+      "sourceLine": 813
+    },
+    {
+      "id": 353,
+      "sentence": "加之以师旅，因之以饥馑",
+      "emptyWord": "因",
+      "actionId": 129,
+      "targetIndex": 6,
+      "sourceLine": 814
+    },
+    {
+      "id": 354,
+      "sentence": "因笑谓迈曰",
+      "emptyWord": "因",
+      "actionId": 130,
+      "targetIndex": 0,
+      "sourceLine": 820
+    },
+    {
+      "id": 355,
+      "sentence": "因得观所谓石钟者",
+      "emptyWord": "因",
+      "actionId": 131,
+      "targetIndex": 0,
+      "sourceLine": 823
+    },
+    {
+      "id": 356,
+      "sentence": "乃设九宾礼于廷",
+      "emptyWord": "于",
+      "actionId": 132,
+      "targetIndex": 5,
+      "sourceLine": 831
+    },
+    {
+      "id": 357,
+      "sentence": "青，取之于蓝，而青于蓝",
+      "emptyWord": "于",
+      "actionId": 132,
+      "targetIndex": 4,
+      "sourceLine": 832,
+      "targetNote": "取“取之于蓝”的“于”，意为从。"
+    },
+    {
+      "id": 358,
+      "sentence": "从径道亡，归璧于赵",
+      "emptyWord": "于",
+      "actionId": 132,
+      "targetIndex": 7,
+      "sourceLine": 833
+    },
+    {
+      "id": 359,
+      "sentence": "月出于东山之上",
+      "emptyWord": "于",
+      "actionId": 132,
+      "targetIndex": 2,
+      "sourceLine": 834
+    },
+    {
+      "id": 360,
+      "sentence": "则移其民于河东",
+      "emptyWord": "于",
+      "actionId": 132,
+      "targetIndex": 4,
+      "sourceLine": 835
+    },
+    {
+      "id": 361,
+      "sentence": "而刀刃若新发于硎",
+      "emptyWord": "于",
+      "actionId": 132,
+      "targetIndex": 6,
+      "sourceLine": 836
+    },
+    {
+      "id": 362,
+      "sentence": "颁白者不负戴于道路矣",
+      "emptyWord": "于",
+      "actionId": 132,
+      "targetIndex": 6,
+      "sourceLine": 837
+    },
+    {
+      "id": 363,
+      "sentence": "某则以谓受命于人主",
+      "emptyWord": "于",
+      "actionId": 132,
+      "targetIndex": 6,
+      "sourceLine": 838
+    },
+    {
+      "id": 364,
+      "sentence": "不能喻之于怀",
+      "emptyWord": "于",
+      "actionId": 132,
+      "targetIndex": 4,
+      "sourceLine": 839
+    },
+    {
+      "id": 365,
+      "sentence": "商贾皆欲藏于王之市",
+      "emptyWord": "于",
+      "actionId": 132,
+      "targetIndex": 5,
+      "sourceLine": 840
+    },
+    {
+      "id": 366,
+      "sentence": "业精于勤而荒于嬉",
+      "emptyWord": "于",
+      "actionId": 133,
+      "targetIndex": 2,
+      "sourceLine": 844,
+      "targetNote": "原资料列为同一用法，取前一个“于”。"
+    },
+    {
+      "id": 367,
+      "sentence": "于其身也，则耻师焉",
+      "emptyWord": "于",
+      "actionId": 134,
+      "targetIndex": 0,
+      "sourceLine": 848
+    },
+    {
+      "id": 368,
+      "sentence": "贪于财货，好美姬",
+      "emptyWord": "于",
+      "actionId": 134,
+      "targetIndex": 1,
+      "sourceLine": 849
+    },
+    {
+      "id": 369,
+      "sentence": "而耻学于师",
+      "emptyWord": "于",
+      "actionId": 134,
+      "targetIndex": 3,
+      "sourceLine": 850
+    },
+    {
+      "id": 370,
+      "sentence": "当其欣于所遇，暂得于己",
+      "emptyWord": "于",
+      "actionId": 134,
+      "targetIndex": 3,
+      "sourceLine": 851,
+      "targetNote": "取“欣于所遇”的“于”，引出所欣喜的对象。"
+    },
+    {
+      "id": 371,
+      "sentence": "君幸于赵王",
+      "emptyWord": "于",
+      "actionId": 135,
+      "targetIndex": 2,
+      "sourceLine": 855
+    },
+    {
+      "id": 372,
+      "sentence": "不拘于时",
+      "emptyWord": "于",
+      "actionId": 135,
+      "targetIndex": 2,
+      "sourceLine": 856
+    },
+    {
+      "id": 373,
+      "sentence": "而智勇多困于所溺",
+      "emptyWord": "于",
+      "actionId": 135,
+      "targetIndex": 5,
+      "sourceLine": 857
+    },
+    {
+      "id": 374,
+      "sentence": "故内惑于郑袖",
+      "emptyWord": "于",
+      "actionId": 135,
+      "targetIndex": 3,
+      "sourceLine": 858
+    },
+    {
+      "id": 375,
+      "sentence": "此非孟德之困于周郎者乎",
+      "emptyWord": "于",
+      "actionId": 135,
+      "targetIndex": 6,
+      "sourceLine": 859
+    },
+    {
+      "id": 376,
+      "sentence": "臣诚恐见欺于王而负赵",
+      "emptyWord": "于",
+      "actionId": 135,
+      "targetIndex": 5,
+      "sourceLine": 860
+    },
+    {
+      "id": 377,
+      "sentence": "青，取之于蓝，而青于蓝",
+      "emptyWord": "于",
+      "actionId": 136,
+      "targetIndex": 9,
+      "sourceLine": 864,
+      "targetNote": "取“青于蓝”的“于”，意为比。"
+    },
+    {
+      "id": 378,
+      "sentence": "师不必贤于弟子",
+      "emptyWord": "于",
+      "actionId": 136,
+      "targetIndex": 4,
+      "sourceLine": 865
+    },
+    {
+      "id": 379,
+      "sentence": "州司临门，急于星火",
+      "emptyWord": "于",
+      "actionId": 136,
+      "targetIndex": 6,
+      "sourceLine": 866
+    },
+    {
+      "id": 380,
+      "sentence": "使负栋之柱，多于南亩之农夫",
+      "emptyWord": "于",
+      "actionId": 136,
+      "targetIndex": 7,
+      "sourceLine": 867
+    },
+    {
+      "id": 381,
+      "sentence": "燕王欲结于君",
+      "emptyWord": "于",
+      "actionId": 137,
+      "targetIndex": 4,
+      "sourceLine": 871
+    },
+    {
+      "id": 382,
+      "sentence": "非所以内交于孺子之父母也",
+      "emptyWord": "于",
+      "actionId": 137,
+      "targetIndex": 5,
+      "sourceLine": 872
+    },
+    {
+      "id": 383,
+      "sentence": "善假于物也",
+      "emptyWord": "于",
+      "actionId": 138,
+      "targetIndex": 2,
+      "sourceLine": 875
+    },
+    {
+      "id": 384,
+      "sentence": "赵尝五战于秦",
+      "emptyWord": "于",
+      "actionId": 138,
+      "targetIndex": 4,
+      "sourceLine": 876
+    },
+    {
+      "id": 385,
+      "sentence": "于是张良至军门见樊哙",
+      "emptyWord": "于",
+      "actionId": 139,
+      "targetIndex": 0,
+      "sourceLine": 882
+    },
+    {
+      "id": 386,
+      "sentence": "吾祖死于是，吾父死于是",
+      "emptyWord": "于",
+      "actionId": 140,
+      "targetIndex": 3,
+      "sourceLine": 885,
+      "targetNote": "原资料列为同一用法，取前一个“于”。"
+    },
+    {
+      "id": 387,
+      "sentence": "沛公军霸上，未得与项羽相见",
+      "emptyWord": "与",
+      "actionId": 141,
+      "targetIndex": 8,
+      "sourceLine": 895
+    },
+    {
+      "id": 388,
+      "sentence": "六国与秦皆诸侯",
+      "emptyWord": "与",
+      "actionId": 141,
+      "targetIndex": 2,
+      "sourceLine": 896
+    },
+    {
+      "id": 389,
+      "sentence": "今君与廉颇同列",
+      "emptyWord": "与",
+      "actionId": 141,
+      "targetIndex": 2,
+      "sourceLine": 897
+    },
+    {
+      "id": 390,
+      "sentence": "秦伯说，与郑人盟",
+      "emptyWord": "与",
+      "actionId": 141,
+      "targetIndex": 4,
+      "sourceLine": 898
+    },
+    {
+      "id": 391,
+      "sentence": "欲呼张良与俱去",
+      "emptyWord": "与",
+      "actionId": 141,
+      "targetIndex": 4,
+      "sourceLine": 899
+    },
+    {
+      "id": 392,
+      "sentence": "竖子不足与谋",
+      "emptyWord": "与",
+      "actionId": 141,
+      "targetIndex": 4,
+      "sourceLine": 900
+    },
+    {
+      "id": 393,
+      "sentence": "陈涉少时，尝与人佣耕",
+      "emptyWord": "与",
+      "actionId": 142,
+      "targetIndex": 6,
+      "sourceLine": 904
+    },
+    {
+      "id": 394,
+      "sentence": "吾熟与徐公美",
+      "emptyWord": "与",
+      "actionId": 143,
+      "targetIndex": 2,
+      "sourceLine": 907
+    },
+    {
+      "id": 395,
+      "sentence": "然谋臣与爪牙之士，不可不养而择也",
+      "emptyWord": "与",
+      "actionId": 144,
+      "targetIndex": 3,
+      "sourceLine": 912
+    },
+    {
+      "id": 396,
+      "sentence": "客亦知夫水与月乎",
+      "emptyWord": "与",
+      "actionId": 144,
+      "targetIndex": 5,
+      "sourceLine": 913
+    },
+    {
+      "id": 397,
+      "sentence": "而吾与子之所共适",
+      "emptyWord": "与",
+      "actionId": 144,
+      "targetIndex": 2,
+      "sourceLine": 914
+    },
+    {
+      "id": 398,
+      "sentence": "备他盗之出入与非常也",
+      "emptyWord": "与",
+      "actionId": 144,
+      "targetIndex": 6,
+      "sourceLine": 915
+    },
+    {
+      "id": 399,
+      "sentence": "与尔三矢，尔其无忘乃父之志",
+      "emptyWord": "与",
+      "actionId": 145,
+      "targetIndex": 0,
+      "sourceLine": 921
+    },
+    {
+      "id": 400,
+      "sentence": "则与一生彘肩",
+      "emptyWord": "与",
+      "actionId": 145,
+      "targetIndex": 1,
+      "sourceLine": 922
+    },
+    {
+      "id": 401,
+      "sentence": "玉斗一双，欲与亚父",
+      "emptyWord": "与",
+      "actionId": 145,
+      "targetIndex": 6,
+      "sourceLine": 923
+    },
+    {
+      "id": 402,
+      "sentence": "与嬴而不助五国也",
+      "emptyWord": "与",
+      "actionId": 146,
+      "targetIndex": 0,
+      "sourceLine": 927
+    },
+    {
+      "id": 403,
+      "sentence": "失其所与，不知",
+      "emptyWord": "与",
+      "actionId": 146,
+      "targetIndex": 3,
+      "sourceLine": 928
+    },
+    {
+      "id": 404,
+      "sentence": "庞煖易与耳",
+      "emptyWord": "与",
+      "actionId": 147,
+      "targetIndex": 3,
+      "sourceLine": 932
+    },
+    {
+      "id": 405,
+      "sentence": "蹇叔之子与师",
+      "emptyWord": "与",
+      "actionId": 148,
+      "targetIndex": 4,
+      "sourceLine": 936
+    },
+    {
+      "id": 406,
+      "sentence": "吾与点也",
+      "emptyWord": "与",
+      "actionId": 149,
+      "targetIndex": 1,
+      "sourceLine": 940
+    },
+    {
+      "id": 407,
+      "sentence": "与时休息",
+      "emptyWord": "与",
+      "actionId": 150,
+      "targetIndex": 0,
+      "sourceLine": 944
+    },
+    {
+      "id": 408,
+      "sentence": "汨余若将不及兮，恐年岁之不吾与",
+      "emptyWord": "与",
+      "actionId": 151,
+      "targetIndex": 14,
+      "sourceLine": 947
+    },
+    {
+      "id": 409,
+      "sentence": "无乃尔是过与",
+      "emptyWord": "与",
+      "actionId": 152,
+      "targetIndex": 5,
+      "sourceLine": 952
+    },
+    {
+      "id": 410,
+      "sentence": "为肥甘不足于口与",
+      "emptyWord": "与",
+      "actionId": 152,
+      "targetIndex": 7,
+      "sourceLine": 953
+    },
+    {
+      "id": 411,
+      "sentence": "项王曰：“壮士！——赐之卮酒。”则与斗卮酒",
+      "emptyWord": "则",
+      "actionId": 153,
+      "targetIndex": 16,
+      "sourceLine": 963
+    },
+    {
+      "id": 412,
+      "sentence": "故木受绳则直，金就砺则利",
+      "emptyWord": "则",
+      "actionId": 153,
+      "targetIndex": 4,
+      "sourceLine": 964,
+      "targetNote": "原资料列为同一用法，取前一个“则”。"
+    },
+    {
+      "id": 413,
+      "sentence": "位卑则足羞，官盛则近谀",
+      "emptyWord": "则",
+      "actionId": 153,
+      "targetIndex": 2,
+      "sourceLine": 965,
+      "targetNote": "原文未单标字位，约定取“位卑则足羞”的“则”考顺承。"
+    },
+    {
+      "id": 414,
+      "sentence": "入则无法家拂士，出则无敌国外患者，国恒亡",
+      "emptyWord": "则",
+      "actionId": 154,
+      "targetIndex": 1,
+      "sourceLine": 969,
+      "targetNote": "原资料列为同一用法，取前一个“则”。"
+    },
+    {
+      "id": 415,
+      "sentence": "向吾不为斯役，则久已病矣",
+      "emptyWord": "则",
+      "actionId": 154,
+      "targetIndex": 7,
+      "sourceLine": 970
+    },
+    {
+      "id": 416,
+      "sentence": "则物与我皆无尽也",
+      "emptyWord": "则",
+      "actionId": 154,
+      "targetIndex": 0,
+      "sourceLine": 971
+    },
+    {
+      "id": 417,
+      "sentence": "若民，则无恒产，因无恒心",
+      "emptyWord": "则",
+      "actionId": 154,
+      "targetIndex": 3,
+      "sourceLine": 972
+    },
+    {
+      "id": 418,
+      "sentence": "于其身也，则耻师焉，惑矣",
+      "emptyWord": "则",
+      "actionId": 155,
+      "targetIndex": 5,
+      "sourceLine": 976
+    },
+    {
+      "id": 419,
+      "sentence": "其室则迩，其人甚远",
+      "emptyWord": "则",
+      "actionId": 155,
+      "targetIndex": 2,
+      "sourceLine": 977
+    },
+    {
+      "id": 420,
+      "sentence": "美则美矣，而未大也",
+      "emptyWord": "则",
+      "actionId": 156,
+      "targetIndex": 1,
+      "sourceLine": 981
+    },
+    {
+      "id": 421,
+      "sentence": "非死则徙尔",
+      "emptyWord": "则",
+      "actionId": 157,
+      "targetIndex": 2,
+      "sourceLine": 985
+    },
+    {
+      "id": 422,
+      "sentence": "位卑则足羞，官盛则近谀",
+      "emptyWord": "则",
+      "actionId": 158,
+      "targetIndex": 8,
+      "sourceLine": 988,
+      "targetNote": "原文未单标字位，约定取“官盛则近谀”的“则”考两句并列。"
+    },
+    {
+      "id": 423,
+      "sentence": "此则岳阳楼之大观也",
+      "emptyWord": "则",
+      "actionId": 159,
+      "targetIndex": 1,
+      "sourceLine": 994
+    },
+    {
+      "id": 424,
+      "sentence": "三人行，则必有我师",
+      "emptyWord": "则",
+      "actionId": 159,
+      "targetIndex": 4,
+      "sourceLine": 995
+    },
+    {
+      "id": 425,
+      "sentence": "及诸河，则在舟中矣",
+      "emptyWord": "则",
+      "actionId": 160,
+      "targetIndex": 4,
+      "sourceLine": 999
+    },
+    {
+      "id": 426,
+      "sentence": "居则曰：“不吾知也”",
+      "emptyWord": "则",
+      "actionId": 161,
+      "targetIndex": 1,
+      "sourceLine": 1002
+    },
+    {
+      "id": 427,
+      "sentence": "《论语》六则",
+      "emptyWord": "则",
+      "actionId": 162,
+      "targetIndex": 5,
+      "sourceLine": 1008
+    },
+    {
+      "id": 428,
+      "sentence": "以身作则",
+      "emptyWord": "则",
+      "actionId": 163,
+      "targetIndex": 3,
+      "sourceLine": 1011
+    },
+    {
+      "id": 429,
+      "sentence": "遵后稷、公刘之业，则古公、公季之法",
+      "emptyWord": "则",
+      "actionId": 164,
+      "targetIndex": 9,
+      "sourceLine": 1016
+    },
+    {
+      "id": 430,
+      "sentence": "秦自缪公以来二十余君，未尝有坚明约束者也",
+      "emptyWord": "者",
+      "actionId": 165,
+      "targetIndex": 18,
+      "sourceLine": 1024
+    },
+    {
+      "id": 431,
+      "sentence": "悟已往之不谏，知来者之可追",
+      "emptyWord": "者",
+      "actionId": 165,
+      "targetIndex": 9,
+      "sourceLine": 1025
+    },
+    {
+      "id": 432,
+      "sentence": "市中游侠儿得佳者笼养之",
+      "emptyWord": "者",
+      "actionId": 165,
+      "targetIndex": 7,
+      "sourceLine": 1026
+    },
+    {
+      "id": 433,
+      "sentence": "此数者用兵之患也",
+      "emptyWord": "者",
+      "actionId": 166,
+      "targetIndex": 2,
+      "sourceLine": 1030
+    },
+    {
+      "id": 434,
+      "sentence": "或异二者之为，何哉",
+      "emptyWord": "者",
+      "actionId": 166,
+      "targetIndex": 3,
+      "sourceLine": 1031
+    },
+    {
+      "id": 435,
+      "sentence": "言之，貌若甚戚者",
+      "emptyWord": "者",
+      "actionId": 167,
+      "targetIndex": 7,
+      "sourceLine": 1035
+    },
+    {
+      "id": 436,
+      "sentence": "求人可使报秦者，未得",
+      "emptyWord": "者",
+      "actionId": 168,
+      "targetIndex": 6,
+      "sourceLine": 1039
+    },
+    {
+      "id": 437,
+      "sentence": "群臣侍殿上者，不得持尺兵",
+      "emptyWord": "者",
+      "actionId": 168,
+      "targetIndex": 5,
+      "sourceLine": 1040
+    },
+    {
+      "id": 438,
+      "sentence": "客有吹洞箫者",
+      "emptyWord": "者",
+      "actionId": 168,
+      "targetIndex": 5,
+      "sourceLine": 1041
+    },
+    {
+      "id": 439,
+      "sentence": "近者奉辞伐罪",
+      "emptyWord": "者",
+      "actionId": 169,
+      "targetIndex": 1,
+      "sourceLine": 1044
+    },
+    {
+      "id": 440,
+      "sentence": "古者以天下为主，君为客",
+      "emptyWord": "者",
+      "actionId": 169,
+      "targetIndex": 1,
+      "sourceLine": 1045
+    },
+    {
+      "id": 441,
+      "sentence": "今者项庄拔剑舞，其意常在沛公也",
+      "emptyWord": "者",
+      "actionId": 169,
+      "targetIndex": 1,
+      "sourceLine": 1046
+    },
+    {
+      "id": 442,
+      "sentence": "谁为大王为此计者",
+      "emptyWord": "者",
+      "actionId": 170,
+      "targetIndex": 7,
+      "sourceLine": 1052
+    },
+    {
+      "id": 443,
+      "sentence": "安见方六七十如五六十而非邦也者",
+      "emptyWord": "者",
+      "actionId": 170,
+      "targetIndex": 14,
+      "sourceLine": 1053
+    },
+    {
+      "id": 444,
+      "sentence": "师者，所以传道受业解惑也",
+      "emptyWord": "者",
+      "actionId": 171,
+      "targetIndex": 1,
+      "sourceLine": 1057
+    },
+    {
+      "id": 445,
+      "sentence": "楚左尹项伯者，项羽季父也",
+      "emptyWord": "者",
+      "actionId": 171,
+      "targetIndex": 5,
+      "sourceLine": 1058
+    },
+    {
+      "id": 446,
+      "sentence": "陈胜者，阳城人也",
+      "emptyWord": "者",
+      "actionId": 171,
+      "targetIndex": 2,
+      "sourceLine": 1059
+    },
+    {
+      "id": 447,
+      "sentence": "吾妻之美我者，私我也",
+      "emptyWord": "者",
+      "actionId": 172,
+      "targetIndex": 5,
+      "sourceLine": 1063
+    },
+    {
+      "id": 448,
+      "sentence": "虽有槁暴，不复挺者，𫐓使之然也",
+      "emptyWord": "者",
+      "actionId": 172,
+      "targetIndex": 8,
+      "sourceLine": 1064
+    },
+    {
+      "id": 449,
+      "sentence": "今者出，未辞也，为之奈何",
+      "emptyWord": "者",
+      "actionId": 173,
+      "targetIndex": 1,
+      "sourceLine": 1067
+    },
+    {
+      "id": 450,
+      "sentence": "不知将军宽之至此也",
+      "emptyWord": "之",
+      "actionId": 174,
+      "targetIndex": 5,
+      "sourceLine": 1077
+    },
+    {
+      "id": 451,
+      "sentence": "人非生而知之者，孰能无惑",
+      "emptyWord": "之",
+      "actionId": 174,
+      "targetIndex": 5,
+      "sourceLine": 1078
+    },
+    {
+      "id": 452,
+      "sentence": "臣请入，与之同命",
+      "emptyWord": "之",
+      "actionId": 174,
+      "targetIndex": 5,
+      "sourceLine": 1079
+    },
+    {
+      "id": 453,
+      "sentence": "愿大王少假借之",
+      "emptyWord": "之",
+      "actionId": 174,
+      "targetIndex": 6,
+      "sourceLine": 1080
+    },
+    {
+      "id": 454,
+      "sentence": "常能为汉伏弩射杀之",
+      "emptyWord": "之",
+      "actionId": 174,
+      "targetIndex": 8,
+      "sourceLine": 1081
+    },
+    {
+      "id": 455,
+      "sentence": "剖之以为瓢",
+      "emptyWord": "之",
+      "actionId": 174,
+      "targetIndex": 1,
+      "sourceLine": 1082
+    },
+    {
+      "id": 456,
+      "sentence": "之二虫又何知",
+      "emptyWord": "之",
+      "actionId": 175,
+      "targetIndex": 0,
+      "sourceLine": 1086
+    },
+    {
+      "id": 457,
+      "sentence": "多谢后世人，戒之慎勿忘",
+      "emptyWord": "之",
+      "actionId": 175,
+      "targetIndex": 7,
+      "sourceLine": 1087
+    },
+    {
+      "id": 458,
+      "sentence": "鸡豚狗彘之畜，无失其时",
+      "emptyWord": "之",
+      "actionId": 175,
+      "targetIndex": 4,
+      "sourceLine": 1088
+    },
+    {
+      "id": 459,
+      "sentence": "赵奢之伦制其兵",
+      "emptyWord": "之",
+      "actionId": 175,
+      "targetIndex": 2,
+      "sourceLine": 1089
+    },
+    {
+      "id": 460,
+      "sentence": "五亩之宅，树之以桑",
+      "emptyWord": "之",
+      "actionId": 176,
+      "targetIndex": 6,
+      "sourceLine": 1092,
+      "targetNote": "取“树之以桑”的“之”，指代前文的宅地。"
+    },
+    {
+      "id": 461,
+      "sentence": "古之学者为己，今之学者为人",
+      "emptyWord": "之",
+      "actionId": 177,
+      "targetIndex": 1,
+      "sourceLine": 1098,
+      "targetNote": "原资料列为同一用法，取前一个“之”。"
+    },
+    {
+      "id": 462,
+      "sentence": "沛公之参乘樊哙者也",
+      "emptyWord": "之",
+      "actionId": 177,
+      "targetIndex": 2,
+      "sourceLine": 1099
+    },
+    {
+      "id": 463,
+      "sentence": "夫天者，人之始也",
+      "emptyWord": "之",
+      "actionId": 177,
+      "targetIndex": 5,
+      "sourceLine": 1100
+    },
+    {
+      "id": 464,
+      "sentence": "古之圣人，其出人也远矣",
+      "emptyWord": "之",
+      "actionId": 177,
+      "targetIndex": 1,
+      "sourceLine": 1101
+    },
+    {
+      "id": 465,
+      "sentence": "臣知欺大王之罪当诛",
+      "emptyWord": "之",
+      "actionId": 177,
+      "targetIndex": 5,
+      "sourceLine": 1102
+    },
+    {
+      "id": 466,
+      "sentence": "内无应门五尺之僮",
+      "emptyWord": "之",
+      "actionId": 177,
+      "targetIndex": 6,
+      "sourceLine": 1103
+    },
+    {
+      "id": 467,
+      "sentence": "奋六世之余烈",
+      "emptyWord": "之",
+      "actionId": 177,
+      "targetIndex": 3,
+      "sourceLine": 1104
+    },
+    {
+      "id": 468,
+      "sentence": "客之美我者，欲有求于我也",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 1,
+      "sourceLine": 1108
+    },
+    {
+      "id": 469,
+      "sentence": "师道之不传也久矣",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 2,
+      "sourceLine": 1109
+    },
+    {
+      "id": 470,
+      "sentence": "道之所存，师之所存也",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 1,
+      "sourceLine": 1110,
+      "targetNote": "原资料列为同一用法，取前一个“之”。"
+    },
+    {
+      "id": 471,
+      "sentence": "宜乎百姓之谓我爱也",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 4,
+      "sourceLine": 1111
+    },
+    {
+      "id": 472,
+      "sentence": "臣之壮也，犹不如人",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 1,
+      "sourceLine": 1112
+    },
+    {
+      "id": 473,
+      "sentence": "夫人之相与，俯仰一世",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 2,
+      "sourceLine": 1113
+    },
+    {
+      "id": 474,
+      "sentence": "哀吾生之须臾",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 3,
+      "sourceLine": 1114
+    },
+    {
+      "id": 475,
+      "sentence": "不知东方之既白",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 4,
+      "sourceLine": 1115
+    },
+    {
+      "id": 476,
+      "sentence": "邻之厚，君之薄也",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 1,
+      "sourceLine": 1116,
+      "targetNote": "原资料列为同一用法，取前一个“之”。"
+    },
+    {
+      "id": 477,
+      "sentence": "恨晨光之熹微",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 3,
+      "sourceLine": 1117
+    },
+    {
+      "id": 478,
+      "sentence": "臣之进退，实为狼狈",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 1,
+      "sourceLine": 1118
+    },
+    {
+      "id": 479,
+      "sentence": "欲人之无惑也难矣",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 2,
+      "sourceLine": 1119
+    },
+    {
+      "id": 480,
+      "sentence": "冀幸君之一悟",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 3,
+      "sourceLine": 1120
+    },
+    {
+      "id": 481,
+      "sentence": "知来者之可追",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 3,
+      "sourceLine": 1121
+    },
+    {
+      "id": 482,
+      "sentence": "备他盗之出入与非常也",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 3,
+      "sourceLine": 1122
+    },
+    {
+      "id": 483,
+      "sentence": "羡长江之无穷",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 3,
+      "sourceLine": 1123
+    },
+    {
+      "id": 484,
+      "sentence": "卒以此见怀王之终不悟也",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 6,
+      "sourceLine": 1124
+    },
+    {
+      "id": 485,
+      "sentence": "王无异于百姓之以王为爱也",
+      "emptyWord": "之",
+      "actionId": 178,
+      "targetIndex": 6,
+      "sourceLine": 1125
+    },
+    {
+      "id": 486,
+      "sentence": "句读之不知，惑之不解",
+      "emptyWord": "之",
+      "actionId": 179,
+      "targetIndex": 2,
+      "sourceLine": 1129,
+      "targetNote": "原资料列为同一用法，取前一个“之”。"
+    },
+    {
+      "id": 487,
+      "sentence": "何陋之有",
+      "emptyWord": "之",
+      "actionId": 179,
+      "targetIndex": 2,
+      "sourceLine": 1130
+    },
+    {
+      "id": 488,
+      "sentence": "何厌之有",
+      "emptyWord": "之",
+      "actionId": 179,
+      "targetIndex": 2,
+      "sourceLine": 1131
+    },
+    {
+      "id": 489,
+      "sentence": "舆薪之不见",
+      "emptyWord": "之",
+      "actionId": 179,
+      "targetIndex": 2,
+      "sourceLine": 1132
+    },
+    {
+      "id": 490,
+      "sentence": "然则一羽之不举",
+      "emptyWord": "之",
+      "actionId": 179,
+      "targetIndex": 4,
+      "sourceLine": 1133
+    },
+    {
+      "id": 491,
+      "sentence": "蚓无爪牙之利，筋骨之强",
+      "emptyWord": "之",
+      "actionId": 180,
+      "targetIndex": 4,
+      "sourceLine": 1137,
+      "targetNote": "原资料列为同一用法，取前一个“之”。"
+    },
+    {
+      "id": 492,
+      "sentence": "仰观宇宙之大，俯察品类之盛",
+      "emptyWord": "之",
+      "actionId": 180,
+      "targetIndex": 4,
+      "sourceLine": 1138,
+      "targetNote": "原资料列为同一用法，取前一个“之”。"
+    },
+    {
+      "id": 493,
+      "sentence": "受物之汶汶者乎",
+      "emptyWord": "之",
+      "actionId": 180,
+      "targetIndex": 2,
+      "sourceLine": 1139
+    },
+    {
+      "id": 494,
+      "sentence": "凌万顷之茫然",
+      "emptyWord": "之",
+      "actionId": 180,
+      "targetIndex": 3,
+      "sourceLine": 1140
+    },
+    {
+      "id": 495,
+      "sentence": "石之铿然有声者",
+      "emptyWord": "之",
+      "actionId": 180,
+      "targetIndex": 1,
+      "sourceLine": 1141
+    },
+    {
+      "id": 496,
+      "sentence": "公将鼓之",
+      "emptyWord": "之",
+      "actionId": 181,
+      "targetIndex": 3,
+      "sourceLine": 1144
+    },
+    {
+      "id": 497,
+      "sentence": "怅恨久之",
+      "emptyWord": "之",
+      "actionId": 181,
+      "targetIndex": 3,
+      "sourceLine": 1145
+    },
+    {
+      "id": 498,
+      "sentence": "久之",
+      "emptyWord": "之",
+      "actionId": 181,
+      "targetIndex": 1,
+      "sourceLine": 1146
+    },
+    {
+      "id": 499,
+      "sentence": "迩之事父，远之事君",
+      "emptyWord": "之",
+      "actionId": 181,
+      "targetIndex": 1,
+      "sourceLine": 1147,
+      "targetNote": "原资料列为同一用法，取前一个“之”。"
+    },
+    {
+      "id": 500,
+      "sentence": "胡为乎遑遑欲何之",
+      "emptyWord": "之",
+      "actionId": 182,
+      "targetIndex": 7,
+      "sourceLine": 1152
+    },
+    {
+      "id": 501,
+      "sentence": "奚以之九万里而南为",
+      "emptyWord": "之",
+      "actionId": 182,
+      "targetIndex": 2,
+      "sourceLine": 1153
+    },
+    {
+      "id": 502,
+      "sentence": "项伯乃夜驰之沛公军",
+      "emptyWord": "之",
+      "actionId": 182,
+      "targetIndex": 5,
+      "sourceLine": 1154
+    },
+    {
+      "id": 503,
+      "sentence": "及其所之既倦",
+      "emptyWord": "之",
+      "actionId": 182,
+      "targetIndex": 3,
+      "sourceLine": 1155
+    },
+    {
+      "id": 504,
+      "sentence": "纵一苇之所如",
+      "emptyWord": "之",
+      "actionId": 182,
+      "targetIndex": 3,
+      "sourceLine": 1156
+    },
+    {
+      "id": 505,
+      "sentence": "杳不知其所之也",
+      "emptyWord": "之",
+      "actionId": 182,
+      "targetIndex": 5,
+      "sourceLine": 1157
+    }
+  ]
+}
