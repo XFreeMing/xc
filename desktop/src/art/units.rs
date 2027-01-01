@@ -1,11 +1,29 @@
 //! Soldiers, standards and timed combat effects at native resolution.
 use super::*;
 include!("sprites.rs");
+#[path = "acting.rs"]
+mod acting;
+pub use acting::movement;
 #[path = "impact.rs"]
 mod impact;
 use impact::{Pose, Strike};
 #[path = "arsenal.rs"]
 mod arsenal;
+#[path = "gear.rs"]
+mod gear;
+pub use gear::mastery_icon;
+#[path = "defeat.rs"]
+mod defeat;
+#[path = "roles.rs"]
+mod roles;
+#[path = "uniforms.rs"]
+mod uniforms;
+#[path = "volley.rs"]
+mod volley;
+#[cfg(target_arch = "wasm32")]
+pub use roles::role_face;
+pub use roles::role_icon;
+pub use volley::{hit_time as volley_hit_time, story_scene};
 #[path = "familiar.rs"]
 mod familiar;
 #[path = "regalia.rs"]
@@ -234,20 +252,64 @@ struct Fighter {
     y: i32,
     leader: bool,
     weapon: usize,
+    kit: Loadout,
     pose: Pose,
     student: Option<[u8; 8]>,
     style: [u8; 3],
 }
 
 /// Standalone try-on. Team colors follow the wearer, not the facing direction.
+#[allow(dead_code, reason = "also compiled directly by qa/battle-preview.cjs")]
 pub fn model(parts: [u8; 8], team: usize, style: [u8; 3], weapon: usize, t: f32) -> Vec<u8> {
-    let mut c = Image::blank(80, 64);
+    fitting(
+        parts,
+        team,
+        style,
+        Loadout::EMPTY,
+        Some(weapon),
+        t,
+        (80, 64, 38, 60),
+    )
+}
+
+/// Try on the student's actual role and weapon using the battle renderer.
+/// The display flag removes the field shadow and changes the companion orbit.
+pub fn equipped_model(
+    parts: [u8; 8],
+    team: usize,
+    style: [u8; 3],
+    kit: Loadout,
+    sample: Option<usize>,
+    t: f32,
+) -> Vec<u8> {
+    // Reserve a fixed margin for the longest implements and the tallest crowns.
+    // Never stretch or recenter a moving figure to fit an individual frame.
+    fitting(parts, team, style, kit, sample, t, (96, 72, 41, 66))
+}
+
+fn fitting(
+    parts: [u8; 8],
+    team: usize,
+    style: [u8; 3],
+    mut kit: Loadout,
+    sample: Option<usize>,
+    t: f32,
+    (w, h, x, y): (i32, i32, i32, i32),
+) -> Vec<u8> {
+    let weapon = if let Some(kind) = sample {
+        kit.weapon = Loadout::EMPTY.weapon;
+        if kind == 3 { 3 } else { kind % 3 }
+    } else {
+        1
+    };
+    let mut c = Image::blank(w, h);
     Fighter {
         team: team % 2,
-        x: 38,
-        y: 60,
+        x,
+        y,
         leader: true,
-        weapon: if weapon == 3 { 3 } else { weapon % 3 },
+        weapon,
+        kit,
         pose: Pose::default(),
         student: Some(parts),
         style,
@@ -261,6 +323,63 @@ pub fn model(parts: [u8; 8], team: usize, style: [u8; 3], weapon: usize, t: f32)
         },
         true,
     );
+    c.rgba
+}
+
+/// The full-length catalog model uses the very same pose and layers as a
+/// player. Keep enough room beyond both shoulders for the silhouette.
+pub fn role_figure(id: u8) -> Vec<u8> {
+    let frame = role_motion(id, 0., 0.);
+    // Frame the stance at its native resolution. Resampling the entire
+    // character to fit a long weapon erases single-pixel features.
+    let mut left = 112;
+    let mut right = 0;
+    for (i, px) in frame.as_chunks::<4>().0.iter().enumerate() {
+        if px[3] != 0 {
+            left = left.min(i % 112);
+            right = right.max(i % 112 + 1);
+        }
+    }
+    let x = ((left + right) / 2).saturating_sub(36).min(112 - 72);
+    let mut card = Vec::with_capacity(72 * 64 * 4);
+    for y in 18..82 {
+        let start = 4 * (y * 112 + x);
+        card.extend_from_slice(&frame[start..start + 72 * 4]);
+    }
+    card
+}
+
+/// Isolated model for the movement viewer. Use the same release clock as a
+/// regular strike, with the camera tracking the hero instead of the projectile.
+pub fn role_motion(id: u8, time: f32, phase: f32) -> Vec<u8> {
+    let mut c = Image::blank(112, 88);
+    let id = if (id as usize) < crate::armory::ROLES.len() {
+        id
+    } else {
+        0
+    };
+    let phase = if (0.0..1.0).contains(&phase) {
+        phase
+    } else {
+        0.
+    };
+    let time = if time.is_finite() { time } else { 0. };
+    let u = volley::pose_phase(phase, 0);
+    Fighter {
+        team: 0,
+        x: 46,
+        y: 80,
+        leader: true,
+        weapon: 0,
+        kit: Loadout::new(crate::armory::signature_weapon(id), id),
+        pose: Pose {
+            cast: u,
+            ..Pose::default()
+        },
+        student: Some(roles::role_face(id)),
+        style: [0; 3],
+    }
+    .draw(&mut c, time, true);
     c.rgba
 }
 
@@ -296,13 +415,19 @@ impl Fighter {
             y,
             leader,
             weapon,
+            kit,
             pose,
             student,
             style,
         } = *self;
+        let Loadout {
+            weapon: gear, role, ..
+        } = kit;
         let mut p = PALETTES[team];
         let team = if display { 0 } else { team };
         let [finish, cloth, pet] = if student.is_some() { style } else { [0; 3] };
+        // The default clothing slot follows the profession. An explicit suit
+        // or gown always wins, even with the profession's signature weapon.
         let outfit = Outfit::new(cloth);
         let dress = silk::Dress::new(cloth);
         if let Some(parts) = student {
@@ -315,33 +440,77 @@ impl Fighter {
             }
         }
         let t = time * 4. + x as f32 * 0.03;
-        let scale = if leader { 6 } else { 5 };
+        let career = student.is_some() && (role as usize) < crate::armory::ROLES.len();
+        let uniform = career && dress.is_none() && outfit.is_none();
+        let rig = if career {
+            acting::rig(role, time, pose)
+        } else {
+            acting::Rig::default()
+        };
+        // Earned skins have shorter, fixed sleeves. Project the same gestures
+        // onto their scarf, stride, weapon and head anchors.
+        let mut pose = pose;
+        if career && !uniform {
+            pose.lean = (rig.lean * 2 / 3).clamp(-4, 4);
+            pose.duck = rig.bob.clamp(-2, 2);
+            pose.stride = ((rig.feet[1].0 - rig.feet[0].0 - 12) / 2).clamp(-2, 4);
+        }
+        let scale = if uniform {
+            if leader { 5 } else { 4 }
+        } else if leader {
+            6
+        } else {
+            5
+        };
         let dir = if team == 1 { -1 } else { 1 };
         if !display {
             c.oval(x - dir * 3, y, if leader { 18 } else { 11 }, 2, 0x793642);
             c.oval(x, y, if leader { 13 } else { 7 }, 1, 0x4a253a);
         }
-        let y = y - pose.lift;
+        let lift = if career && pose.cast > 0. {
+            0
+        } else {
+            pose.lift
+        };
+        let y = y
+            - lift
+            - if career && !uniform {
+                (-rig.bob - 2).max(0)
+            } else {
+                0
+            };
         if leader && pet != 0 {
-            familiar::draw(c, pet, (x, y), team, time, display, false);
+            // Career implements occupy the front of the display. Use the
+            // battlefield's rear companion pose with room for animated plumes.
+            if display && career {
+                familiar::draw(c, pet, (x + 9, y + 5), team, time, false, false);
+            } else {
+                familiar::draw(c, pet, (x, y), team, time, display, false);
+            }
             c.reset();
         }
         c.location(x, y, team, scale);
-        let d = if pose.duck != 0 {
+        let d = if uniform {
+            rig.bob
+        } else if career || pose.duck != 0 {
             pose.duck
         } else {
             round(t.sin() * 0.63)
         };
-        let bend = pose.lean;
+        let bend = if uniform { rig.lean } else { pose.lean };
         let origin = |n: i32| x + dir * (n * scale + 2).div_euclid(5);
         let chin = if dress.is_some() {
             d - if leader { 24 } else { 14 }
+        } else if uniform {
+            ((d - 22) * scale + 2).div_euclid(5)
         } else {
             ((d - if leader { 16 } else { 10 }) * scale + 2).div_euclid(5)
         };
         if let Some(silk) = dress {
             c.location(origin(bend / 2), y + chin, team, if leader { 5 } else { 3 });
             silk.body(c, time, &p, leader, pose.stride);
+        } else if uniform {
+            uniforms::draw(c, role, &p, t, rig, pose.flash);
         } else {
             c.location(origin(bend / 2), y, team, scale);
             if let Some(gown) = outfit {
@@ -459,8 +628,21 @@ impl Fighter {
             }
         }
         // Weapon 3 is a fitting-room-only pose with both sleeves visible.
-        if !display || weapon != 3 {
+        if uniform && role == 44 && kit.matching_set() {
+            acting::football(c, rig, kit, finish, time);
+        } else if !display || weapon != 3 {
             let (grip_x, grip_y) = match (leader, weapon) {
+                _ if uniform => rig.hand,
+                _ if career => {
+                    let (x, y) = rig.hand;
+                    let tuck = if leader { 0 } else { 3 };
+                    (
+                        (x * 2 / 3).clamp(6, 14) - tuck,
+                        (y * 2 / 3).clamp(-17, -5) + tuck,
+                    )
+                }
+                (true, _) if gear < crate::armory::WEAPONS.len() as u8 => (10, -12),
+                (false, _) if gear < crate::armory::WEAPONS.len() as u8 => (8, -8),
                 (true, 0) => (10, -12),
                 (true, 2) => (11, -11),
                 (true, _) => (8, -11),
@@ -468,34 +650,61 @@ impl Fighter {
                 (false, 2) => (10, -9),
                 (false, _) => (5, -7),
             };
-            let reach = if student.is_some() && weapon == 0 {
-                1
-            } else {
-                0
-            };
-            let gx = grip_x + reach + round(3. * action) + bend / 2;
+            let reach =
+                if student.is_some() && weapon == 0 && gear >= crate::armory::WEAPONS.len() as u8 {
+                    1
+                } else {
+                    0
+                };
+            let gx = grip_x
+                + if uniform {
+                    bend
+                } else {
+                    reach + round(3. * action) + bend / 2
+                };
             let gy = grip_y
                 + d
-                + if weapon == 1 {
+                + if !career && weapon == 1 {
                     round(4. * action.min(0.))
                 } else {
                     0
                 };
-            c.location(
-                x + dir * (gx * scale + 2) / 5,
-                y + (gy * scale - 2) / 5,
-                team,
-                scale,
-            );
-            if (1..=8).contains(&finish) {
+            // Keep the larger painted bow and shield clear of the floor in low stances.
+            let gy =
+                if display && career && gear == Loadout::EMPTY.weapon && matches!(weapon, 0 | 2) {
+                    gy.min(-11)
+                } else {
+                    gy
+                };
+            c.location(origin(gx), y + (gy * scale + 2).div_euclid(5), team, scale);
+            if gear < crate::armory::WEAPONS.len() as u8 {
+                gear::held(
+                    c,
+                    kit,
+                    finish,
+                    leader,
+                    action,
+                    time,
+                    career.then_some(rig.angle),
+                );
+                c.rect(-2, -1, 4, 4, p[0]);
+                c.rect(-1, -1, 3, 3, p[13]);
+                c.rect(-1, -1, 3, 1, p[6]);
+            } else if (1..=8).contains(&finish) {
                 arsenal::draw(c, finish, weapon, &p, leader, action, time);
             } else {
                 armament(c, weapon, &p, leader, action);
             }
         }
-        if let Some(parts) = student {
+        if let Some(parts) = student.filter(|_| uniform) {
             c.location(origin(bend), y + chin, team, 5);
-            portraits::head(c, parts, leader, pose.flash);
+            acting::head(c, role, parts, leader, pose.flash, rig);
+        } else if let Some(mut parts) = student {
+            if rig.blink && !matches!(parts[1], 3 | 6 | 7 | 9) {
+                parts[1] = 6;
+            }
+            c.location(origin(bend), y + chin, team, 5);
+            portraits::styled_head(c, parts, leader, pose.flash, cloth);
             if let Some(silk) = dress {
                 c.location(origin(bend), y + chin, team, if leader { 5 } else { 4 });
                 silk.crown(c, time);
@@ -530,8 +739,8 @@ impl Fighter {
             }
         }
         c.reset();
-        if leader && pet != 0 {
-            familiar::draw(c, pet, (x, y), team, time, display, true);
+        if leader && pet != 0 && display && !career {
+            familiar::draw(c, pet, (x, y), team, time, true, true);
             c.reset();
         }
     }
@@ -547,7 +756,7 @@ fn waiting(c: &mut Image, team: usize, x: i32, y: i32, parts: [u8; 8], cloth: u8
         c.location(x, y - 14, team, 3);
         dress.body(c, time, &p, false, 0);
         c.location(x, y - 14, team, 5);
-        portraits::head(c, parts, false, false);
+        portraits::styled_head(c, parts, false, false, cloth);
         c.location(x, y - 14, team, 4);
         dress.crown(c, time);
         c.reset();
@@ -555,7 +764,7 @@ fn waiting(c: &mut Image, team: usize, x: i32, y: i32, parts: [u8; 8], cloth: u8
     }
     sprite(c, ROBE, -7, 0, &p, Pose::default());
     c.location(x, y - 10, team, 5);
-    portraits::head(c, parts, false, false);
+    portraits::styled_head(c, parts, false, false, cloth);
     if let Some(gown) = Outfit::new(cloth) {
         gown.trim(c);
         c.location(x, y - 29, team, 4);
@@ -859,15 +1068,36 @@ const HOME: [i32; 2] = [178, 302];
 const FRONT: i32 = 121;
 const SPACING: i32 = 36;
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn battle(
     c: &mut Image,
     t: f32,
     hands: &[Vec<usize>; 2],
     elite: &[Vec<bool>; 2],
-    effect: Option<(usize, usize, f32)>,
-    lineup: &Lineup,
-    styles: &Styles,
+    squad: &Squad,
+    cue: Option<Cue>,
 ) {
+    let Squad {
+        lineup,
+        styles,
+        kits,
+    } = squad;
+    let volley = match cue {
+        Some(Cue::Volley {
+            team,
+            level,
+            combo,
+            u,
+        }) => volley::Volley::new((team, level, combo, u), kits),
+        _ => None,
+    };
+    let effect = match cue {
+        Some(Cue::Battle(a, b, u)) => Some((a, b, u)),
+        Some(Cue::Fall { loser, u, .. }) if loser < 2 => {
+            Some((2, 1 - loser, (0.66 + u * 1.4).min(1.)))
+        }
+        _ => volley.map(|v| v.motion()),
+    };
     let (actor, kind, phase) = effect
         .filter(|&(who, _, u)| who <= 2 && u > 0. && u < 1.)
         .unwrap_or((3, 1, 0.));
@@ -880,6 +1110,19 @@ pub(super) fn battle(
         hit.backdrop(c);
         for team in 0..2 {
             (pos[team], arms[team], poses[team]) = hit.leader(team);
+        }
+        // The attacker follows a career-specific pose clock. Keep the weapon
+        // travel distance and preserve the defender's existing recoil.
+        if actor < 2 {
+            poses[actor].cast = phase;
+        }
+        if let Some(v) = volley {
+            let x = if actor == 0 {
+                pos[actor]
+            } else {
+                c.width - pos[actor]
+            };
+            v.charge(c, (x, 92 - poses[actor].lift));
         }
     } else if actor < 2 {
         // Word skills keep their separate cues, including the non-contact scout.
@@ -906,6 +1149,7 @@ pub(super) fn battle(
         pos[actor] += dir * round(step * jab - 6. * wind);
         arms[actor] = weapon;
         poses[actor].swing = jab - wind * 0.31;
+        poses[actor].cast = phase;
         if phase > 0.5 && kind != 9 {
             pos[1 - actor] +=
                 dir * round((((phase - 0.5) / 0.49).min(1.) * std::f32::consts::PI).sin() * 7.);
@@ -922,23 +1166,31 @@ pub(super) fn battle(
         for (j, &student) in lineup[team][1..].iter().enumerate() {
             // A student stays in the same place as new troops arrive. The
             // default scene retains its original ordering for unassigned teams.
-            let Some(&item) = hands[team].get(j) else {
+            let item = hands[team].get(j).copied();
+            let weapon_id = kits[team][j + 1].weapon;
+            if item.is_none()
+                && (student.is_none() || weapon_id >= crate::armory::WEAPONS.len() as u8)
+            {
                 if let Some(parts) = student {
                     let x = 240 - dir * (240 - FRONT + j as i32 * SPACING);
                     waiting(c, team, x, 111 - j as i32, parts, styles[team][j + 1][1], t);
                 }
                 continue;
-            };
+            }
             let rank = if classic {
                 hands[team].len().min(3) - 1 - j
             } else {
                 j
             } as i32;
-            let (advance, pose) = if let Some(hit) = strike {
+            let (advance, mut pose) = if let Some(hit) = strike {
                 hit.troop(team, rank)
             } else {
                 (round(poses[team].swing.max(0.) * 5.), Pose::default())
             };
+            if actor == team && volley.is_some_and(|v| v.impact_power() >= 2) {
+                let wait = rank as f32 * 0.044;
+                pose.cast = ((phase - wait) / (1. - wait)).clamp(0., 1.);
+            }
             let x = 240 - dir * (240 - FRONT + rank * SPACING - advance);
             let y = 111 - rank;
             Fighter {
@@ -946,14 +1198,18 @@ pub(super) fn battle(
                 x,
                 y,
                 leader: false,
-                weapon: item,
+                weapon: item.unwrap_or(1),
+                kit: kits[team][j + 1],
                 pose,
                 student,
                 style: styles[team][j + 1],
             }
             .draw(c, t, false);
-            if elite[team].get(j) == Some(&true) {
-                let yy = y - if student.is_some() && styles[team][j + 1][1] != 0 {
+            if item.is_some() && elite[team].get(j) == Some(&true) {
+                let yy = y - if student.is_some()
+                    && (styles[team][j + 1][1] != 0
+                        || (kits[team][j + 1].role as usize) < crate::armory::ROLES.len())
+                {
                     47
                 } else if student.is_some() {
                     42
@@ -974,12 +1230,19 @@ pub(super) fn battle(
         }
     }
     for team in if actor == 0 { [1, 0] } else { [0, 1] } {
+        if let Some(Cue::Fall { loser, variant, u }) = cue
+            && team == loser
+        {
+            defeat::draw(c, squad, loser, variant, u, t);
+            continue;
+        }
         Fighter {
             team,
             x: pos[team],
             y: 114,
             leader: true,
             weapon: arms[team],
+            kit: kits[team][0],
             pose: poses[team],
             student: lineup[team][0],
             style: styles[team][0],
@@ -988,7 +1251,12 @@ pub(super) fn battle(
     }
     if let Some(hit) = strike {
         let full = actor < 2 && hands[actor].iter().filter(|&&w| w == kind).count() >= 3;
-        hit.front(c, pos, full);
+        if let Some(v) = volley {
+            v.cast(c);
+            hit.contact(c, v.impact_power());
+        } else {
+            hit.front(c, pos, full);
+        }
         hit.shake(c);
     } else if actor < 2 {
         skill(c, actor, kind, phase, pos[actor], pos[1 - actor]);

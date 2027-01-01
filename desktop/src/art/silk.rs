@@ -267,64 +267,123 @@ impl Dress {
         }
     }
 
-    // Two lobes with a moving, scalloped contour and inset eyespots.
+    // Forewings are long and pointed, hindwings have rounded swallowtails.
+    // The roots stay under the sleeves as the wings open and close.
     fn wings(self, c: &mut Image, t: f32, wide: bool) {
         let [ink, shade, base, edge, light, lining, gem] = self.colors;
-        let span = if wide {
-            26 + round((t * 3.).sin() * 2.)
-        } else {
-            18
-        };
+        let beat = (t * 3.).sin();
+        let span = if wide { 26 + round(beat * 3.) } else { 18 };
         for s in [-1, 1] {
-            let n = if s < 0 { span } else { span * 2 / 3 };
-            for i in 0..n {
-                let x = (i + 7) * s;
-                let h =
-                    round(((i * (n - i)) as f32).sqrt() * if self.id == 16 { 0.95 } else { 0.64 });
-                let y = 4 - i * if self.id == 16 { 24 } else { 18 } / n;
-                let r = round(((i * (n - i)) as f32).sqrt() * 0.53);
-                let b = 5 + i * 8 / n;
-                for (a, w) in [(b, r), (y, h)] {
-                    c.rect(x, a - w - 1, 1, 2 * w + 3, ink);
-                    c.rect(x, a - w, 1, 2 * w + 1, shade);
-                    c.rect(x, a - w + 1, 1, 2 * w - 2, base);
-                    c.rect(
-                        x,
-                        a - w + 2,
-                        1,
-                        w - 1,
-                        if self.id == 16 { gem } else { lining },
-                    );
-                    if self.id == 16 {
-                        c.rect(x, a + w / 2, 1, w / 3, edge);
-                    }
-                    c.rect(x, a - w + 1, 1, 1, light);
-                    c.rect(x, a + w - 1, 1, 1, lining);
-                    if i % 5 == 1 {
-                        c.rect(x, a - w, 1, 2, WHITE);
+            let n = if s < 0 { span } else { span - 3 };
+            for upper in [false, true] {
+                let len = if upper { n } else { n - 3 };
+                let drop = if upper { -27 + round(beat * 3.) } else { 9 };
+                for i in 0..=len {
+                    let x = (i + 7) * s;
+                    let a = 4 + i * drop / len;
+                    let arch = ((i * (len - i)) as f32).sqrt();
+                    let h = round(arch * if upper { 0.94 } else { 0.64 });
+                    let scallop = if i > len / 2 { (i % 5 - 2).abs() } else { 0 };
+                    let top = a - h;
+                    let bottom = (a + h - scallop).max(top);
+                    c.rect(x, top - 1, 1, bottom - top + 3, ink);
+                    c.rect(x, top, 1, bottom - top + 1, shade);
+                    c.rect(x, top + 2, 1, bottom - top - 3, base);
+                    c.rect(x, top + 2, 1, h - 1, if upper { gem } else { edge });
+                    c.rect(x, a, 1, h / 2, if upper { edge } else { lining });
+                    c.rect(x, top, 1, 1, lining);
+                    c.rect(x, bottom, 1, 1, edge);
+                    if i % 4 == 1 && h > 3 {
+                        c.rect(x, top + 1, 1, 2, WHITE);
                     }
                 }
-            }
-            for k in [0, 1] {
-                let y = if k == 0 {
-                    if self.id == 9 { -10 } else { -15 }
-                } else {
-                    12
-                };
-                let x = (n - 1) * s;
-                c.line(8 * s, 4, x, y, 1, edge);
-                c.oval(x, y, 3, 3, shade);
-                c.oval(x, y, 2, 2, lining);
-                c.rect(x - 1, y - 1, 2, 2, light);
-            }
-            if self.id == 16 {
-                for k in 0..3 {
-                    let tx = s * (n - 2 - 3 * k);
-                    let ty = -20 + 2 * k;
-                    c.oval(tx, ty, 1, 1, light);
-                    c.line(s * 11, 1, tx, ty, 1, edge);
+                let x = s * (len + 1);
+                let y = 4 + (len - 6) * drop / len;
+                for j in [-1, 1] {
+                    let tip_y = y + j * if upper { 7 } else { 4 };
+                    c.line(s * 9, 4, x, tip_y, 1, shade);
                 }
+                c.line(s * 10, 4, x, y, 1, lining);
+                c.oval(x, y, 4, 4, ink);
+                c.oval(x, y, 3, 3, lining);
+                c.oval(x, y, 2, 2, shade);
+                c.rect(x - 1, y - 2, 2, 2, light);
+                c.rect(x, y + 1, 2, 1, edge);
             }
+            let tip = s * (n + 1);
+            self.petal(c, tip, 14, -4 * s, 7);
+            // Two fireflies drift above the wings.
+            if wide {
+                let phase = t * 2.3 + s as f32;
+                let x = s * (24 + round(phase.sin() * 5.));
+                let y = -28 + round(phase.cos() * 4.);
+                c.oval(x, y, 2, 2, base);
+                star(c, x, y, 2, lining);
+            }
+        }
+    }
+
+    fn mermaid(self, c: &mut Image, t: f32, wide: bool) {
+        let [ink, shade, base, edge, light, lining, _] = self.colors;
+        let sway = round((t * 2.6).sin() * 2.);
+        let length = if wide { 25 } else { 17 };
+        // Curl the scaled train upward, graduating to translucent split fins.
+        for i in 0..=length {
+            let a = i as f32 / length as f32;
+            let x = -9 - i;
+            let y = 13 - round(a * a * (18. + sway as f32) - (a * std::f32::consts::PI).sin() * 4.);
+            let h = 8 - i * 6 / length;
+            c.rect(x, y - h - 1, 1, h * 2 + 3, ink);
+            c.rect(x, y - h, 1, h * 2 + 1, shade);
+            c.rect(x, y - h, 1, h + 2, base);
+            c.rect(x, y - h, 1, 3, edge);
+            c.rect(x, y - h, 1, 1, light);
+            c.rect(x, y + h, 1, 1, lining);
+            if i % 4 == 1 {
+                c.rect(x, y, 2, 1, edge);
+                c.rect(x, y + 3, 1, 1, lining);
+            }
+        }
+        let x = -9 - length;
+        let y = -5 - sway;
+        for (dx, dy) in [(-1, -14), (5, -11), (12, -5), (12, 0)] {
+            self.petal(c, x, y, dx, dy + sway);
+        }
+        bead(c, x, y, lining);
+        for i in 0..4 {
+            let life = (t * 0.38 + i as f32 * 0.25).fract();
+            let x = -18 - i % 2 * 5 + round((life * 6.).sin() * 2.);
+            let y = 3 - round(life * 26.);
+            let r = if i % 2 == 0 { 2 } else { 1 };
+            c.oval(x, y, r, r, edge);
+            c.oval(x, y, r - 1, r - 1, shade);
+            c.rect(x - 1, y - 1, 1, 1, WHITE);
+        }
+    }
+
+    fn bells(self, c: &mut Image, t: f32, wide: bool) {
+        let [ink, shade, base, edge, light, lining, gem] = self.colors;
+        let reach = if wide { 17 } else { 9 };
+        for i in 0..=reach {
+            let x = -13 - i;
+            let y = 6 - (2 * reach - i) * i * 22 / (reach * reach);
+            c.rect(x, y, 2, 6, ink);
+            c.rect(x, y, 1, 4, lining);
+        }
+        self.petal(c, -16, 6, -7, -5);
+        self.petal(c, -17, 7, -3, -9);
+        for i in 0..3 {
+            let x = -13 - reach + i * 6;
+            let y = -13 + i * 3;
+            let dx = round((t * 3.1 + i as f32).sin() * 2.);
+            c.line(x, y - 3, x + dx, y + 2, 1, lining);
+            let x = x + dx;
+            c.oval(x, y + 4, 3, 4, shade);
+            c.oval(x, y + 4, 2, 3, edge);
+            c.rect(x - 1, y + 2, 1, 3, light);
+            c.rect(x - 3, y + 6, 7, 2, base);
+            c.rect(x - 3, y + 6, 7, 1, light);
+            bead(c, x, y + 8, gem);
         }
     }
 
@@ -356,11 +415,15 @@ impl Dress {
 
     fn ribbon(self, c: &mut Image, t: f32, wide: bool) {
         let [ink, _, base, edge, light, _, _] = self.colors;
-        let n = if wide { 27 } else { 17 };
+        let n = if wide {
+            16 + (self.id as i32 - 9) * 2
+        } else {
+            15
+        };
         for i in 0..n {
             let f = i as f32 / n as f32;
             let x = -8 - i;
-            let y = 6 + round((t * 3. + f * 6.).sin() * f * 8. + f * 2.);
+            let y = 8 + round((t * 3. + f * 6.).sin() * f * 5. + f * 2.);
             c.rect(x, y, 1, 6, ink);
             c.rect(x, y, 1, 4, base);
             c.rect(x, y, 1, 3, edge);
@@ -375,11 +438,19 @@ impl Dress {
         let [ink, shade, base, edge, light, lining, gem] = self.colors;
         let wave = round((t * 3.).sin() * 2.);
         match self.id {
-            9 | 16 => self.wings(c, t, wide),
+            9 => {
+                let x = if wide { -24 } else { -20 };
+                self.petal(c, -14, 6, x + 16, -16);
+                self.petal(c, -16, 4, x + 13, -5);
+                for i in 0..3 {
+                    self.bloom(c, x + i * 3, -7 + i * 5 + wave / 2);
+                }
+            }
+            16 => self.wings(c, t, wide),
             10 => self.tails(c, t, wide),
             11 => {
                 for i in 0..if wide { 90 } else { 0 } {
-                    let (dy, dx) = (i as f32 * 0.07).sin_cos();
+                    let (dy, dx) = (i as f32 * 0.07 + t * 0.36).sin_cos();
                     let x = round(dx * 20.);
                     let y = -10 + round(dy * 20.);
                     c.rect(x, y, 2, 2, shade);
@@ -391,30 +462,35 @@ impl Dress {
                 self.moon(c, -20, -8);
             }
             12 => {
-                self.petal(c, -11, 5, -11, -8);
-                self.petal(c, -15, 3, -3, -10);
-                self.petal(c, -15, 3, -8, -1);
-                lace(c, -18, 4, 10, t, base);
+                for i in [-2i32, 2, -1, 1, 0] {
+                    self.petal(c, -20, 3, i * 4, -15 + i.abs() * 4 + wave);
+                }
+                lace(c, -20, 3, 10, t, base);
+                bead(c, -20, 2, lining);
             }
             13 => {
-                c.oval(-14, 10, 8, 8, shade);
-                c.oval(-14, 9, 7, 7, light);
-                self.moon(c, -19, 7);
+                let x = if wide { -23 } else { -19 };
+                let y = -7 + wave;
+                c.oval(x, y, 10, 10, shade);
+                c.oval(x, y, 9, 9, GOLD);
+                c.oval(x, y, 8, 8, PEARL);
+                // A jade rabbit silhouetted against the harvest moon.
+                c.oval(x - 1, y - 3, 1, 4, base);
+                c.oval(x + 2, y - 2, 1, 4, base);
+                c.oval(x, y, 3, 3, base);
+                c.oval(x + 1, y + 4, 4, 2, base);
+                c.oval(x + 5, y + 2, 1, 1, WHITE);
+                c.rect(x - 2, y - 1, 1, 1, shade);
+                star(c, x - 5, y + 3, 1, GOLD);
+                lace(c, x, y + 9, 8, t, lining);
             }
-            15 => {
-                for dir in [-1, 1] {
-                    self.petal(c, -11, 18, -12, dir * 5 + wave);
-                }
-                for i in 0..4 {
-                    let y = -13 + i * 5 + wave;
-                    c.oval(-19 - i % 2 * 4, y, 2, 2, edge);
-                    c.oval(-19 - i % 2 * 4, y, 1, 1, shade);
-                    c.rect(-20 - i % 2 * 4, y - 1, 1, 1, WHITE);
-                }
-            }
+            14 => self.bells(c, t, wide),
+            15 => self.mermaid(c, t, wide),
             _ => {}
         }
-        self.ribbon(c, t, wide);
+        if self.id < 15 {
+            self.ribbon(c, t, wide);
+        }
         // Flared two-layer skirt. Animated folds are staggered along the hem.
         for x in -22i32..=19 {
             let i = x.abs();
@@ -454,6 +530,12 @@ impl Dress {
                     }
                 }
             }
+            if self.id == 16 && (4..=15).contains(&i) {
+                let y = 18 - (i - 9).abs() / 2;
+                c.rect(q, y, 1, 3, shade);
+                c.rect(q, y, 1, 1, lining);
+                c.rect(q, y + 1, 1, 1, if i % 3 == 0 { light } else { gem });
+            }
             if self.id == 15 && i % 3 == 0 {
                 for y in (upper + 1..hem - 3).step_by(3) {
                     c.rect(q, y, 2, 1, light);
@@ -473,11 +555,18 @@ impl Dress {
             // Wide sleeves, layered cuffs and pearl brooches.
             for i in 0..11 {
                 let x = s * (6 + i);
-                let y = i / 4 - 1;
-                let h = 13 - (i - 6i32).abs() / 2 + wave / 2;
+                let y = i * i / 19 - 1;
+                let h = 12 - (i - 6i32).abs() / 2 + wave / 2;
                 c.rect(x, y, 1, h + 2, ink);
                 c.rect(x, y + 1, 1, h, base);
-                c.rect(x, y + 2, 1, h - 4, if i % 5 == 0 { light } else { edge });
+                let silk = match i {
+                    0 | 1 => shade,
+                    3 | 4 | 8 => light,
+                    9 | 10 => base,
+                    _ => edge,
+                };
+                c.rect(x, y + 2, 1, h - 4, silk);
+                c.rect(x, y + 1, 1, 1, if i > 6 { lining } else { light });
                 c.rect(x, y + h - 2, 1, 1, light);
                 c.rect(x, y + h, 1, 1, GOLD);
             }
@@ -529,9 +618,9 @@ impl Dress {
         c.rect(-1, 6, 2, 1, WHITE);
         lace(c, 0, 9, 6, t, lining);
         if wide {
-            for j in 0..8 {
+            for j in 0..(2 + (self.id - 9) / 2) {
                 let f = (t * 0.46 + j as f32 * 0.377).fract();
-                let x = -17 - (j * 11 % 16) + round((f * 5.).sin() * 2.);
+                let x = -17 - (j as i32 * 11 % 16) + round((f * 5.).sin() * 2.);
                 let y = 20 - round(f * 44.);
                 if j % 3 == 0 {
                     star(c, x, y, 1, light);

@@ -1,22 +1,25 @@
 #requires -Version 7.0
-# Regenerate from the pinned Windows dependency graph and local source archives.
+# Regenerate from the pinned Windows and macOS builds and local source archives.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$target = 'x86_64-pc-windows-msvc'
+$targets = 'x86_64-pc-windows-msvc', 'aarch64-apple-darwin', 'x86_64-apple-darwin'
+$treeTargets = $targets | ForEach-Object { "--target=$_" }
+$platforms = $targets | ForEach-Object { "--filter-platform=$_" }
 $manifest = Join-Path $root 'Cargo.toml'
 $flags = @('--offline', '--locked', '--manifest-path', $manifest)
-$tree = & cargo tree @flags --target $target --edges normal,build --prefix none --format '{p}'
-if ($LASTEXITCODE) { throw 'Unable to resolve the local Windows dependency tree.' }
-$metadata = & cargo metadata @flags --format-version 1 --filter-platform $target | ConvertFrom-Json
+$tree = & cargo tree @flags @treeTargets --edges normal,build --prefix none --format '{p}'
+if ($LASTEXITCODE) { throw 'Unable to resolve the local desktop dependency trees.' }
+$metadata = & cargo metadata @flags --format-version 1 @platforms | ConvertFrom-Json
 if ($LASTEXITCODE) { throw 'Unable to locate the cached package sources.' }
 
 $used = @{}
 foreach ($line in $tree) {
+    if (-not $line.Trim()) { continue }
     if ($line -notmatch '^([\w-]+) v(\S+)') { throw "Unrecognized cargo tree output: $line" }
     $used["$($Matches[1]) $($Matches[2])"] = $true
 }
 $packages = @($metadata.packages | Where-Object { $used["$($_.name) $($_.version)"] } | Sort-Object name,version)
-if ($used.Count -ne $packages.Count) { throw 'The Windows graph and package metadata disagree.' }
+if ($used.Count -ne $packages.Count) { throw 'The desktop graphs and package metadata disagree.' }
 $project = $packages | Where-Object id -eq $metadata.resolve.root
 $rune = $packages | Where-Object name -eq 'rune'
 $runeRoot = (Get-Item -LiteralPath $rune.manifest_path).Directory.Parent.Parent.FullName
@@ -33,7 +36,7 @@ function Read-Notice([string]$file) {
 }
 
 Add-NoticeSection "一字成军 $($project.version)  |  第三方声明  |  Third-party notices" @"
-Windows x64  ·  $target
+Windows x64 / macOS  ·  $($targets -join ', ')
 本文件列出此版本的运行与构建依赖，以及相关字体和资源的许可声明。
 同一许可文本适用于其上方列出的所有组件。可选择多种许可时，下文收录所采用的许可文本。
 游戏应用图标及像素角色由本项目绘制。中文字体调用本机已安装字体。

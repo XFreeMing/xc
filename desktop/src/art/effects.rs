@@ -49,46 +49,6 @@ fn companion_dye(id: u8, stage: u8) -> Dye {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn all_forms_have_distinct_assists_and_settle_before_the_next_beat() {
-        let mut attacks = std::collections::HashSet::new();
-        let mut lineup: Lineup = [[None; 4]; 2];
-        lineup[0][0] = Some([0; 8]);
-        for id in 1..=12 {
-            for stage in 1..=3 {
-                let mut styles = [[[0; 3]; 4]; 2];
-                styles[0][0][2] = companion_form(id, stage);
-                assert_eq!(species(styles[0][0][2]), Some((id, stage)));
-                for frame in 0..=32 {
-                    let mut img = Image::blank(480, 132);
-                    Strike::new(0, 1, frame as f32 / 32.)
-                        .unwrap()
-                        .equipped(&styles, &lineup)
-                        .assist(&mut img, 0);
-                    assert!(
-                        img.rgba[..13 * 480 * 4].iter().all(|v| *v == 0),
-                        "cropped assist {id} stage {stage}, frame {frame}"
-                    );
-                    if frame == 0 || frame >= 29 {
-                        assert!(img.rgba.iter().all(|x| *x == 0));
-                    } else if frame == 11 {
-                        assert!(img.rgba.iter().any(|x| *x != 0));
-                        assert!(
-                            attacks.insert(img.rgba),
-                            "duplicate effect {id} stage {stage}"
-                        );
-                    }
-                }
-            }
-        }
-        for (id, stage) in [(0, 1), (1, 0), (13, 2), (12, 4), (255, 255)] {
-            assert_eq!(companion_form(id, stage), 0);
-        }
-    }
-}
 fn glint(c: &mut Image, x: i32, y: i32, r: i32, col: Color) {
     c.rect(x - r, y, 2 * r + 1, 1, col);
     c.rect(x, y - r, 1, 2 * r + 1, col);
@@ -264,7 +224,7 @@ impl Strike {
                     + round(v * v * 23.);
                 if j % 3 == 0 {
                     glint(c, x, y, 1, d.3);
-                } else if y < 62 || y > 92 {
+                } else if !(62..=92).contains(&y) {
                     mark(c, x, y, id, j);
                 }
             }
@@ -550,6 +510,47 @@ fn tortoise(c: &mut Image, n: i32, d: Dye, v: f32, fade: f32) {
                 c.rect(x, y, 3, 3, d.2);
                 c.rect(x, y, 2, 1, d.3);
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn all_forms_have_distinct_assists_and_settle_before_the_next_beat() {
+        let mut attacks = std::collections::HashSet::new();
+        let mut lineup: Lineup = [[None; 4]; 2];
+        lineup[0][0] = Some([0; 8]);
+        for id in 1..=12 {
+            for stage in 1..=3 {
+                let mut styles = [[[0; 3]; 4]; 2];
+                styles[0][0][2] = companion_form(id, stage);
+                assert_eq!(species(styles[0][0][2]), Some((id, stage)));
+                for frame in 0..=32 {
+                    let mut img = Image::blank(480, 132);
+                    Strike::new(0, 1, frame as f32 / 32.)
+                        .unwrap()
+                        .equipped(&styles, &lineup)
+                        .assist(&mut img, 0);
+                    assert!(
+                        img.rgba[..13 * 480 * 4].iter().all(|v| *v == 0),
+                        "cropped assist {id} stage {stage}, frame {frame}"
+                    );
+                    if frame == 0 || frame >= 29 {
+                        assert!(img.rgba.iter().all(|x| *x == 0));
+                    } else if frame == 11 {
+                        assert!(img.rgba.iter().any(|x| *x != 0));
+                        assert!(
+                            attacks.insert(img.rgba),
+                            "duplicate effect {id} stage {stage}"
+                        );
+                    }
+                }
+            }
+        }
+        for (id, stage) in [(0, 1), (1, 0), (13, 2), (12, 4), (255, 255)] {
+            assert_eq!(companion_form(id, stage), 0);
         }
     }
 }

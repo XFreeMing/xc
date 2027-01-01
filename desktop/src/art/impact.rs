@@ -26,6 +26,7 @@ pub(super) struct Pose {
     pub stride: i32,
     pub duck: i32,
     pub swing: f32,
+    pub cast: f32,
     pub flash: bool,
 }
 
@@ -189,7 +190,7 @@ impl Strike {
         let strength = ease(ramp(self.u, 0.08, 0.39)) * (1. - ease(ramp(self.u, RELEASE, 0.89)));
         let amount = round(strength * if self.clash() { 112. } else { 59. }) as u16;
         if amount != 0 {
-            for px in c.rgba.chunks_exact_mut(4) {
+            for px in c.rgba.as_chunks_mut::<4>().0 {
                 for (v, tint) in px.iter_mut().zip([28u16, 17, 53]) {
                     *v = (((*v as u16) * (256 - amount) + tint * amount) >> 8) as u8;
                 }
@@ -343,7 +344,20 @@ impl Strike {
             } else if self.kind == 2 {
                 shockwave(c, x, self, progress);
             }
-            burst(c, x, y, progress, self, full);
+            burst(c, x, y, progress, self, full, 0);
+        }
+    }
+    pub fn contact(self, c: &mut Image, level: u8) {
+        if self.u >= HIT {
+            let x = self.target();
+            let t = ramp(self.u, HIT, 0.96);
+            if level >= 3 {
+                shockwave(c, x, self, t);
+                for s in [-1, 1] {
+                    dust(c, x, s, t, 12);
+                }
+            }
+            burst(c, x, 94, t, self, false, level);
         }
     }
     pub fn shake(self, c: &mut Image) {
@@ -532,7 +546,7 @@ fn shockwave(c: &mut Image, x: i32, hit: Strike, t: f32) {
     }
 }
 
-fn burst(c: &mut Image, x: i32, y: i32, t: f32, hit: Strike, full: bool) {
+fn burst(c: &mut Image, x: i32, y: i32, t: f32, hit: Strike, full: bool, level: u8) {
     if t >= 1. {
         return;
     }
@@ -540,13 +554,15 @@ fn burst(c: &mut Image, x: i32, y: i32, t: f32, hit: Strike, full: bool) {
     let clash = hit.clash();
     let power = if clash {
         1.
+    } else if level > 0 {
+        0.5 + f32::from(level) * 0.11
     } else {
         [0.46, 0.60, 0.65][hit.kind] + if full { 0.07 } else { 0. }
     };
     let side = |dx: f32| if clash { usize::from(dx > 0.) } else { actor };
     // The break in the rim opens up as the two fronts race away.
     let wave = ramp(t, 0.065, 0.79);
-    if clash && wave > 0. && wave < 1. {
+    if (clash || level >= 3) && wave > 0. && wave < 1. {
         let radius = (12. + out(wave) * 53.) * power;
         for i in 0..168 {
             if (i * 7 / 24) % 5 < (wave * 4.) as i32 {
@@ -565,7 +581,7 @@ fn burst(c: &mut Image, x: i32, y: i32, t: f32, hit: Strike, full: bool) {
     }
     // Bright tapered streaks break into embers, with independent velocity,
     // lifetime and gravity. The two halves carry their own team colours.
-    for j in 0..if clash { 42 } else { 19 } {
+    for j in 0..if clash { 42 } else { 19 + i32::from(level) * 5 } {
         let v = t * (1. + (j * 31 % 13) as f32 * 0.073);
         if v >= 1. {
             continue;
@@ -643,9 +659,9 @@ mod tests {
         for side in 0..=2 {
             for cue in 0..=2 {
                 let at = |u| Strike::new(side, cue, u).unwrap();
-                for team in 0..2 {
+                for (team, &home) in HOME.iter().enumerate() {
                     assert_eq!(at(HIT).leader(team), at(RELEASE - 0.001).leader(team));
-                    assert_eq!(at(1.).leader(team).0, HOME[team]);
+                    assert_eq!(at(1.).leader(team).0, home);
                 }
                 if side < 2 {
                     let (_, _, victim) = at(0.69).leader(1 - side);
@@ -673,7 +689,7 @@ mod tests {
             for cue in 0..=2 {
                 for n in 0..=50 {
                     let frame = scene(0., &hands, &elite, Some((side, cue, n as f32 / 50.)));
-                    assert!(frame.chunks_exact(4).all(|px| px[3] == 255));
+                    assert!(frame.as_chunks::<4>().0.iter().all(|px| px[3] == 255));
                     if n == 0 || n == 50 {
                         assert_eq!(frame, idle)
                     }

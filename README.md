@@ -2,7 +2,9 @@
 
 一个基于 Streamlit + SQLite 的虚词教学管理系统，帮助教师管理虚词用法、例句，生成试卷并导出为 Word 文档。
 
-希沃大屏上的双队抢答游戏见 [一字成军 · Rune Windows 桌面版](desktop/README.md)。[课堂使用说明](desktop/使用说明.txt) 包含建班、选手入队、拍照和兼容模式的操作步骤。
+双队答题游戏[一字成军 · 桌面版](desktop/README.md)支持 Windows 和 macOS。Mac 用户可以直接打开解压后的「一字成军.app」，或[从源码运行和打包](desktop/README.md#macos)。[课堂使用说明](desktop/使用说明.txt) 包含建班、选手入队、拍照和兼容模式的操作步骤。
+
+[一字成军 · 微信单人练习](practice/README.md)支持混合练习、单字专项和错题重练。用微信开发者工具导入 [wechat](wechat) 可本机试玩。开启课堂同步后，教师从「换选手 → 微信」为学生生成一次性绑定码，两端共用成长、勋章、武器、皮肤与伙伴。
 
 ## 功能特性
 
@@ -13,29 +15,34 @@
 
 ## 快速开始
 
-### 安装依赖
+### 启动一字成军
 
-```bash
-pip install -r requirements.txt
-```
+安装 uv、Rust 和[桌面版编译工具](desktop/README.md#编译与检查)后，在仓库根目录运行 `uv run dev`，以窗口模式打开游戏。同一台电脑、同一系统账户下，这个命令和桌面版共用班级、学生、积分、装备和答题进度。请先关闭已打开的游戏窗口，再换另一种方式启动。
 
-### 启动应用
+可点「新玩家」建档入队，也可直接共用一个键盘答题。红队按 **Q W E R**，蓝队按 **U I O P**，均依次对应 **A B C D**。只有建档后以该学生身份作答，积分才会计入个人装扮余额。
+
+**两队各选一次，都选完才判题。** 只有一队答对时，该队获胜。两队都答对才比用时，用时短的一队获胜，用时相同则平局。两队都答错也算平局。看完解析按空格继续。
+
+想用空白班级从第 1 题开始试用，运行 `uv run dev --preview`。设置环境变量 `WORD_ARMY_TEST=1` 或使用下方的 `--scene` 示例也会开启临时课堂。关闭窗口后试用进度即丢弃，正式课堂档案不受影响。
+
+可用 `uv run dev --scene story` 体验故事选角，或用 `uv run dev --scene careers` 直接浏览[职业角色与专属技](desktop/README.md#角色图鉴与故事选角)。`uv run dev --scene armory` 进入武器库，`uv run dev --scene trial` 进入试招场，`uv run dev --scene ready` 预览已组队的对战。
+
+### 启动教学管理系统
+
+在 macOS 或 Linux 上安装 [uv](https://docs.astral.sh/uv/) 后，从项目根目录运行以下命令。脚本按 `uv.lock` 准备 Python 3.13 或更高版本和依赖，初始化数据库后在后台启动服务。
 
 ```bash
 ./run.sh
 ```
 
-或手动启动：
+用浏览器打开 [http://localhost:7863](http://localhost:7863)。终端会显示进程号，启动日志保存在 `streamlit.log`。若已有 Python 3.13 或更高版本，也可以手动准备虚拟环境并在前台启动。
 
 ```bash
-# 初始化数据库并导入数据
-python3 database.py
-
-# 启动 Streamlit 应用
-streamlit run app.py
+python3 -m venv .venv
+.venv/bin/python -m pip install 'streamlit>=1.50.0' 'python-docx>=1.2.0'
+.venv/bin/python database.py
+.venv/bin/python -m streamlit run app.py --server.port 7863
 ```
-
-应用将在浏览器中打开：`http://localhost:8501`
 
 ## 使用说明
 

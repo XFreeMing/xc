@@ -1,16 +1,37 @@
 //! Native, deterministic pixel artwork. All buffers are unpremultiplied RGBA8.
 //! The scene is drawn at 480×132 and should be enlarged with nearest sampling.
 
+use crate::armory::Loadout;
 use std::sync::OnceLock;
 
+#[path = "art/festival.rs"]
+mod festival;
+#[path = "art/honors.rs"]
+pub mod honors;
+#[path = "art/journey.rs"]
+mod journey;
 #[path = "art/landscape.rs"]
 mod landscape;
 #[path = "art/portraits.rs"]
 mod portraits;
+#[path = "art/quiz_impact.rs"]
+mod quiz_impact;
 #[path = "art/units.rs"]
 mod units;
+pub use journey::journey_scene;
 pub use portraits::avatar;
-pub use units::{companion, item_icon, model, weapon};
+pub use quiz_impact::quiz_impact;
+#[allow(
+    unused_imports,
+    reason = "80x64 sprite API used by qa/battle-preview.cjs"
+)]
+pub use units::model;
+#[cfg(target_arch = "wasm32")]
+pub use units::role_face;
+pub use units::{
+    companion, equipped_model, item_icon, mastery_icon, movement, role_figure, role_icon,
+    role_motion, story_scene, volley_hit_time, weapon,
+};
 
 type Color = u32;
 
@@ -84,7 +105,8 @@ impl Image {
         for row in top..bottom {
             let offset = row * self.width;
             for p in self.rgba[((offset + left) * 4) as usize..((offset + right) * 4) as usize]
-                .chunks_exact_mut(4)
+                .as_chunks_mut::<4>()
+                .0
             {
                 p.copy_from_slice(&pixel);
             }
@@ -113,6 +135,39 @@ impl Image {
                         .sqrt(),
             );
             self.rect(x - len, y + j, len * 2 + 1, 1, color);
+        }
+    }
+    // Bounded additive glow in the current sprite's coordinate system.
+    fn light(&mut self, (x, y): (i32, i32), radius: i32, color: Color, energy: f32) {
+        let edge = |n: i32| (n * self.fifths + 2).div_euclid(5);
+        let radius = edge(radius);
+        if radius <= 0 || energy <= 0. {
+            return;
+        }
+        let x = self.x + if self.flip { -1 - edge(x) } else { edge(x) };
+        let y = self.y + edge(y);
+        let [_, r, g, b] = color.to_be_bytes();
+        let weight = energy / (radius * radius) as f32;
+        for j in (y - radius).max(0)..(y + radius + 1).min(self.height) {
+            let row = j * self.width;
+            let h = radius * radius - (j - y).pow(2);
+            for i in (x - radius).max(0)..(x + radius + 1).min(self.width) {
+                let d = h - (i - x).pow(2);
+                if d <= 0 {
+                    continue;
+                }
+                let power = (weight * d as f32).powi(2);
+                let start = ((row + i) * 4) as usize;
+                let pixel = &mut self.rgba[start..start + 4];
+                if pixel[3] == 0 {
+                    // Straight alpha for transparent weapon icons.
+                    pixel.copy_from_slice(&[r, g, b, (255. * power) as u8]);
+                    continue;
+                }
+                for (channel, tint) in pixel[..3].iter_mut().zip([r, g, b]) {
+                    *channel = channel.saturating_add((tint as f32 * power) as u8);
+                }
+            }
         }
     }
     fn pair(&mut self, x: i32, y: i32, w: i32, h: i32, color: Color) {
@@ -144,6 +199,45 @@ fn species(form: u8) -> Option<(u8, u8)> {
 pub type Lineup = [[Option<[u8; 8]>; 4]; 2];
 /// The same slots as Lineup, each carrying [weapon finish, outfit, companion].
 pub type Styles = [[[u8; 3]; 4]; 2];
+
+#[derive(Clone, Copy)]
+pub struct Squad {
+    pub lineup: Lineup,
+    pub styles: Styles,
+    pub kits: [[Loadout; 4]; 2],
+}
+impl Squad {
+    pub fn fusion(&self, side: usize) -> usize {
+        crate::armory::fusion(self.kits[side], self.styles[side].map(|s| s[2]))
+    }
+}
+
+pub const FALL: f64 = 1.4;
+pub const FALL_AT: f64 = BEAT * 2.66;
+pub const FALL_NAMES: [&str; 6] = [
+    "一屁股坐下",
+    "倒栽葱",
+    "晕头转向",
+    "弹力翻滚",
+    "纸片飘飘",
+    "原地躺平",
+];
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Cue {
+    Battle(usize, usize, f32),
+    Volley {
+        team: usize,
+        level: u16,
+        combo: usize,
+        u: f32,
+    },
+    Fall {
+        loser: usize,
+        variant: usize,
+        u: f32,
+    },
+}
 
 /// Ambient seconds plus (actor, cue, normalized phase). For a red or blue
 /// attacker, 0–2 are weapons and 3–9 are the word skills. Actor 2 is a duel
@@ -178,6 +272,28 @@ pub fn styled_scene(
     lineup: &Lineup,
     styles: &Styles,
 ) -> Vec<u8> {
+    let squad = Squad {
+        lineup: *lineup,
+        styles: *styles,
+        kits: [[Loadout::EMPTY; 4]; 2],
+    };
+    armed_scene(
+        t,
+        hands,
+        elite,
+        &squad,
+        effect.map(|(side, kind, u)| Cue::Battle(side, kind, u)),
+    )
+}
+
+/// Both the classroom and the armory use this renderer and the same timing.
+pub fn armed_scene(
+    t: f32,
+    hands: &[Vec<usize>; 2],
+    elite: &[Vec<bool>; 2],
+    squad: &Squad,
+    cue: Option<Cue>,
+) -> Vec<u8> {
     static LANDSCAPE: OnceLock<Image> = OnceLock::new();
     let mut img = LANDSCAPE.get_or_init(landscape::sunset).clone();
     let t = if t.is_finite() {
@@ -206,7 +322,7 @@ pub fn styled_scene(
             if j % 3 == 0 { 0xffe594 } else { 0xff8664 },
         );
     }
-    units::battle(&mut img, t, hands, elite, effect, lineup, styles);
+    units::battle(&mut img, t, hands, elite, squad, cue);
     for j in 0..15 {
         let x = (j as f32 * 43. + 9. * t).rem_euclid(480.);
         let y = 120. - (t * 7. + (j * 7) as f32).rem_euclid(33.);
@@ -228,15 +344,15 @@ mod tests {
     fn output_geometry_and_transparency() {
         let idle = scene(0., &[vec![], vec![]], &[vec![], vec![]], None);
         assert_eq!(idle.len(), 480 * 132 * 4);
-        assert!(idle.chunks_exact(4).all(|px| px[3] == 255));
+        assert!(idle.as_chunks::<4>().0.iter().all(|px| px[3] == 255));
         let portrait = avatar([0; 8]);
         assert_eq!(portrait.len(), 36 * 36 * 4);
-        assert!(portrait.chunks_exact(4).all(|px| px[3] == 255));
+        assert!(portrait.as_chunks::<4>().0.iter().all(|px| px[3] == 255));
         for i in 0..3 {
             let small = weapon(i);
             assert_eq!(small.len(), 16 * 16 * 4);
-            assert!(small.chunks_exact(4).any(|px| px[3] == 0));
-            assert!(small.chunks_exact(4).any(|px| px[3] == 255));
+            assert!(small.as_chunks::<4>().0.iter().any(|px| px[3] == 0));
+            assert!(small.as_chunks::<4>().0.iter().any(|px| px[3] == 255));
         }
     }
     #[test]
@@ -249,8 +365,10 @@ mod tests {
                 let hit = scene(0., &hands, &elite, Some((i, w, 0.55)));
                 for x in [0, 240 * 4] {
                     assert!(
-                        idle.chunks_exact(480 * 4)
-                            .zip(hit.chunks_exact(480 * 4))
+                        idle.as_chunks::<{ 480 * 4 }>()
+                            .0
+                            .iter()
+                            .zip(hit.as_chunks::<{ 480 * 4 }>().0.iter())
                             .any(|(a, b)| a[x..x + 240 * 4] != b[x..x + 240 * 4])
                     );
                 }
@@ -431,3 +549,7 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "art/armory_tests.rs"]
+mod armory_tests;

@@ -200,7 +200,6 @@ pub struct Question {
     pub text: String,
     pub target: char,
     pub position: usize,
-    pub category: usize,
     pub explain: String,
     pub prompt: &'static str,
     labels: Vec<&'static str>,
@@ -254,7 +253,6 @@ fn q(text: &'static str, category: usize, explain: &'static str) -> Question {
         text: text.to_owned(),
         target,
         position,
-        category,
         explain: explain.to_owned(),
         prompt: if target == '何' { "意思" } else { "用法" },
         labels: if target == '何' {
@@ -366,29 +364,6 @@ fn compatible(a: usize, b: usize) -> bool {
         .any(|group| group.contains(&a) && group.contains(&b))
 }
 
-fn effect(action: &Action) -> usize {
-    let label = LABELS[action.id - 1];
-    if ["并列", "伴随", "选择", "并列或递进", "并列·又"].contains(&label) {
-        0
-    } else if ["递进", "表程度", "肯定或感叹", "判断强调"].contains(&label) {
-        1
-    } else if label.contains("承接")
-        || ["紧接", "顺承", "因果", "结果", "到…去", "趁机"].contains(&label)
-    {
-        2
-    } else if ["转折", "让步", "出乎意料", "被动", "比较"].contains(&label) {
-        4
-    } else if label.contains("目的")
-        || ["对象", "处置对象", "方向", "引出对象", "祈使"].contains(&label)
-    {
-        5
-    } else if label.contains('问') || action.pos_name.contains('疑') || label.contains("揣") {
-        6
-    } else {
-        3
-    }
-}
-
 struct Catalog {
     questions: Vec<Question>,
     active: Vec<usize>,
@@ -468,7 +443,6 @@ fn catalog() -> Catalog {
             text: e.sentence,
             target: e.empty_word,
             position: e.target_index,
-            category: effect(a),
             explain,
             prompt,
             labels,

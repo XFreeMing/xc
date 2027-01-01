@@ -451,11 +451,14 @@ dependencies = [
  "rune-gpu",
  "rune-image",
  "rune-json",
+ "rune-media-av",
+ "rune-media-surface",
  "rune-motion",
  "rune-objc",
  "rune-paint",
  "rune-present",
  "rune-render-core",
+ "rune-render-fx",
  "rune-runtime",
  "rune-staging",
  "rune-text",
@@ -1223,8 +1226,9 @@ dependencies = [
 
 [[package]]
 name = "word-army"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
+ "cc",
  "rand",
  "rune",
  "rusqlite",

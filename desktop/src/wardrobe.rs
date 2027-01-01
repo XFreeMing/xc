@@ -1,13 +1,14 @@
 //! The order here is part of the save format. Append new skins, never renumber them.
 use crate::app::Screen;
+use crate::armory::Loadout;
 use crate::art;
 use crate::store::{Closet, Player};
 use rune::Pixels;
 
-pub const CATEGORIES: [&str; 3] = ["武器", "服装", "精灵"];
+pub const CATEGORIES: [&str; 3] = ["涂装", "服装", "精灵"];
 pub const NAMES: [&[&str]; 3] = [
     &[
-        "初阵兵器",
+        "武器原色",
         "青竹破风",
         "寒霜凝刃",
         "赤焰流火",
@@ -18,7 +19,7 @@ pub const NAMES: [&[&str]; 3] = [
         "金龙破晓",
     ],
     &[
-        "初阵战袍",
+        "职业原装",
         "青竹侠衣",
         "寒霜银甲",
         "赤焰羽衣",
@@ -36,21 +37,7 @@ pub const NAMES: [&[&str]; 3] = [
         "琉璃人鱼",
         "蝶梦流萤",
     ],
-    &[
-        "不携带",
-        "藤萝花灵",
-        "小白狐",
-        "星星",
-        "翠羽雀",
-        "玉兔",
-        "粉耳猫",
-        "小蓝鲸",
-        "蝴蝶仙子",
-        "青龙",
-        "白虎",
-        "朱雀",
-        "玄武",
-    ],
+    &crate::armory::PARTNER_NAMES,
 ];
 pub const GEMS: [u32; 17] = [
     0xbccae4, 0x6cf1bf, 0x8ceaff, 0xff885b, 0xce91ff, 0xffa4cb, 0x5cbaff, 0x9c9aff, 0xffcd60,
@@ -61,7 +48,7 @@ pub const COMPANIONS: [u32; 13] = [
     0x50edbf, 0xd0efff, 0xff8a5d, 0x5edbff,
 ];
 pub const TABS: [(&str, usize, u8, u8); 5] = [
-    ("武器", 0, 1, 8),
+    ("涂装", 0, 1, 8),
     ("战甲", 1, 1, 8),
     ("仙衣", 1, 9, 16),
     ("精灵", 2, 1, 8),
@@ -154,7 +141,10 @@ pub struct Fitting {
     pub closeup: bool,
     pub duel: Option<f64>,
     pub arena: Pixels,
-    pub weapon: usize,
+    // The three old paint samples and the unarmed pose are optional.
+    // None always shows the student's actual role, weapon and mastery.
+    pub sample: Option<usize>,
+    squad: art::Squad,
     pub stage: Pixels,
     pub model: Pixels,
     pub sparkle_until: f64,
@@ -164,7 +154,13 @@ pub struct Fitting {
 }
 
 impl Fitting {
-    pub fn new(p: &Player, origin: (Screen, usize), items: Closet) -> Self {
+    pub fn new(
+        p: &Player,
+        origin: (Screen, usize),
+        items: Closet,
+        squad: art::Squad,
+        team: usize,
+    ) -> Self {
         Self {
             player: p.id,
             origin,
@@ -175,10 +171,11 @@ impl Fitting {
             arena: Pixels::new(),
             items,
             avatar: p.avatar,
-            team: p.team.unwrap_or(0),
+            team,
+            squad,
             slot: 0,
             tab: 0,
-            weapon: 1,
+            sample: None,
             stage: Pixels::new(),
             model: Pixels::new(),
             tint: None,
@@ -239,12 +236,7 @@ impl Fitting {
         self.slot == 2 && self.id() != 0 && self.closeup
     }
     pub fn select_tab(&mut self, tab: usize) {
-        if tab == 2 && self.tab != 2 {
-            self.weapon = 3;
-        }
-        if tab == 0 && self.weapon == 3 {
-            self.weapon = 1;
-        }
+        self.sample = None;
         self.tab = tab;
         let (_, slot, first, last) = TABS[tab];
         self.slot = slot;
@@ -272,7 +264,7 @@ impl Fitting {
         }
     }
     pub fn shown_weapon(&self) -> usize {
-        if self.weapon > 2 { 1 } else { self.weapon }
+        self.sample.filter(|&i| i < 3).unwrap_or(1)
     }
     fn matching_set(&self) -> [u8; 3] {
         let id = self.id();
@@ -300,9 +292,7 @@ impl Fitting {
         } else {
             self.trial = self.matching_set();
         }
-        if self.weapon == 3 {
-            self.weapon = 1;
-        }
+        self.sample = None;
     }
     pub fn owned(&self) -> bool {
         if self.partner_selected() {
@@ -315,31 +305,38 @@ impl Fitting {
         self.items.style[self.slot] == self.id()
             && (!self.partner_selected() || self.items.forms[self.id() as usize] == self.form)
     }
-    // Simulate a complete clash in the dressing room without borrowing the live game.
+    pub fn kit(&self) -> Loadout {
+        self.squad.kits[self.team][0]
+    }
+    pub fn set_kit(&mut self, kit: Loadout) {
+        self.squad.kits[self.team][0] = kit;
+        self.sample = None;
+        self.closeup = false;
+    }
+
+    // Show the same single attack as a correct answer. The staged squad
+    // includes unsaved cosmetics, without changing the player's equipment.
+    pub const TRIAL_SECONDS: f64 = 2.1;
     pub fn demonstration(&mut self, age: f64) {
-        let side = self.team;
-        let mut lineup = [[None; 4]; 2];
-        let mut styles = [[[0; 3]; 4]; 2];
-        lineup[side][0] = Some(self.avatar);
-        styles[side][0] = self.display_style();
-        let k = self.shown_weapon();
-        let mut hands = [vec![1; 3], vec![1; 3]];
-        hands[side] = vec![k; 3];
-        let cues = [(side, k), (1 - side, 1), (2, side)];
-        let phase = ((age - 0.25) / art::BEAT).max(0.);
-        let effect = cues
-            .get(phase as usize)
-            .map(|&(actor, kind)| (actor, kind, phase.fract() as f32));
+        let mut squad = self.squad;
+        let team = self.team;
+        squad.styles[team][0] = self.display_style();
+        let u = ((age - 0.25) / (Self::TRIAL_SECONDS - 0.25)).clamp(0., 1.) as f32;
+        let cue = (u > 0. && u < 1.).then(|| art::Cue::Volley {
+            team,
+            level: 0,
+            combo: squad.fusion(team),
+            u,
+        });
         self.arena.set(
             480,
             132,
-            art::styled_scene(
+            art::armed_scene(
                 age as f32,
-                &hands,
                 &[vec![], vec![]],
-                effect,
-                &lineup,
-                &styles,
+                &[vec![], vec![]],
+                &squad,
+                cue,
             ),
         );
     }
@@ -369,13 +366,14 @@ impl Fitting {
                 .set(40, 40, art::companion(self.display_style()[2], now));
         } else {
             self.model.set(
-                80,
-                64,
-                art::model(
+                96,
+                72,
+                art::equipped_model(
                     self.avatar,
                     self.team,
                     self.display_style(),
-                    self.weapon,
+                    self.kit(),
+                    self.sample,
                     now,
                 ),
             );
@@ -624,7 +622,7 @@ fn garden(gem: u32) -> Vec<u8> {
                     mix(0x36203d, 0x714258, (y * 5) as u32)
                 };
             }
-            if y >= 10 && y < 111 {
+            if (10..111).contains(&y) {
                 let w = if y < 72 {
                     30 - y * 3 / 8
                 } else {

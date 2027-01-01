@@ -122,6 +122,107 @@ impl Outfit {
         c.line(x - 2, y + s, x - 4, y + s * 2, 1, lit);
     }
 
+    // Gold guardian coiling out of the pauldron. Each row is one pixel high.
+    fn dragon(self, c: &mut Image, t: f32) {
+        let [ink, dark, base, edge, lit, gold] = self.dyes;
+        let nod = round((t * 2.7).sin() * 1.6);
+        // The neck narrows as it bends into the cape. The moving shine follows
+        // the scale rows, while the jaw and eye move together with the head.
+        for i in 0..22 {
+            let x = -14 - round(9. * (i as f32 * 0.14).sin());
+            let y = -10 - i + nod;
+            let r = 3 + i / 9;
+            c.rect(x - r - 1, y, r * 2 + 3, 1, ink);
+            c.rect(x - r, y, r * 2 + 1, 1, dark);
+            c.rect(x - r, y, 2, 1, if i % 3 == 0 { base } else { gold });
+            for j in 0..2 {
+                let u = x - r + 3 + j * 3;
+                let highlight = ((i + j * 2) as f32 - t * 11.).rem_euclid(20.) < 3.;
+                c.rect(u, y, 3, 1, if i % 3 == j { base } else { edge });
+                c.rect(u + 1, y, 1, 1, if highlight { lit } else { gold });
+            }
+            if i % 3 == 0 {
+                c.line(x + r, y, x + r + 3, y - 3, 2, base);
+                c.line(x + r, y, x + r + 3, y - 3, 1, gold);
+            }
+        }
+        // Swept horns, luminous brow, open jaw, fangs and flowing beard.
+        for (y, row) in [
+            "..............L",
+            "..........L..LG",
+            "..........G.LG..L",
+            "...........GGGGE",
+            ".....L....GE..LLLG",
+            "......GL.GG.LGGE.",
+            ".....LELLGGLGEB..L",
+            "....LGGEGGGGGLLGG",
+            "....LEDDDLGGEGE..",
+            ".LLLGDRRDDEGGGGLG",
+            "LGDGGEDEGGELGGE.",
+            "GEBGGGGGEELGGGLG",
+            ".BDLLLEEBDGGEG.",
+            "...LDDDDGGLGEB.",
+            "......LGGLGEB.",
+            "..EGGGGLBGEG.",
+            "...EBGE.GEB.",
+            "....GE.GE...",
+            "....L..E....",
+        ]
+        .iter()
+        .enumerate()
+        {
+            for (x, b) in row.bytes().enumerate() {
+                let color = match b {
+                    b'D' => ink,
+                    b'B' => base,
+                    b'E' => edge,
+                    b'G' => gold,
+                    b'L' => lit,
+                    b'R' => {
+                        if (t * 3.).cos() < -0.7 {
+                            WHITE
+                        } else {
+                            0xff3340
+                        }
+                    }
+                    _ => continue,
+                };
+                c.rect(x as i32 - 30, y as i32 - 43 + nod, 1, 1, color);
+            }
+        }
+        self.plume(c, (-30, -11 + nod), (-8, -12), 3);
+        self.plume(c, (-30, -17 + nod), (-9, -13), 2);
+    }
+
+    fn orrery(self, c: &mut Image, t: f32) {
+        let [ink, dark, base, edge, lit, gold] = self.dyes;
+        let y = -26 + round((t * 2.).sin());
+        // Tilt the two moving rings in opposite directions around a crescent.
+        for tilt in [-1, 1] {
+            for i in 0..64 {
+                let a = i as f32 * std::f32::consts::TAU / 64.;
+                let (dy, dx) = a.sin_cos();
+                let u = -19 + round(dx * 8. + tilt as f32 * dy * 3.);
+                let v = y + round(dy * 11. - tilt as f32 * dx * 6.);
+                c.rect(u, v, 2, 2, ink);
+                c.rect(u, v, 1, 1, if dx < 0. { edge } else { base });
+            }
+        }
+        c.oval(-19, y, 9, 9, dark);
+        self.moon(c, -18, y, 10);
+        for j in -5i32..6 {
+            let w = 5 / (j.abs() + 1);
+            c.rect(-19 - w, y + j, 2 * w + 1, 1, gold);
+        }
+        star(c, -19, y, 3, lit);
+        for tilt in [-1, 1] {
+            let (dy, dx) = (t * 1.9 + tilt as f32 * 1.3).sin_cos();
+            let x = -19 + round(dx * 8. + tilt as f32 * dy * 3.);
+            let v = y + round(dy * 11. - tilt as f32 * dx * 6.);
+            star(c, x, v, 2, 0xa2f9ff);
+        }
+    }
+
     pub(super) fn mantle(self, c: &mut Image, t: f32, p: &[Color; 14]) {
         let [ink, dark, base, edge, lit, accent] = self.dyes;
         let wave = round((t * 3.6).sin() * 2.);
@@ -168,26 +269,7 @@ impl Outfit {
                     self.plume(c, (-29 + i, -9 - i * 6 + wave), (-9, -9 - i * 2), 3);
                 }
             }
-            8 => {
-                // A raised spar, serrated wing and three gilt pinions.
-                for i in 0..4 {
-                    self.plume(c, (-30 + i, -12 - i * 8 + wave), (-8, -10 - i * 2), 1);
-                }
-                for (a, b, x, y) in [
-                    (-30, -37, -20, -33),
-                    (-20, -33, -9, -15),
-                    (-21, -32, -18, -39),
-                ] {
-                    c.line(a - 1, b + wave - 1, x - 1, y + wave - 1, 4, ink);
-                    c.line(a, b + wave, x, y + wave, 3, base);
-                    c.line(a, b + wave, x, y + wave, 2, accent);
-                    c.line(a, b + wave, x, y + wave, 1, lit);
-                }
-                c.oval(-20, -31 + wave, 3, 3, dark);
-                c.oval(-20, -31 + wave, 2, 2, accent);
-                c.rect(-20, -32 + wave, 2, 2, 0xee371b);
-                star(c, -22, -34 + wave, 2, lit);
-            }
+            8 => self.dragon(c, t),
             4 => {
                 for i in 0..4 {
                     self.plume(c, (-30 + i * 3, -12 - i * 7 + wave), (-8, -11 - i * 2), -2);
@@ -210,27 +292,24 @@ impl Outfit {
                 for i in 0..4 {
                     self.plume(c, (-28 + i, -12 - i * 5 + wave), (-9, -8 - i * 3), -4);
                 }
-                for i in 0..34 {
-                    let a = i as f32 * 0.155;
+                for i in 0..38 {
+                    let a = i as f32 * 0.155 + 0.28 * (t * 3.).sin();
                     let r = 8. - i as f32 * 0.18;
                     let x = -23 + round(r * a.cos());
                     let y = -23 + round(r * a.sin()) + wave;
                     c.rect(x, y, 3, 3, edge);
                     c.rect(x, y, 2, 1, lit);
+                    if i % 7 == 2 {
+                        c.rect(x - 1, y - 2, 2, 1, WHITE);
+                    }
                 }
             }
-            7 => {
-                self.plume(c, (-28, -28 + wave), (-8, -14), 4);
-                self.moon(c, -22, -24 + wave, 7);
-                for (x, y) in [(-23, -11), (-16, -15), (-12, -8)] {
-                    star(c, x, y, 1, lit);
-                }
-            }
+            7 => self.orrery(c, t),
             _ => {}
         }
         // Red/blue pennant remains visible whichever outfit is equipped.
-        for i in 0..14 {
-            let y = -12 + round((t * 4. + i as f32 * 0.28).sin() * 1.4);
+        for i in 0..12 {
+            let y = -11 + i / 3 + round((t * 3. + i as f32 * 0.32).sin() * 1.5);
             c.rect(-9 - i, y, 1, 4, p[0]);
             c.rect(-9 - i, y + 1, 1, 2, p[3]);
             c.rect(-9 - i, y + 1, 1, 1, p[4]);
@@ -239,73 +318,90 @@ impl Outfit {
 
     pub(super) fn plate(self, c: &mut Image, p: &[Color; 14]) {
         let [ink, dark, base, edge, lit, accent] = self.dyes;
-        for k in [-1, 1] {
-            // Overlapping plates and a high collar.
-            for i in 0..6 {
-                let x = i * k;
-                let y = -14 + i / 3;
-                c.rect(x, y, 1, 10, ink);
-                c.rect(x, y, 1, 8, dark);
-                c.rect(x, y, 1, 4, if self.id == 8 { dark } else { base });
-                c.rect(x, y, 1, 1, edge);
-                c.rect(x, y + 5 - i / 3, 1, 1, accent);
-                c.rect(x, y + 8, 1, 1, edge);
+        let inset = if self.id == 8 { 0xfa3921 } else { edge };
+        // Layered lapels follow the V of the team scarf. Keep the sleeves
+        // detached from the hip panels so the silhouette reads at 1x.
+        for s in [-1, 1] {
+            for i in 0..=5 {
+                let x = i * s;
+                c.rect(x, -16, 1, 10, ink);
+                c.rect(x, -15, 1, 8, dark);
+                c.rect(x, -16, 1, 4 - i / 2, p[3]);
+                c.rect(x, -16, 1, 1, p[5]);
+                c.rect(x, -12 - i / 2, 1, 4, base);
+                c.rect(x, -12 - i / 2, 1, 1, accent);
+                c.rect(x, -9 - i / 2, 1, 1, edge);
+                c.rect(x, -7, 1, 1, if i == 3 { lit } else { accent });
+                let k = (i + 2) * s;
+                let y = -6 - i / 3;
+                c.rect(k, y, 1, 4, ink);
+                c.rect(k, y + 1, 1, 2, if i % 3 == 0 { dark } else { base });
+                c.rect(k, y + 2, 1, 1, if i % 3 == 0 { edge } else { accent });
             }
-            for i in 0..8 {
-                let x = k * (i + 5);
-                let rise = match self.id {
-                    1 | 5 | 7 => (i - 3i32).abs() / 2,
-                    2 | 4 => -(i % 3) * 2,
-                    3 | 8 => -i * i / 11,
-                    _ => 0,
-                };
-                let y = -15 + rise;
-                c.rect(x, y, 1, -7 - y, ink);
-                c.rect(x, y + 1, 1, -9 - y, dark);
-                c.rect(x, y + 1, 1, 3, if self.id == 8 { accent } else { base });
-                c.rect(x, y + 1, 1, 1, lit);
-                c.rect(x, -11 + i / 4, 1, 1, edge);
+            // Bracers, knuckle plates, stepped pauldrons.
+            let fist = 9 * s;
+            c.oval(fist, -8, 3, 4, ink);
+            c.rect(fist - 2, -10, 5, 4, dark);
+            c.rect(fist - 1, -8, 3, 1, edge);
+            c.rect(fist - 1, -6, 3, 1, base);
+            c.rect(fist - 2, -7, 2, 1, lit);
+            let spikes = match self.id {
+                1 | 5 => [0, 1, 2, 2, 2, 1, 0, -1],
+                2 | 4 => [0, 2, 3, 1, 2, 4, 0, 1],
+                3 | 8 => [0, 1, 1, 2, 2, 3, 4, 6],
+                6 => [0, 1, 2, 2, 1, 2, 3, 3],
+                _ => [0, 1, 2, 3, 3, 2, 2, 1],
+            };
+            for (i, rise) in spikes.into_iter().enumerate() {
+                let i = i as i32;
+                let x = s * (i + 5);
+                let y = -14 - rise;
+                let end = -10 + i.min(7 - i) / 2;
+                c.rect(x, y, 1, end - y + 1, ink);
+                c.rect(x, y + 1, 1, end - y - 1, dark);
+                c.rect(x, y + 1, 1, end - y - 3, base);
+                c.rect(x, y + 1, 1, 1, if i < 4 { edge } else { lit });
+                c.rect(x, end - 1, 1, 1, accent);
+                if i > 3 && rise >= 2 {
+                    c.rect(x, y + 2, 1, 2, edge);
+                }
             }
         }
         match self.id {
-            1 => {
-                self.leaf(c, -7, -13, 1);
-            }
+            1 => self.leaf(c, -7, -13, 1),
             2 => self.shard(c, -10, -18, 1, 8),
             3 => self.plume(c, (-15, -18), (-5, -13), 1),
-            8 => {
-                self.plume(c, (-16, -19), (-5, -14), 1);
-                c.rect(-14, -14, 9, 4, ink);
-                c.rect(-15, -13, 6, 2, accent);
-                c.rect(-12, -14, 3, 1, 0xf43e2a);
-                c.rect(-14, -11, 2, 2, lit);
-                c.rect(-12, -10, 7, 1, edge);
+            4 => {
+                c.line(-8, -16, -11, -13, 1, accent);
+                c.line(-11, -13, -8, -13, 1, lit);
+                c.line(-8, -13, -11, -10, 1, accent);
             }
             5 => self.flower(c, -9, -13),
             6 => {
-                for x in [-10, -7] {
-                    c.rect(x, -12, 2, 2, lit);
+                for x in [-11, -8] {
+                    c.line(x - 1, -13, x, -12, 1, edge);
+                    c.line(x, -12, x + 1, -13, 1, lit);
                 }
             }
             7 => star(c, -9, -12, 3, lit),
+            8 => {
+                self.plume(c, (-16, -19), (-5, -14), 1);
+                c.rect(-14, -14, 8, 4, ink);
+                c.line(-14, -14, -8, -16, 2, edge);
+                c.line(-14, -14, -8, -16, 1, lit);
+                c.rect(-12, -13, 3, 1, inset);
+                c.line(-14, -12, -9, -11, 1, accent);
+                c.rect(-14, -11, 1, 2, lit);
+            }
             _ => {}
         }
-        // Lamellar skirt over the upper thighs. Keep the boots free to move.
-        for side in [-1, 1] {
-            for i in 0..6 {
-                let x = (i + 3) * side;
-                c.rect(x, -8, 1, 5, ink);
-                c.rect(x, -7, 1, 3, if self.id == 8 { dark } else { base });
-                c.rect(x, -7, 1, 1, edge);
-                c.rect(x, -4 - i / 4, 1, 1, if i % 2 == 0 { accent } else { edge });
-            }
+        for j in -3i32..=3 {
+            let r = 3 - j.abs();
+            c.rect(-r, -11 + j, r * 2 + 1, 1, ink);
+            c.rect(1 - r, -11 + j, r * 2 - 1, 1, accent);
+            c.rect(2 - r, -11 + j, r * 2 - 3, 1, inset);
         }
-        c.rect(-5, -16, 11, 3, p[3]);
-        c.rect(-4, -16, 9, 1, p[5]);
-        c.oval(0, -11, 3, 3, ink);
-        c.oval(0, -11, 2, 2, accent);
-        c.rect(-1, -12, 3, 2, edge);
-        c.rect(-1, -12, 1, 1, WHITE);
+        c.rect(-1, -12, 2, 1, WHITE);
     }
 
     pub(super) fn trim(self, c: &mut Image) {
@@ -365,11 +461,11 @@ impl Outfit {
             6 => {
                 for k in [-1, 1] {
                     for i in 0..3 {
-                        self.plume(c, (k * (14 - i), -7 + 4 * i), (k * 7, 1 + i), 1);
+                        self.plume(c, (k * (15 - i), -9 + 4 * i), (k * 6, i), 1);
                     }
                 }
                 c.rect(-8, -1, 17, 2, accent);
-                self.shard(c, 0, -6, 0, 9);
+                self.shard(c, 0, -8, 0, 12);
             }
             7 => {
                 c.line(-10, -1, 0, 2, 1, accent);
@@ -413,7 +509,7 @@ impl Outfit {
 
     pub(super) fn motes(self, c: &mut Image, t: f32) {
         let [_, _, base, edge, lit, gold] = self.dyes;
-        for j in 0..9 {
+        for j in 0..(2 + self.id as i32 / 2) {
             let a = t * 0.52 + j as f32 * 0.381;
             let x = -19 - (j * 13 % 16) + round((a * 4.).sin() * 2.);
             let y = 10 - round(a.fract() * 44.);

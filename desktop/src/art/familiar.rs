@@ -399,8 +399,8 @@ mod tests {
             for frame in 0..96 {
                 let pix = portrait(id, frame as f32 / 16.);
                 assert_eq!(pix.len(), 40 * 40 * 4);
-                assert!(pix.chunks_exact(4).any(|p| p[3] == 255));
-                for (i, p) in pix.chunks_exact(4).enumerate() {
+                assert!(pix.as_chunks::<4>().0.iter().any(|p| p[3] == 255));
+                for (i, p) in pix.as_chunks::<4>().0.iter().enumerate() {
                     if matches!(i % 40, 0 | 39) || matches!(i / 40, 0 | 39) {
                         assert_eq!(p[3], 0, "companion {id}, frame {frame}, edge pixel {i}");
                     }
@@ -458,7 +458,7 @@ mod tests {
                     assert!(c.rgba.iter().all(|&v| v == 0));
                     draw(&mut c, id, (60, 70), team, t, false, false);
                     assert_eq!(c.rgba.iter().any(|&v| v != 0), (1..=36).contains(&id));
-                    for (i, p) in c.rgba.chunks_exact(4).enumerate() {
+                    for (i, p) in c.rgba.as_chunks::<4>().0.iter().enumerate() {
                         if p[3] != 0 {
                             assert!(
                                 if team == 0 {

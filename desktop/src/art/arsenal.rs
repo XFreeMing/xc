@@ -6,7 +6,7 @@ use super::*;
 type Dyes = [Color; 6];
 const INK: Color = 0x170f29;
 const WHITE: Color = 0xfffff5;
-const DYES: [Dyes; 8] = [
+pub(super) const DYES: [Dyes; 8] = [
     [0x073d3d, 0x009771, 0x41ec91, 0xcffff2, 0xb7f532, 0xffea85],
     [0x193373, 0x2163db, 0x47dfff, 0xe4ffff, 0x92abff, 0xffffff],
     [0x670f35, 0xe92336, 0xff6721, 0xfff88c, 0xffc01e, 0xffdc59],
@@ -417,7 +417,7 @@ pub(super) fn icon(id: u8, weapon: usize) -> Vec<u8> {
     let mut c = Image::blank(40, 40);
     let weapon = weapon % 3;
     if !(1..=8).contains(&id) {
-        for (i, px) in super::weapon(weapon).chunks_exact(4).enumerate() {
+        for (i, px) in super::weapon(weapon).as_chunks::<4>().0.iter().enumerate() {
             if px[3] != 0 {
                 c.rect(
                     4 + (i % 16) as i32 * 2,
@@ -447,8 +447,8 @@ mod tests {
             for kind in 0..3 {
                 let data = icon(id, kind);
                 assert_eq!(data.len(), 40 * 40 * 4);
-                assert!(data.chunks_exact(4).any(|p| p[3] == 255));
-                for (i, p) in data.chunks_exact(4).enumerate() {
+                assert!(data.as_chunks::<4>().0.iter().any(|p| p[3] == 255));
+                for (i, p) in data.as_chunks::<4>().0.iter().enumerate() {
                     if matches!(i % 40, 0 | 39) || matches!(i / 40, 0 | 39) {
                         assert_eq!(p[3], 0, "clipped icon {id}/{kind}");
                     }

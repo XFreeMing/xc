@@ -35,6 +35,7 @@ function render() {
   const source = `
 #![allow(dead_code, unused_imports)]
 #[path = "../src/art.rs"] mod art;
+#[path = "../src/armory.rs"] mod armory;
 use std::io::{self, Write};
 fn main() -> io::Result<()> {
     let mut hands = [vec![0, 0, 0], vec![1, 1, 1]];

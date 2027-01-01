@@ -26,10 +26,10 @@ const SKIN: [[Color; 3]; 4] = [
 
 /// Component order: haircut, eyes, nose, mouth, accessory, robe, hair color, skin tone.
 pub fn avatar(parts: [u8; 8]) -> Vec<u8> {
-    portrait(parts, false).rgba
+    portrait(parts, false, 0).rgba
 }
 
-fn portrait(parts: [u8; 8], in_battle: bool) -> Image {
+fn portrait(parts: [u8; 8], in_battle: bool, _cloth: u8) -> Image {
     let [hair, eyes, nose, mouth, acc, robe, color, tone] = parts.map(usize::from);
     let [paper, cloth, trim, edge] = ROBES[robe % 6];
     let [tint, shine] = HAIR[color % 5];
@@ -374,6 +374,10 @@ pub(super) fn skin(parts: [u8; 8]) -> Color {
 /// Draw above the scarf. Reduce hair and outer silhouette first, keeping the
 /// pixels of the eyes, glasses, nose and mouth intact on the smaller soldiers.
 pub(super) fn head(c: &mut Image, parts: [u8; 8], leader: bool, flash: bool) {
+    styled_head(c, parts, leader, flash, 0);
+}
+
+pub(super) fn styled_head(c: &mut Image, parts: [u8; 8], leader: bool, flash: bool, cloth: u8) {
     const SMALL_X: &[usize] = &[
         0, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
         28, 29, 30, 32,
@@ -382,7 +386,7 @@ pub(super) fn head(c: &mut Image, parts: [u8; 8], leader: bool, flash: bool) {
         0, 2, 3, 5, 6, 7, 9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29,
         31, 32,
     ];
-    let face = portrait(parts, true);
+    let face = portrait(parts, true, cloth);
     let full: [usize; 36] = std::array::from_fn(|i| i);
     let (columns, rows, chin) = if leader {
         (&full[..], &full[..33], 30)

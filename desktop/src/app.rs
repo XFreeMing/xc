@@ -1,16 +1,31 @@
+use crate::armory::{self, Loadout};
 use crate::art;
+#[path = "app/correction.rs"]
+mod correction;
+#[path = "app/duel.rs"]
+mod duel;
+#[path = "app/journey.rs"]
+mod journey;
+#[path = "app/loadout.rs"]
+mod loadout;
+#[path = "app/practice.rs"]
+mod practice;
 use crate::camera::Camera;
-use crate::game::{Game, Mode, Phase, WORDS, pool, word_total};
+use crate::game::{Attack, Game, Mode, Phase, WORDS, pool, word_total};
 use crate::store::{Player, Rank, Store, random_avatar};
 use crate::wardrobe::{self, Fitting};
-use rune::{Key, KeyEvent, Pixels, TextEdit, Tx};
+pub use correction::AnswerEditor;
+pub use journey::JourneyCard;
+pub use loadout::{Armory, Filter, GRID, Motion};
+pub use practice::{MEDALS_PER_PAGE, PracticeCard};
+use rune::{Key, KeyEvent, Mods, Pixels, TextEdit, Tx};
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 pub const TEAM: [&str; 2] = ["红队", "蓝队"];
-pub const MOVES: [&str; 7] = ["齐攻", "蓄力", "追击", "疾行", "反击", "锁定", "侦察"];
+pub const AWARD_SECONDS: f64 = 2.4;
 pub const PARTS: [(&str, &[&str]); 8] = [
     (
         "发型",
@@ -79,6 +94,7 @@ pub enum Screen {
     Photo,
     Dress,
     Wardrobe,
+    Armory,
     Board,
     Teacher,
     Setup,
@@ -88,9 +104,12 @@ pub enum Screen {
 }
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 pub enum Ask {
+    RevealAnswer,
     Restart(usize),
     Begin(Mode, usize),
     Remove(i64),
+    Invite,
+    Revoke(bool),
     Buy(i64, usize, u8),
     Evolve(i64, u8, u8),
     Clear,
@@ -101,9 +120,41 @@ pub enum Ask {
 pub enum Action {
     Page(Screen),
     Pick(usize, usize),
-    Forge(usize),
+    EditAnswer(usize),
+    ChooseAnswer(usize),
+    ResetAnswer,
+    SaveAnswer,
+    OpenArmory,
+    PlayerArmory(i64),
+    OpenPractice(i64),
+    PracticePage(usize),
+    RefreshPractice,
+    ClosePractice,
+    WardrobeRoles,
+    CaptainArmory(usize),
+    Browse(Filter),
+    Recipe(Option<usize>),
+    ExpandTrial(bool),
+    PrevSample,
+    NextSample,
+    RandomSample,
+    TryFall(usize),
+    ArmPage(usize),
+    TryWeapon(u8),
+    TryMastery(usize),
+    OpenJourney,
+    AnswerJourney(usize),
+    CloseJourney,
+    JourneyStep(bool),
+    OpenRoles,
+    ReadStory(Option<usize>),
+    CloseRoles(bool),
+    TakeSet,
+    ViewMotion(Option<Motion>),
+    ChooseRole(u8),
+    TestStrike(u16),
+    LeaveArmory(bool),
     Next,
-    Skip,
     SelectSide(usize),
     Seat(Option<i64>),
     Assign(i64, Option<usize>),
@@ -128,6 +179,7 @@ pub enum Action {
     Wear,
     LeaveShop,
     RankMode(bool),
+    BoardKind(Option<usize>),
     Configure(Mode),
     Amount(usize),
     Begin,
@@ -137,6 +189,7 @@ pub enum Action {
     ClassNo(i8),
     Big,
     Quiet,
+    SwitchKeys,
     Full,
     Public,
     Confirm(Ask),
@@ -145,9 +198,9 @@ pub enum Action {
     Dismiss,
     StopFx,
 }
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Show {
-    Skill(usize, usize),
+    Skill,
     Battle,
 }
 use crate::art::BEAT;
@@ -162,6 +215,9 @@ pub struct State {
     pub screen: Screen,
     pub members: Vec<Player>,
     pub ranks: Vec<Rank>,
+    pub board_kind: Option<usize>,
+    growth_rows: Vec<Rank>,
+    pub awards_until: f64,
     pub class_list: Vec<(i64, String)>,
     pub cumulative: bool,
     pub selected_mode: Mode,
@@ -184,14 +240,25 @@ pub struct State {
     pub scenery: Pixels,
     pub arms: [Pixels; 3],
     pub fitting: Option<Fitting>,
+    pub loadout: Loadout,
+    guests: [Loadout; 2],
+    pub armory: Option<Armory>,
+    pub journey: Option<JourneyCard>,
+    pub practice: Option<PracticeCard>,
+    sync_due: f64,
+    sync_version: Option<i64>,
+    pub answer_editor: Option<AnswerEditor>,
     icons: RefCell<HashMap<(usize, u8, usize), Pixels>>,
     pub message: Option<String>,
     pub ask: Option<Ask>,
     pub quiet: bool,
     pub big: bool,
+    classic_keys: bool,
     pub public: bool,
     pub volatile: bool,
     pub show: Option<(Show, f64)>,
+    pub promotion: [Option<usize>; 2],
+    question_clock: duel::QuestionClock,
     pub now: f64,
     pub notice: String,
     pub notice_until: f64,
@@ -200,12 +267,6 @@ pub struct State {
     video_due: f64,
     camera_started: f64,
     lock_until: f64,
-}
-pub fn base_dir() -> PathBuf {
-    std::env::var_os("LOCALAPPDATA")
-        .map(PathBuf::from)
-        .unwrap_or_else(std::env::temp_dir)
-        .join("WordArmy")
 }
 pub fn demo() -> bool {
     cfg!(test)
@@ -217,27 +278,18 @@ pub fn demo() -> bool {
         })
         || std::env::var_os("WORD_ARMY_TEST").is_some()
 }
-fn temporary() -> Result<(Store, Game), String> {
-    let db = Store::open(":memory:")?;
-    let g = db.load()?;
-    Ok((db, g))
-}
-fn primary() -> Result<(Store, Game), String> {
-    if demo() {
-        return temporary();
-    }
-    let dir = base_dir();
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let db = Store::open(dir.join("classroom.sqlite3"))?;
+fn load(path: impl AsRef<Path>) -> Result<(Store, Game), String> {
+    let db = Store::open(path)?;
     let g = db.load()?;
     Ok((db, g))
 }
 impl State {
-    pub fn init() -> Self {
-        let (db, g, warning) = match primary() {
+    pub fn init(path: Result<PathBuf, String>) -> Self {
+        let temporary = path.as_deref().is_ok_and(|p| p == Path::new(":memory:"));
+        let (db, g, warning) = match path.and_then(load) {
             Ok((db, g)) => (db, g, None),
             Err(e) => {
-                let (db, g) = temporary().expect("启动本地课堂失败");
+                let (db, g) = load(":memory:").expect("启动本地课堂失败");
                 (
                     db,
                     g,
@@ -245,14 +297,20 @@ impl State {
                 )
             }
         };
+        let resumed_ms = g.pending.map_or(0, |p| p.elapsed_ms);
         let mut s = Self {
+            sync_due: 0.,
+            sync_version: db.data_version().ok(),
             db,
             g,
-            volatile: warning.is_some(),
+            volatile: temporary || warning.is_some(),
             message: warning,
             screen: Screen::Play,
             members: vec![],
             ranks: vec![],
+            board_kind: None,
+            growth_rows: vec![],
+            awards_until: 0.,
             class_list: vec![],
             cumulative: true,
             selected_mode: Mode::Classic,
@@ -275,12 +333,21 @@ impl State {
             scenery: Pixels::new(),
             arms: std::array::from_fn(|k| Pixels::from_rgba(16, 16, art::weapon(k))),
             fitting: None,
+            loadout: Loadout::default(),
+            guests: std::array::from_fn(Loadout::guest),
+            armory: None,
+            journey: None,
+            practice: None,
+            answer_editor: None,
             icons: RefCell::new(HashMap::new()),
             quiet: false,
             big: false,
+            classic_keys: false,
             public: true,
             ask: None,
             show: None,
+            promotion: [None; 2],
+            question_clock: duel::QuestionClock::new(0., resumed_ms),
             now: 0.,
             notice: String::new(),
             notice_until: 0.,
@@ -296,6 +363,14 @@ impl State {
         s.draw();
         s
     }
+    // Only the original score table determines who joins the captain.
+    pub fn board_rows(&self) -> &[Rank] {
+        if self.board_kind.is_some() {
+            &self.growth_rows
+        } else {
+            &self.ranks
+        }
+    }
     pub fn refresh(&mut self) -> Result<(), String> {
         let mut members = self.db.players(self.g.class_id)?;
         self.class_list = self.db.classes()?;
@@ -310,8 +385,22 @@ impl State {
                 .collect();
             members.sort_by_key(|p| positions.get(&p.id).copied().unwrap_or(usize::MAX));
         }
+        self.growth_rows.clear();
+        if self.screen == Screen::Board
+            && self.public
+            && let Some(kind) = self.board_kind
+        {
+            self.growth_rows = self
+                .db
+                .growth_ranks(&self.g, self.cumulative, kind, &members)?;
+        }
         self.members = members;
         self.ranks = ranks;
+        if self.screen == Screen::Board && !self.quiet && !self.board_rows().is_empty() {
+            self.awards_until = self.now + AWARD_SECONDS;
+        } else {
+            self.awards_until = 0.;
+        }
         self.scene_due = 0.;
         Ok(())
     }
@@ -381,7 +470,6 @@ impl State {
     }
     pub fn open_shop(&mut self, id: i64) -> Result<(), String> {
         if !matches!(self.screen, Screen::Players | Screen::Play)
-            || self.g.phase == Phase::Forge
             || (self.screen == Screen::Play && !self.g.players.contains(&Some(id)))
         {
             return Ok(());
@@ -392,7 +480,8 @@ impl State {
             .find(|p| p.id == id)
             .ok_or("请先选择本班玩家")?;
         let items = self.db.closet(self.g.class_id, id)?;
-        let mut fitting = Fitting::new(p, (self.screen, self.page), items);
+        let (squad, side) = self.preview_squad(Some(id), self.side, p.avatar);
+        let mut fitting = Fitting::new(p, (self.screen, self.page), items, squad, side);
         fitting.draw(if self.quiet { 0. } else { self.now as f32 });
         self.fitting = Some(fitting);
         self.navigate(Screen::Wardrobe)
@@ -482,6 +571,29 @@ impl State {
     pub fn player_name(&self, i: usize) -> &str {
         self.member(i).map_or("自由上场", |p| p.name.as_str())
     }
+    pub fn answer_keys(&self) -> [&'static str; 2] {
+        if self.classic_keys {
+            ["ABCD", "1234"]
+        } else {
+            ["QWER", "UIOP"]
+        }
+    }
+    fn play_key(&self, text: &str) -> Option<Action> {
+        match (text.as_bytes(), self.g.phase) {
+            ([key], Phase::Ready) => {
+                let key = char::from(key.to_ascii_uppercase());
+                self.answer_keys()
+                    .into_iter()
+                    .enumerate()
+                    .find_map(|(side, keys)| {
+                        keys.find(key).map(|option| Action::Pick(side, option))
+                    })
+            }
+            (b" ", Phase::Battle) if !self.g.hp_mode && self.show.is_some() => Some(Action::StopFx),
+            (b" ", Phase::Battle | Phase::Reveal) => Some(Action::Next),
+            _ => None,
+        }
+    }
     pub fn portrait(&self, parts: [u8; 8]) -> Pixels {
         let mut cache = self.portraits.borrow_mut();
         if cache.len() > 128 {
@@ -496,8 +608,11 @@ impl State {
         self.portrait(self.team_parts(i))
     }
     pub fn available(&self, target: Screen) -> bool {
+        if self.g.pending.is_some() {
+            return target == Screen::Play;
+        }
         match target {
-            Screen::Players | Screen::New => self.g.phase != Phase::Forge,
+            Screen::Armory => self.armory.is_some(),
             Screen::Board => self.public,
             Screen::Wardrobe => self.fitting.is_some(),
             _ => true,
@@ -516,10 +631,13 @@ impl State {
         self.video = Pixels::new();
         self.snapping = false;
         self.show = None;
+        self.promotion = [None; 2];
         self.scene_due = 0.;
         self.page = 0;
         self.notice_until = 0.;
+        let from = self.screen;
         self.screen = to;
+        self.armory = None;
         if to != Screen::Wardrobe {
             self.fitting = None;
         }
@@ -529,7 +647,8 @@ impl State {
         if to == Screen::Board || to == Screen::Players || to == Screen::Classes {
             self.refresh()?
         }
-        if to == Screen::New {
+        if to == Screen::New && from != Screen::Photo {
+            self.loadout = Loadout::default();
             self.editing = None;
             self.variants = None;
             self.draft = random_avatar()
@@ -559,10 +678,12 @@ impl State {
         }
         let id = if let Some(id) = self.editing {
             self.db
-                .update_player(self.g.class_id, id, name, self.draft)?;
+                .update_player(self.g.class_id, id, name, self.draft, self.loadout)?;
             id
         } else {
-            self.db.add_player(self.g.class_id, name, self.draft)?.id
+            self.db
+                .add_armed_player(self.g.class_id, name, self.draft, self.loadout)?
+                .id
         };
         self.editing = None;
         if let Some(side) = seat {
@@ -591,23 +712,135 @@ impl State {
         )
     }
     pub fn battle_win(&self) -> Option<usize> {
+        if self.g.hp_mode {
+            return self
+                .g
+                .duel
+                .last
+                .filter(|hit| hit.knocked_out)
+                .map(|hit| hit.attacker);
+        }
         let [a, b] = self.g.power();
         (a != b).then_some(usize::from(a < b))
     }
-    fn after_answer(&mut self) {
+    pub fn attack(&self, team: usize) -> Attack {
+        let squad = self.squad();
+        Attack {
+            weapon: squad.kits[team][0].weapon,
+            combo: squad.fusion(team),
+        }
+    }
+    fn answering(&self) -> bool {
+        self.screen == Screen::Play
+            && self.g.phase == Phase::Ready
+            && self.answer_editor.is_none()
+            && self.ask.is_none()
+            && self.message.is_none()
+    }
+
+    fn after_answer(&mut self) -> Result<(), String> {
         self.lock_until = self.now + 0.30;
         self.show = if self.quiet {
             None
+        } else if self.g.duel.last.is_some() || self.g.attack().is_some() {
+            Some((Show::Skill, self.now))
+        } else if !self.g.hp_mode && self.g.phase == Phase::Battle {
+            Some((Show::Battle, self.now))
         } else {
-            match self.g.phase {
-                Phase::Forge => Some((
-                    Show::Skill(self.g.team.unwrap_or_default(), self.g.question().category),
-                    self.now,
-                )),
-                Phase::Battle => Some((Show::Battle, self.now)),
-                _ => None,
+            None
+        };
+        self.save()?;
+        self.promotion = [None; 2];
+        if self.g.players.iter().any(Option::is_some)
+            || self.g.bonus_mode && self.g.turns.len() == self.g.deck.len()
+        {
+            // Either student can advance, including on a draw or a miss.
+            let previous = [self.captain(0).tier, self.captain(1).tier];
+            self.refresh()?;
+            for (side, tier) in previous.into_iter().enumerate() {
+                let current = self.captain(side).tier;
+                if self.public && self.member(side).is_some() && current > tier {
+                    self.promotion[side] = Some(current);
+                }
             }
         }
+        Ok(())
+    }
+    pub fn growth_message(&self, side: usize) -> Option<String> {
+        if !self.public || !matches!(self.g.phase, Phase::Reveal | Phase::Battle) {
+            return None;
+        }
+        let turn = self.g.turns.last()?;
+        let answer = turn.answer_for(side)?;
+        let id = turn.players[side]?;
+        answer.choice?;
+        let p = self.members.iter().find(|p| p.id == id)?;
+        let weapon = armory::weapon(answer.weapon()?);
+        let earned = if answer.delta > 0 { 2 } else { 1 };
+        let progress = match self.promotion[side] {
+            Some(tier) if tier == armory::TIERS.len() - 1 => {
+                return Some(format!("{}把{}练成了神器！", p.name, weapon.name));
+            }
+            Some(tier) => format!("进阶「{}」", armory::TIERS[tier]),
+            None => format!("成长 +{earned}"),
+        };
+        Some(format!("{}的{} · {progress}", p.name, weapon.name))
+    }
+    pub fn visible_flags(&self) -> [usize; 2] {
+        if self.g.hp_mode {
+            let mut wins = self.g.duel.wins;
+            if !self.duel_landed()
+                && let Some(side) = self.battle_win()
+            {
+                wins[side] -= 1;
+            }
+            return wins;
+        }
+        let mut flags = self.g.flags;
+        let pending = match self.show {
+            Some((Show::Skill, _)) => true,
+            Some((Show::Battle, start)) => {
+                let (beat, u) = battle_beat(self.now - start);
+                beat < 2 || u < art::RELEASE
+            }
+            None => false,
+        };
+        if pending
+            && self.g.phase == Phase::Battle
+            && let Some(i) = self.battle_win()
+        {
+            flags[i] = flags[i].saturating_sub(1);
+        }
+        flags
+    }
+    fn duration(&self, show: Show) -> f64 {
+        match show {
+            Show::Skill if self.g.hp_mode => self.duel_duration(),
+            Show::Skill => self
+                .g
+                .attack()
+                .map_or(0., |(_, _, lv)| armory::duration(lv)),
+            Show::Battle if self.battle_win().is_some() => art::FALL_AT + art::FALL,
+            Show::Battle => 3. * BEAT,
+        }
+    }
+    pub fn fall(&self) -> Option<(usize, usize, f32)> {
+        if self.g.hp_mode {
+            return self.duel_fall();
+        }
+        let age = match self.show {
+            Some((Show::Battle, start)) => self.now - start - art::FALL_AT,
+            // Keep the landing visible while the class reads the explanation.
+            None if self.g.phase == Phase::Battle => art::FALL,
+            _ => return None,
+        };
+        if age < 0. {
+            return None;
+        }
+        let loser = 1 - self.battle_win()?;
+        let variant =
+            (self.g.match_id.unsigned_abs() as usize + self.g.idx / 3) % art::FALL_NAMES.len();
+        Some((loser, variant, (age / art::FALL).min(1.) as f32))
     }
     fn request(&mut self, action: Action, tx: &mut Tx) -> Result<(), String> {
         use Action::*;
@@ -620,14 +853,75 @@ impl State {
         if self.ask.is_some() && !matches!(action, Yes | Cancel) {
             return Ok(());
         }
-        // Ignore stray taps on the result controls. Nothing delays either side's first answer.
-        if self.now < self.lock_until
-            && matches!(action, Forge(_) | Next | StopFx | Skip | Confirm(Ask::Undo))
+        if self.answer_editor.is_some() {
+            return self.edit_answer(action, tx);
+        }
+        if self.practice.is_some() {
+            return self.practice_action(action, tx);
+        }
+        if let Some(card) = &mut self.journey {
+            match action {
+                CloseJourney => self.journey = None,
+                JourneyStep(forward) => card.step(forward),
+                Full => tx.toggle_full_screen(),
+                _ => {}
+            }
+            return Ok(());
+        }
+        // No changing players, loadouts or the answer key between submissions.
+        if self.g.pending.is_some()
+            && !matches!(
+                action,
+                Pick(..) | Confirm(Ask::Undo | Ask::Exit) | Full | Yes | Cancel
+            )
         {
+            return Ok(());
+        }
+        // Ignore stray taps on the result controls. Nothing delays either side's first answer.
+        if self.now < self.lock_until && matches!(action, Next | StopFx | Confirm(Ask::Undo)) {
             return Ok(());
         }
         match action {
             Page(to) => self.navigate(to)?,
+            OpenPractice(id) => self.open_practice(id)?,
+            EditAnswer(index) => match self.screen {
+                Screen::Play if index == self.g.idx && self.g.phase == Phase::Ready => {
+                    self.ask = Some(Ask::RevealAnswer);
+                }
+                Screen::Play if index == self.g.idx && self.g.phase != Phase::End => {
+                    self.open_answer_editor(index);
+                }
+                Screen::Review if index < self.g.turns.len() => self.open_answer_editor(index),
+                _ => {}
+            },
+            OpenJourney => self.open_journey()?,
+            AnswerJourney(side) if side < 2 && self.public => self.open_answer_journey(side)?,
+
+            OpenArmory if matches!(self.screen, Screen::New | Screen::Dress) => {
+                self.open_armory(self.editing, self.side)?
+            }
+            OpenArmory | WardrobeRoles if self.screen == Screen::Wardrobe => {
+                if let Some(f) = self.fitting.as_ref()
+                    && f.duel.is_none()
+                {
+                    self.open_armory(Some(f.player), self.side)?;
+                    if action == WardrobeRoles && self.screen == Screen::Armory {
+                        self.browse(OpenRoles);
+                    }
+                }
+            }
+            PlayerArmory(id) if self.screen == Screen::Players => {
+                self.open_armory(Some(id), self.side)?
+            }
+            CaptainArmory(side) if self.screen == Screen::Play && side < 2 => {
+                self.open_armory(self.g.players[side], side)?
+            }
+            ExpandTrial(_) | PrevSample | NextSample | RandomSample | TryFall(_) | Recipe(_)
+            | Browse(_) | ArmPage(_) | TryWeapon(_) | TryMastery(_) | OpenRoles | ReadStory(_)
+            | CloseRoles(_) | TakeSet | ViewMotion(_) | ChooseRole(_) | TestStrike(_) => {
+                self.browse(action)
+            }
+            LeaveArmory(apply) => self.leave_armory(apply)?,
             Outfit(id) => self.open_shop(id)?,
             LeaveShop => {
                 if let Some((to, page)) = self.fitting.as_ref().map(|f| f.origin) {
@@ -656,7 +950,8 @@ impl State {
                         TryOn(id) if wardrobe::price(f.slot, id).is_some() => f.select_item(id),
                         PreviewForm(form @ 1..=3) if f.partner_selected() => f.form = form,
                         CloseUp(on) => f.closeup = on,
-                        Pose(k) if k < 4 => f.weapon = k,
+                        Pose(k) if k < 4 => f.sample = Some(k),
+                        Pose(4) => f.sample = None,
                         WholeSet => f.try_set(),
                         _ => return Ok(()),
                     }
@@ -686,22 +981,21 @@ impl State {
                     }
                 }
             }
-            Pick(team, k) if self.screen == Screen::Play && self.g.answer(team, k) => {
-                self.after_answer();
-                self.save()?
+            Pick(team, k) if self.screen == Screen::Play && team < 2 => {
+                let elapsed_ms = self.question_clock.elapsed_ms(tx.input_time(), self.now);
+                if self.g.answer_at_ms(team, k, self.attack(team), elapsed_ms) {
+                    if self.g.pending.is_some() {
+                        self.save()?;
+                    } else {
+                        self.after_answer()?;
+                    }
+                }
             }
-            Skip if self.g.skip() => {
-                self.after_answer();
-                self.save()?
-            }
-            Forge(k) if self.g.forge(k) => {
-                self.after_answer();
-                self.save()?
-            }
-            Next if self.g.next() => {
+            Next if self.screen == Screen::Play && self.g.next() => {
                 self.show = None;
                 self.lock_until = self.now + 0.18;
-                self.save()?
+                self.promotion = [None; 2];
+                self.save()?;
             }
             StopFx => {
                 self.show = None;
@@ -761,6 +1055,7 @@ impl State {
                     self.editing = Some(id);
                     self.variants = None;
                     self.draft = p.avatar;
+                    self.loadout = p.loadout;
                     self.nickname = TextEdit::new(p.name.clone());
                     self.navigate(Screen::Dress)?
                 }
@@ -770,6 +1065,14 @@ impl State {
                 self.draft[i] = (self.draft[i] as i8 + d).rem_euclid(PARTS[i].1.len() as i8) as u8
             }
             Save(i) => self.enroll(i)?,
+            BoardKind(kind) if self.screen == Screen::Board && self.public => {
+                if kind.is_some_and(|i| i >= crate::growth::BOARD_NAMES.len()) {
+                    return Ok(());
+                }
+                self.board_kind = kind;
+                self.page = 0;
+                self.refresh()?
+            }
             RankMode(on) => {
                 self.cumulative = on;
                 self.page = 0;
@@ -799,6 +1102,7 @@ impl State {
             }
             Classroom(id) => {
                 self.g = self.db.switch(id)?;
+                self.guests = std::array::from_fn(Loadout::guest);
                 self.refresh()?;
                 self.navigate(Screen::Play)?
             }
@@ -813,6 +1117,7 @@ impl State {
                     return Err("班级名请控制在 14 个字内。".into());
                 }
                 self.g = self.db.create_class(&name)?;
+                self.guests = std::array::from_fn(Loadout::guest);
                 self.refresh()?;
                 self.navigate(Screen::Play)?;
             }
@@ -821,6 +1126,7 @@ impl State {
                 self.class_no = (self.class_no as i32 + d as i32 - 1).rem_euclid(99) as usize + 1
             }
             Big => self.big = !self.big,
+            SwitchKeys => self.classic_keys = !self.classic_keys,
             Quiet => {
                 self.quiet = !self.quiet;
                 self.show = None;
@@ -834,6 +1140,7 @@ impl State {
             Confirm(a) => self.ask = Some(a),
             Cancel => self.ask = None,
             Yes => match self.ask.take() {
+                Some(Ask::RevealAnswer) => self.open_answer_editor(self.g.idx),
                 Some(Ask::Buy(player, slot, id)) => self.apply_outfit(player, slot, id, true)?,
                 Some(Ask::Evolve(player, id, form)) => self.apply_form(player, id, form, true)?,
                 Some(Ask::Begin(mode, n)) => {
@@ -867,7 +1174,7 @@ impl State {
                     self.navigate(Screen::Play)?
                 }
                 Some(Ask::Exit) => tx.quit(),
-                None => {}
+                Some(Ask::Invite | Ask::Revoke(_)) | None => {}
             },
             _ => {}
         }
@@ -875,8 +1182,12 @@ impl State {
     }
     pub fn act(&mut self, action: Action, tx: &mut Tx) {
         self.now = tx.clock();
+        let answering = self.answering();
         if let Err(err) = self.request(action, tx) {
             self.message = Some(err)
+        }
+        if !answering && self.answering() && self.g.pending.is_none() {
+            self.question_clock = duel::QuestionClock::new(self.now, 0);
         }
         tx.request_poll();
     }
@@ -884,7 +1195,7 @@ impl State {
         let (show, start) = self.show?;
         let age = (self.now - start).max(0.);
         Some(match show {
-            Show::Skill(team, c) => (team, 3 + c, (age / 0.86).min(1.) as f32),
+            Show::Skill => return None,
             Show::Battle => {
                 let (beat, u) = battle_beat(age);
                 let kind = if beat == 2 {
@@ -900,18 +1211,37 @@ impl State {
         })
     }
     fn draw(&self) {
+        if self.g.hp_mode {
+            return self.draw_duel();
+        }
         let hands =
             std::array::from_fn(|i| self.g.armies[i].iter().map(|p| p.kind).collect::<Vec<_>>());
         let elite =
             std::array::from_fn(|i| self.g.armies[i].iter().map(|p| p.elite).collect::<Vec<_>>());
-        let effect = self.effect(&hands);
-        let data = art::styled_scene(
+        let mut squad = self.squad();
+        let cue = if let Some((Show::Skill, start)) = self.show
+            && let Some((team, attack, level)) = self.g.attack()
+        {
+            squad.kits[team][0].weapon = attack.weapon;
+            let u = ((self.now - start) / armory::duration(level)).clamp(0., 1.) as f32;
+            Some(art::Cue::Volley {
+                team,
+                level,
+                combo: attack.combo,
+                u,
+            })
+        } else if let Some((loser, variant, u)) = self.fall() {
+            Some(art::Cue::Fall { loser, variant, u })
+        } else {
+            self.effect(&hands)
+                .map(|(actor, kind, u)| art::Cue::Battle(actor, kind, u))
+        };
+        let data = art::armed_scene(
             if self.quiet { 0. } else { self.now as f32 },
             &hands,
             &elite,
-            effect,
-            &self.lineup(),
-            &self.styles(),
+            &squad,
+            cue,
         );
         self.scenery.set(480, 132, data);
     }
@@ -943,12 +1273,25 @@ pub fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
     s.now = now;
     let mut changed = false;
     let mut wake = |d: f64| tx.wake_after(Duration::from_secs_f64(d.max(0.)));
+    changed |= s.poll_practice(now, &mut wake);
     if s.notice_until > 0. {
         if now >= s.notice_until {
             s.notice_until = 0.;
             changed = true
         } else {
             wake(s.notice_until - now)
+        }
+    }
+    if s.screen == Screen::Board && s.awards_until > 0. {
+        if now >= s.awards_until {
+            s.awards_until = 0.;
+            changed = true;
+        } else {
+            if now >= s.scene_due {
+                s.scene_due = (now + 0.04).min(s.awards_until);
+                changed = true;
+            }
+            wake(s.scene_due - now);
         }
     }
     if s.screen == Screen::Photo && now >= s.video_due {
@@ -992,7 +1335,7 @@ pub fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
             if let Some(start) = f.duel {
                 let age = (now - start).max(0.);
                 f.demonstration(age);
-                s.scene_due = if age >= 0.25 + art::BEAT * 3. {
+                s.scene_due = if age >= Fitting::TRIAL_SECONDS {
                     f64::INFINITY
                 } else {
                     now + 0.02
@@ -1013,29 +1356,43 @@ pub fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
             wake(s.scene_due - now);
         }
     }
-    if s.screen == Screen::Play {
-        if let Some((effect, start)) = s.show {
-            if now - start
-                >= match effect {
-                    Show::Skill(..) => 0.86,
-                    Show::Battle => 3. * BEAT,
-                }
-            {
-                s.show = None;
-                s.scene_due = 0.;
-                changed = true;
-            }
-        }
+    if s.screen == Screen::Armory
+        && let Some(armory) = &s.armory
+    {
         if s.scene_due <= now {
+            s.scene_due = if armory.draw(now, s.quiet) {
+                now + 0.025
+            } else {
+                f64::INFINITY
+            };
+            changed = true;
+        }
+        if s.scene_due.is_finite() {
+            wake(s.scene_due - now);
+        }
+    }
+    if s.screen == Screen::Play && s.answer_editor.is_none() {
+        // Use the original release time so a delayed frame cannot extend a cutscene.
+        while let Some((effect, start)) = s.show {
+            let end = start + s.duration(effect);
+            if now < end {
+                break;
+            }
+            s.show = (!s.g.hp_mode && effect == Show::Skill && s.g.phase == Phase::Battle)
+                .then_some((Show::Battle, end));
+            s.scene_due = 0.;
+            changed = true;
+        }
+        if s.scene_due <= now || (!s.quiet && !s.scene_due.is_finite()) {
             s.draw();
             s.scene_due = if s.quiet {
                 f64::INFINITY
             } else {
-                // Keep the idle cost unchanged. A rush now has several more visible poses.
+                // Idle gestures include short wrist flicks and a blink.
                 now + match s.show {
                     Some((Show::Battle, _)) => 1. / 50.,
-                    Some((Show::Skill(..), _)) => 0.04,
-                    None => 0.12,
+                    Some((Show::Skill, _)) => 0.025,
+                    None => 1. / 24.,
                 }
             };
             changed = true;
@@ -1050,30 +1407,43 @@ pub fn key(s: &mut State, e: &KeyEvent, tx: &mut Tx) -> bool {
     use Action::*;
     let action = match &e.key {
         Key::Escape if s.message.is_some() => Dismiss,
-        Key::Escape if s.ask.is_some() => Cancel,
+        Key::Escape if s.ask.is_some() || s.answer_editor.is_some() => Cancel,
+        Key::Escape if s.practice.is_some() => ClosePractice,
+        Key::Escape if s.journey.is_some() => CloseJourney,
+        Key::Left if s.journey.is_some() => JourneyStep(false),
+        Key::Right if s.journey.is_some() => JourneyStep(true),
         Key::Escape if s.fitting.as_ref().is_some_and(|f| f.duel.is_some()) => ShowDuel(false),
         Key::Escape if s.screen == Screen::Wardrobe => LeaveShop,
+        Key::Escape if s.screen == Screen::Armory => LeaveArmory(false),
         Key::Escape if s.screen != Screen::Play => Page(Screen::Play),
         Key::Escape => {
             tx.set_full_screen(false);
             return true;
         }
         Key::Function(11) => Full,
-        Key::Text(t) if s.screen == Screen::Play && !e.mods.cmd => {
-            match (t.to_ascii_lowercase().as_str(), s.g.phase) {
-                (c, Phase::Ready) if c.len() == 1 && "abcd".contains(c) => {
-                    Pick(0, "abcd".find(c).unwrap())
-                }
-                (c, Phase::Ready) if c.len() == 1 && "1234".contains(c) => {
-                    Pick(1, "1234".find(c).unwrap())
-                }
-                (" ", Phase::Battle) if s.show.is_some() => StopFx,
-                (" ", Phase::Battle | Phase::Reveal) => Next,
-                (c, Phase::Forge) if c.len() == 1 && "123".contains(c) => {
-                    Forge("123".find(c).unwrap())
-                }
+        #[cfg(target_os = "macos")]
+        Key::Command('f') if e.mods.ctrl && !e.mods.alt && !e.mods.shift => Full,
+        _ if s.answer_editor.is_some() => return false,
+        _ if s.screen == Screen::Armory && !e.mods.cmd && !e.mods.ctrl && !e.mods.alt => {
+            let Some(a) = s.armory.as_ref().filter(|a| a.large || a.exploring()) else {
+                return false;
+            };
+            match &e.key {
+                Key::Left => PrevSample,
+                Key::Right => NextSample,
+                Key::Text(t) if t == " " && a.motion.is_some() => ViewMotion(a.motion),
+                Key::Text(t) if t == " " => a.fall.map_or(TestStrike(a.preview), TryFall),
                 _ => return false,
             }
+        }
+        Key::Text(t) if s.screen == Screen::Play && matches!(e.mods, Mods::NONE | Mods::SHIFT) => {
+            let Some(action) = s.play_key(t) else {
+                return false;
+            };
+            if tx.key_repeat() {
+                return true;
+            }
+            action
         }
         _ => return false,
     };

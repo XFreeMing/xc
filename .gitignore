@@ -47,3 +47,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local WeChat developer previews and private settings
+.weixin-minigame-helper/
+wechat/project.private.config.json

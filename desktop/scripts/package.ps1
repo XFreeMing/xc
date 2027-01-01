@@ -1,6 +1,6 @@
 #requires -Version 7.0
 [CmdletBinding()]
-param([switch]$Offline)
+param([switch]$Offline, [switch]$Guide)
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
 $target = 'x86_64-pc-windows-msvc'
@@ -19,6 +19,11 @@ try {
     Get-Content -LiteralPath '使用说明.txt' -Raw -Encoding UTF8 | Set-Content -LiteralPath "$outDir/使用说明.txt" -NoNewline -Encoding utf8BOM
     @('@echo off','chcp 65001 >nul','start "" "%~dp0一字成军.exe" --cpu --windowed') | Set-Content -LiteralPath "$outDir/兼容模式.cmd" -Encoding utf8NoBOM
     $files = @('一字成军.exe','使用说明.txt','兼容模式.cmd','THIRD-PARTY-NOTICES.txt') | ForEach-Object { Join-Path $outDir $_ }
+    if ($Guide) {
+        & node scripts/build-guide.cjs
+        if ($LASTEXITCODE -ne 0) { throw 'Could not build the offline weapon guide.' }
+        $files += Join-Path $outDir '一字成军-武器图鉴.html'
+    }
     $info = (Get-Item -LiteralPath $files[0]).VersionInfo
     $version = "$($info.ProductMajorPart).$($info.ProductMinorPart).$($info.ProductBuildPart)"
     if (-not (Select-String -LiteralPath 'Cargo.toml' -SimpleMatch ('version = "' + $version + '"') -Quiet)) {

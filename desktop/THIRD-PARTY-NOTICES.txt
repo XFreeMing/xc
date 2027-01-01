@@ -1,6 +1,6 @@
-﻿一字成军 0.1.0  |  第三方声明  |  Third-party notices
+﻿一字成军 0.4.0  |  第三方声明  |  Third-party notices
 ------------------------------------------------------------------------
-Windows x64  ·  x86_64-pc-windows-msvc
+Windows x64 / macOS  ·  x86_64-pc-windows-msvc, aarch64-apple-darwin, x86_64-apple-darwin
 本文件列出此版本的运行与构建依赖，以及相关字体和资源的许可声明。
 同一许可文本适用于其上方列出的所有组件。可选择多种许可时，下文收录所采用的许可文本。
 游戏应用图标及像素角色由本项目绘制。中文字体调用本机已安装字体。
@@ -27,6 +27,7 @@ rune-json 0.1.0    MIT
 rune-justify 0.1.0    MIT
 rune-layout 0.0.1    MIT
 rune-motion 0.1.0    MIT
+rune-objc 0.1.0    MIT
 rune-paint 0.0.1    MIT
 rune-present 0.0.1    MIT
 rune-render-core 0.0.1    MIT
@@ -646,6 +647,34 @@ syn 2.0.119    MIT OR Apache-2.0
 syn 3.0.12    MIT OR Apache-2.0
 zmij 1.0.23    MIT
 ------------------------------------------------------------------------
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+libc 0.2.192    MIT OR Apache-2.0
+------------------------------------------------------------------------
+Copyright (c) The Rust Project Developers
+
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
 documentation files (the "Software"), to deal in the

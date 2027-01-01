@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>一字成军 · 百枚成长勋章</title>
+<style>/* style */</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="container bar">
+      <div class="brand"><svg width="36" height="40" viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 2 37 9V28L20 42 3 28V9Z"/><path d="M9 16 20 20 31 16V27L20 33 9 27ZM20 20V33M9 21L16 24M31 21L24 24"/><path fill="currentColor" stroke="none" d="M20 5Q21 11 27 12Q21 13 20 19Q19 13 13 12Q19 11 20 5"/></svg>一字成军</div>
+      <nav>
+        <button id="gallery">勋章图鉴</button>
+        <button id="shelf">个人珍藏</button>
+        <button id="ranks">成长排行榜</button>
+      </nav>
+      <div class="barTools"><button id="help">颁章说明</button><button id="people"></button></div>
+    </div>
+  </header>
+  <main class="container" id="album">
+    <div id="library">
+      <div class="intro">
+        <div class="eyebrow" id="kicker"></div>
+        <h1 id="heading"></h1>
+        <p id="deck"></p>
+      </div>
+      <div class="filters">
+        <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="19" height="19"><circle cx="10" cy="10" r="6.8"/><path d="M15 15L21 21"/></svg><input id="query" type="search" placeholder="搜索名称、图案或获得条件" aria-label="搜索勋章"></label>
+        <select id="chapter" aria-label="选择章节"><option value="">全部章节</option></select>
+        <select id="proof" aria-label="选择核对方式"><option value="">全部方式</option><option value="A">个人作答</option><option value="T">课堂见证</option></select>
+      </div>
+      <div id="wallTools" hidden><button id="history">查看记录与撤回</button><button id="aims">已约定的目标</button></div>
+      <div id="grid"></div>
+      <footer>一字成军 &nbsp; / &nbsp; 高三文言虚词课堂 &nbsp; · &nbsp; 离线试用</footer>
+    </div>
+    <aside id="focus" tabindex="-1" aria-label="勋章详情"></aside>
+  </main>
+  <section id="rankings" class="container" hidden aria-label="班级成长排行榜">
+    <div class="rk-head">
+      <h1>成长排行榜</h1>
+      <select id="rk-source" aria-label="榜单数据">
+        <option value="real">我的班级</option><option value="demo">示例班级</option>
+      </select>
+      <button class="lineBtn" id="rk-privacy">展示设置</button>
+      <button class="primary" id="rk-show">▷　课堂轮播</button>
+    </div>
+    <div class="rk-layout">
+      <div id="rk-list"></div>
+      <div class="rk-main">
+        <div class="rk-toolbar">
+          <select id="rk-type" aria-label="选择榜单"></select>
+          <span id="rk-summary"></span>
+          <div id="rk-time"></div>
+        </div>
+        <div id="rk-results"></div>
+      </div>
+    </div>
+    <div class="rk-note" id="rk-note"></div>
+  </section>
+  <dialog id="slideShow" aria-label="课堂荣誉轮播">
+    <div id="slide-head"></div>
+    <div id="slide-body"></div>
+    <div id="slide-actions">
+      <button id="slide-prev" class="lineBtn">上一榜</button>
+      <button id="slide-pause" class="primary">暂停</button>
+      <button id="slide-next" class="lineBtn">下一榜</button>
+      <button id="slide-exit" class="lineBtn">退出</button>
+    </div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="popup" aria-labelledby="popupTitle"></dialog>
+</div>
+<!-- booklet -->
+<script>/* source */</script>
+</body>
+</html>

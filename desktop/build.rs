@@ -43,7 +43,45 @@ fn find_rc() -> Option<PathBuf> {
     candidates.into_iter().find(|path| path.is_file())
 }
 
+#[cfg(target_os = "macos")]
+fn build_macos() {
+    println!("cargo:rerun-if-changed=src/camera/macos.m");
+    cc::Build::new()
+        .file("src/camera/macos.m")
+        .flag("-fobjc-arc")
+        .compile("word_army_camera");
+    for framework in [
+        "AVFoundation",
+        "CoreMedia",
+        "CoreVideo",
+        "CoreGraphics",
+        "Foundation",
+        "Vision",
+    ] {
+        println!("cargo:rustc-link-lib=framework={framework}");
+    }
+    println!("cargo:rustc-link-lib=objc");
+
+    // cargo run also needs the camera purpose string outside an .app bundle.
+    println!("cargo:rerun-if-changed=assets/Info.plist");
+    let path = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("Info.plist");
+    let plist = fs::read_to_string("assets/Info.plist").unwrap();
+    fs::write(
+        &path,
+        plist.replace("{{VERSION}}", env!("CARGO_PKG_VERSION")),
+    )
+    .unwrap();
+    println!(
+        "cargo:rustc-link-arg-bins=-Wl,-sectcreate,__TEXT,__info_plist,{}",
+        path.display()
+    );
+}
+
 fn main() {
+    #[cfg(target_os = "macos")]
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        return build_macos();
+    }
     for input in ["assets/app.rc", "assets/word-army.ico"] {
         println!("cargo:rerun-if-changed={input}");
     }

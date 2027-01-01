@@ -1,13 +1,26 @@
-use crate::app::{Action, Action::*, Ask, MOVES, PARTS, Screen, Show, State, TEAM, formation};
-use crate::game::{Mode, Phase, WEAPONS, WORDS, bank, pool, word_total};
+use crate::app::{Action, Action::*, Ask, PARTS, Screen, Show, State, TEAM, formation};
+use crate::game::{Mode, Phase, TROOPS, WORDS, bank, pool, word_total};
 use rune::{
     Color, Cursor, Cx, El, Family, ImageFilter, Pixels, SurfaceFit, TextStyle, Tx, el, text,
     text_input,
 };
 
 type Rect = [i32; 4];
+#[path = "ui/armory.rs"]
+mod arsenal;
+#[path = "ui/board.rs"]
+mod board;
+#[path = "ui/correction.rs"]
+mod correction;
+#[path = "ui/duel.rs"]
+mod duel;
+#[path = "ui/journey.rs"]
+mod journey;
+#[path = "ui/practice.rs"]
+mod practice;
 #[path = "ui/shop.rs"]
 mod shop;
+use crate::armory;
 const INK: u32 = 0x201d32;
 const DIM: u32 = 0x634334;
 const LIGHT: u32 = 0xfff8e9;
@@ -21,8 +34,35 @@ const NAV: u32 = 0x262235;
 const SEAL: u32 = 0x9c3422;
 const SELECT: u32 = 0x4d4054;
 const WHITE: u32 = 0xfff9ee;
-const BOOK: &str = "KaiTi, STKaiti, SimSun, Microsoft YaHei";
-const SANS: &str = "Microsoft YaHei, Microsoft YaHei UI, SimHei, SimSun, Inter";
+const BOOK: &str = if cfg!(target_os = "macos") {
+    "Kaiti SC, STKaiti, Songti SC, PingFang SC, Hiragino Sans GB"
+} else {
+    "KaiTi, STKaiti, SimSun, Microsoft YaHei"
+};
+pub const SANS: &str = if cfg!(target_os = "macos") {
+    "PingFang SC, Hiragino Sans GB, Inter"
+} else {
+    "Microsoft YaHei, Microsoft YaHei UI, SimHei, SimSun, Inter"
+};
+pub const MONO: &str = if cfg!(target_os = "macos") {
+    "Menlo"
+} else {
+    "Consolas"
+};
+
+// A displayed 90% should never be a rounded-up near miss. With large
+// question sets, 26/29 and 44/49 would otherwise appear to earn a bonus.
+fn accuracy_text(correct: usize, attempts: usize) -> String {
+    if attempts == 0 {
+        return "—".into();
+    }
+    let rate = 100.0 * correct as f64 / attempts as f64;
+    if (89.5..90.0).contains(&rate) {
+        format!("{:.2}%", rate.min(89.99))
+    } else {
+        format!("{rate:.0}%")
+    }
+}
 
 fn color(c: u32) -> Color {
     Color::srgb(c)
@@ -81,7 +121,7 @@ impl Layout {
     fn thickness(&self, width: f32) -> f32 {
         (width * self.k * self.dpi).round().max(1.) / self.dpi
     }
-    // Snap *both* edges. Adjacent fills then share one device-pixel edge at any Windows scale.
+    // Snap *both* edges. Adjacent fills then share one device-pixel edge at any scale.
     fn bounds(&self, [x, y, w, h]: Rect) -> [f32; 4] {
         let left = self.snap(self.origin[0] + x as f32 * self.x);
         let top = self.snap(self.origin[1] + y as f32 * self.y);
@@ -217,11 +257,8 @@ impl Layout {
             .cursor(Cursor::Pointer)
             .on_press(move |s: &mut State, tx: &mut Tx| s.act(action, tx));
         // Commit on first contact. Consume the remaining touch phases so a
-        // lifted finger cannot choose equipment or advance the result screen.
-        if matches!(
-            action,
-            Pick(..) | Forge(_) | Next | StopFx | Confirm(Ask::Undo)
-        ) {
+        // lifted finger cannot advance the result screen.
+        if matches!(action, Pick(..) | Next | StopFx | Confirm(Ask::Undo)) {
             n = n.press_on_down().on_touch(
                 move |s: &mut State, e: rune::TouchEvent, tx: &mut Tx| {
                     if e.phase == rune::TouchPhase::Started {
@@ -256,31 +293,22 @@ impl Layout {
         self.txt([x + 6, y, w - 12, h], title.as_ref(), size, tc);
         self.hit(r, title.as_ref(), act);
     }
-    fn entry(&mut self, s: &State, r: Rect, student: bool, placeholder: &str) {
-        let field = if student { &s.nickname } else { &s.class_name };
-        let style = TextStyle::new(self.thickness(31.), 500.);
+    fn entry(&self, field: &rune::TextEdit, r: Rect, key: &'static str, placeholder: &str) -> El {
+        let mut style = TextStyle::new(self.thickness(31.), 500.);
+        style.family = Family::Named(SANS);
         let [x, y, w, h] = self.bounds(r);
-        self.put(
-            text_input(field, style)
-                .single_line()
-                .label(placeholder.to_owned())
-                .key(if student { "nickname" } else { "class-name" })
-                .placeholder(placeholder.to_owned(), color(DIM))
-                .color(color(INK))
-                .padding(13. * self.k)
-                .absolute(x, y)
-                .size(w, h)
-                .fill(color(WHITE))
-                .radius(self.k * 10.)
-                .border(self.thickness(2.), color(BORDER))
-                .on_edit(move |s: &mut State| {
-                    if student {
-                        &mut s.nickname
-                    } else {
-                        &mut s.class_name
-                    }
-                }),
-        );
+        text_input(field, style)
+            .single_line()
+            .label(placeholder.to_owned())
+            .key(key)
+            .placeholder(placeholder.to_owned(), color(DIM))
+            .color(color(INK))
+            .padding(13. * self.k)
+            .absolute(x, y)
+            .size(w, h)
+            .fill(color(WHITE))
+            .radius(self.k * 10.)
+            .border(self.thickness(2.), color(BORDER))
     }
     fn title(&mut self, name: &str, sub: impl AsRef<str>) {
         self.book([45, 21, 330, 74], name, 50, INK);
@@ -290,7 +318,25 @@ impl Layout {
     fn footer(&mut self, s: &State, full: bool) {
         self.block([0, 804, 1600, 96], NAV, 0);
         self.block([0, 804, 1600, 3], 0xb5834c, 0);
-        self.book([24, 810, 213, 85], "一字成军", 41, GOLD);
+        if s.screen == Screen::Play && s.g.pending.is_some() {
+            self.button(
+                [24, 820, 213, 62],
+                "撤销本题",
+                28,
+                SELECT,
+                Confirm(Ask::Undo),
+            );
+        } else if s.screen == Screen::Play && s.g.phase != Phase::End {
+            self.button(
+                [24, 820, 213, 62],
+                "修改答案",
+                28,
+                SELECT,
+                EditAnswer(s.g.idx),
+            );
+        } else {
+            self.book([24, 810, 213, 85], "一字成军", 41, GOLD);
+        }
         for (j, (page, name)) in [
             (Screen::Play, "对战"),
             (Screen::Players, "换选手"),
@@ -344,8 +390,13 @@ impl Layout {
             Some((Show::Battle, start)) => Some(crate::app::battle_beat(s.now - start)),
             _ => None,
         };
-        let deciding = beat.is_some_and(|(i, u)| i < 2 || u < crate::art::RELEASE);
+        let skill = matches!(s.show, Some((Show::Skill, _)));
+        let flags = s.visible_flags();
         let g = &s.g;
+        // Keep the central sky open during high-tier summons. Their title
+        // moves to the strip below the field, leaving both scores in place.
+        let attack = g.attack();
+        let high_strike = skill && attack.is_some_and(|(_, _, level)| level >= 8);
         let styles = s.styles();
         self.put(
             self.item([0, 0, 1600, 351])
@@ -354,61 +405,132 @@ impl Layout {
         );
         for i in 0..2 {
             let flip = |x: i32, w: i32| if i == 0 { x } else { 1600 - x - w };
-            let active = g.team == Some(i)
-                && matches!(g.phase, Phase::Forge | Phase::Reveal | Phase::Battle);
+            let active = g.team == Some(i) && matches!(g.phase, Phase::Reveal | Phase::Battle);
             let fill = if active { TEAM_BG[i] } else { DEEP[i] };
-            // Stepped ends keep the score banners on the same grid as the flags.
-            for (offset, edge) in [(7, NAV), (4, GOLD), (0, fill)] {
-                for (width, height) in [(441, 104), (453, 92), (465, 80), (477, 68)] {
-                    let w = width + offset;
-                    self.block([flip(0, w), 0, w, height + offset], edge, 0);
+            // Leave room at the sides for the dragons and the six hands.
+            if skill && attack.is_some_and(|(_, _, level)| level >= 34) {
+                self.panel([flip(0, 290), -4, 290, 70], fill, GOLD, 6);
+                self.sprite([flip(6, 54), 4, 54, 54], &s.team_avatar(i), 0);
+                if let Some(id) = g.players[i] {
+                    self.hit([flip(0, 66), 0, 66, 66], "打开主将装扮阁", Outfit(id));
                 }
+                self.txt([flip(61, 64), 1, 64, 57], TEAM[i], 26, WHITE);
+                self.txt(
+                    [flip(125, 85), 1, 85, 57],
+                    g.score[i].to_string(),
+                    39,
+                    WHITE,
+                );
+                self.panel([flip(213, 69), 12, 69, 36], NAV, GOLD, 4);
+                self.txt(
+                    [flip(213, 69), 12, 69, 36],
+                    format!("旗 {}", flags[i]),
+                    21,
+                    GOLD,
+                );
+            } else {
+                // Stepped ends keep the score banners on the same grid as the flags.
+                for (offset, edge) in [(7, NAV), (4, GOLD), (0, fill)] {
+                    for (width, height) in [(441, 104), (453, 92), (465, 80), (477, 68)] {
+                        let w = width + offset;
+                        self.block([flip(0, w), 0, w, height + offset], edge, 0);
+                    }
+                }
+                self.panel([flip(15, 96), 4, 96, 96], NAV, GOLD, 5);
+                self.sprite([flip(18, 90), 7, 90, 90], &s.team_avatar(i), 3);
+                if let Some(id) = g.players[i] {
+                    self.panel([flip(54, 59), 79, 59, 26], NAV, 0xdeaf60, 4);
+                    self.txt([flip(54, 59), 79, 59, 26], "装扮", 18, GOLD);
+                    self.hit([flip(13, 103), 2, 103, 104], "打开主将装扮阁", Outfit(id));
+                }
+                self.txt([flip(116, 140), 6, 140, 50], TEAM[i], 37, WHITE);
+                self.txt([flip(113, 146), 54, 146, 42], s.player_name(i), 26, WHITE);
+                self.block(
+                    [flip(261, 2), 17, 2, 70],
+                    if active {
+                        GOLD
+                    } else {
+                        [0xd97965, 0x6894cc][i]
+                    },
+                    0,
+                );
+                self.label(
+                    [flip(270, 92), 3, 92, 95],
+                    &g.score[i].to_string(),
+                    64,
+                    WHITE,
+                    800,
+                    SANS,
+                );
+                self.panel([flip(370, 78), 28, 78, 46], NAV, 0xe5b06c, 5);
+                self.txt(
+                    [flip(370, 78), 27, 78, 46],
+                    format!("旗 {}", flags[i]),
+                    24,
+                    GOLD,
+                );
             }
-            self.panel([flip(15, 96), 4, 96, 96], NAV, GOLD, 5);
-            self.sprite([flip(18, 90), 7, 90, 90], &s.team_avatar(i), 3);
-            if let Some(id) = g.players[i]
-                && g.phase != Phase::Forge
-            {
-                self.panel([flip(54, 59), 79, 59, 26], NAV, 0xdeaf60, 4);
-                self.txt([flip(54, 59), 79, 59, 26], "装扮", 18, GOLD);
-                self.hit([flip(13, 103), 2, 103, 104], "打开主将装扮阁", Outfit(id));
-            }
-            self.txt([flip(116, 140), 6, 140, 50], TEAM[i], 37, WHITE);
-            self.txt([flip(113, 146), 54, 146, 42], s.player_name(i), 26, WHITE);
-            self.block(
-                [flip(261, 2), 17, 2, 70],
-                if active {
-                    GOLD
-                } else {
-                    [0xd97965, 0x6894cc][i]
-                },
-                0,
-            );
-            self.label(
-                [flip(265, 102), 3, 102, 95],
-                &g.score[i].to_string(),
-                64,
-                WHITE,
-                800,
-                SANS,
-            );
-            self.panel([flip(370, 78), 28, 78, 46], NAV, 0xe5b06c, 5);
-            self.txt(
-                [flip(370, 78), 27, 78, 46],
-                format!(
-                    "旗 {}",
-                    g.flags[i].saturating_sub(usize::from(deciding && s.battle_win() == Some(i)))
-                ),
-                24,
-                GOLD,
-            );
             let position = |n: usize| 403 - 120 * n as i32;
-            if s.public {
-                // Match the three home positions, nearest to the commander first.
-                for (n, member) in s.teammates(i).take(3).enumerate() {
-                    let name = [flip(position(n) - 55, 110), 125, 110, 38];
-                    self.panel(name, NAV, if i == 0 { 0xf78f73 } else { 0x82c2ff }, 5);
-                    self.txt(name, &member.name, 23, if n == 0 { GOLD } else { WHITE });
+            if !high_strike {
+                let kit = s.captain(i);
+                let weapon = armory::weapon(kit.weapon);
+                let x = flip(487, 125);
+                let panel = [x, 4, 125, 66];
+                self.panel(panel, NAV, armory::COLORS[kit.tier], 7);
+                self.sprite([x + 3, 11, 51, 51], &s.gear_icon(kit.weapon, kit.tier), 0);
+                self.txt(
+                    [x + 51, 6, 71, 29],
+                    armory::ROLES[kit.role as usize],
+                    20,
+                    WHITE,
+                );
+                self.txt(
+                    [x + 51, 35, 71, 29],
+                    if g.phase == Phase::Ready {
+                        "武器库"
+                    } else {
+                        weapon.name
+                    },
+                    20,
+                    GOLD,
+                );
+                if g.phase == Phase::Ready {
+                    self.hit(
+                        panel,
+                        &format!("{}武器库，当前{}", TEAM[i], weapon.name),
+                        CaptainArmory(i),
+                    );
+                }
+                let streak = g.streak(i);
+                // Hold a full meter for the move, then aim at the next reachable milestone.
+                let target = if active && crate::game::stage(streak) != 0 {
+                    streak
+                } else {
+                    armory::next_milestone(streak)
+                };
+                self.panel(
+                    [x, 74, 125, 53],
+                    NAV,
+                    if streak > 0 { GOLD } else { SELECT },
+                    6,
+                );
+                let ink = if streak > 0 { GOLD } else { WHITE };
+                if target <= streak + g.deck.len() - g.turns.len() {
+                    self.txt([x, 75, 125, 34], format!("连对 {streak}/{target}"), 23, ink);
+                    self.block([x + 8, 110, 109, 9], SELECT, 2);
+                    if streak > 0 {
+                        self.block([x + 8, 110, (109 * streak / target) as i32, 9], GOLD, 2);
+                    }
+                } else {
+                    self.txt([x, 74, 125, 53], format!("连对 {streak}"), 23, ink);
+                }
+                if s.public {
+                    // Match the three home positions, nearest to the commander first.
+                    for (n, member) in s.teammates(i).take(3).enumerate() {
+                        let name = [flip(position(n) - 55, 110), 125, 110, 38];
+                        self.panel(name, NAV, if i == 0 { 0xf78f73 } else { 0x82c2ff }, 5);
+                        self.txt(name, &member.name, 23, if n == 0 { GOLD } else { WHITE });
+                    }
                 }
             }
             let v: Vec<_> = g.armies[i].iter().map(|a| a.kind).collect();
@@ -427,8 +549,6 @@ impl Layout {
                     if p.elite {
                         self.txt([x + 43, 354, 30, 32], "★", 24, GOLD)
                     }
-                } else if current && g.phase == Phase::Forge {
-                    self.sprite([x + 6, 369, 55, 55], &s.arm(styles[i][j + 1][0], g.roll), 0);
                 } else {
                     self.txt(
                         slot,
@@ -455,7 +575,7 @@ impl Layout {
                 .filter(|p| p.style[2] != 0)
                 .map(|p| (side, p))
         });
-        if assist.is_none() {
+        if assist.is_none() && !high_strike {
             self.panel([620, -10, 360, 78], NAV, GOLD, 8);
             for x in [640, 960] {
                 self.block([x - 7, 28, 14, 6], GOLD, 0);
@@ -463,7 +583,11 @@ impl Layout {
             }
             self.txt(
                 [653, 1, 294, 61],
-                if let Some((i, u)) = beat {
+                if let Some((_, variant, _)) = s.fall()
+                    && beat.is_some()
+                {
+                    crate::art::FALL_NAMES[variant].to_owned()
+                } else if let Some((i, u)) = beat {
                     if i < 2 {
                         format!(
                             "{} · {}",
@@ -477,6 +601,12 @@ impl Layout {
                             || "势均力敌".to_owned(),
                             |winner| format!("{}夺旗", TEAM[winner]),
                         )
+                    }
+                } else if skill && let Some((side, _, level)) = attack {
+                    if level > 0 {
+                        format!("{level} 连 · {}", armory::strike_name(level))
+                    } else {
+                        format!("{} · 连对 {}", TEAM[side], g.streak(side))
                     }
                 } else {
                     match g.mode {
@@ -494,8 +624,8 @@ impl Layout {
         let title = match g.phase {
             Phase::End => "战局结束",
             Phase::Battle => "两军交锋",
-            Phase::Forge => "锻造精兵",
-            Phase::Ready => "先点先答",
+
+            Phase::Ready => "两队各选一次",
             _ if g.idx % 3 == 2 => "三兵争旗",
             _ => "共享兵符",
         };
@@ -508,6 +638,37 @@ impl Layout {
                 format!("{} · {name} · {skill}", TEAM[side]),
                 28,
                 crate::wardrobe::form_color(id, player.form),
+            );
+        } else if let Some((side, attack, level)) = attack
+            && beat.is_none()
+            && g.phase != Phase::End
+        {
+            let w = armory::weapon(attack.weapon);
+            let mut name = if level >= 2 {
+                // Replay the recorded weapon, just as the battle renderer does.
+                let mut kits = s.squad().kits[side];
+                kits[0].weapon = attack.weapon;
+                let technique = armory::choreography(kits, attack.combo, level).title();
+                if level == 2 {
+                    format!("{} · {technique}", w.move_name)
+                } else if high_strike || !skill {
+                    format!("{level} 连 {} · {technique}", armory::strike_name(level))
+                } else {
+                    format!("{} · {technique}", armory::COMBOS[attack.combo].label())
+                }
+            } else {
+                let hero = armory::career(s.captain(side).role);
+                format!("{} · {} ＋ {}", hero.name, hero.skill, w.move_name)
+            };
+            let bonus = crate::game::streak_bonus(g.streak(side));
+            if bonus > 0 {
+                name.push_str(&format!("  战力 +{bonus}"));
+            }
+            self.txt(
+                [476, 353, 648, 43],
+                format!("{}  {name}", TEAM[side]),
+                29,
+                GOLD,
             );
         } else {
             self.txt([565, 353, 470, 43], title, 28, GOLD);
@@ -527,11 +688,6 @@ impl Layout {
             25,
             0xfff5e2,
         );
-        if let Some((Show::Skill(_, c), _)) = s.show {
-            let label = format!("{} · {}", g.question().label(g.question().key()), MOVES[c]);
-            self.panel([628, 109, 344, 61], INK, 0xeeb465, 9);
-            self.txt([632, 109, 336, 61], label, 30, GOLD)
-        }
     }
     fn question_row(
         &mut self,
@@ -587,11 +743,11 @@ impl Layout {
             }
         }
     }
-    fn answer_grid(&mut self, side: usize, options: &[&str; 4], big: bool) {
+    fn answer_grid(&mut self, side: usize, options: &[&str; 4], keys: &str, big: bool) {
         let left = if side == 0 { 24 } else { 878 };
         let paint = TEAM_BG[side];
         let tint = [0xfff5e9, 0xf0f7ff][side];
-        for (i, &label) in options.iter().enumerate() {
+        for (i, (&label, key)) in options.iter().zip(keys.chars()).enumerate() {
             let x = left + i as i32 % 2 * 356;
             let y = 614 + i as i32 / 2 * 92;
             let r = [x, y, 342, 78];
@@ -601,10 +757,14 @@ impl Layout {
             self.block(badge, paint, 7);
             let letter = ["A", "B", "C", "D"][i];
             self.txt(badge, letter, 32, WHITE);
-            self.txt([x + 68, y, 265, 78], label, if big { 43 } else { 38 }, INK);
+            self.txt([x + 67, y, 215, 78], label, if big { 43 } else { 38 }, INK);
+            let cap = [x + 287, y + 16, 43, 42];
+            self.block([cap[0], cap[1] + 4, 43, 42], paint, 7);
+            self.panel(cap, WHITE, paint, 7);
+            self.label(cap, &key.to_string(), 28, DEEP[side], 700, MONO);
             self.hit(
                 r,
-                &format!("{} {letter} {label}", TEAM[side]),
+                &format!("{} {letter} {label}，按 {key} 键", TEAM[side]),
                 Pick(side, i),
             );
         }
@@ -633,8 +793,25 @@ impl Layout {
             self.question_row(q, 0..n, 497, 100, s.big);
         }
         let options = g.options();
-        for side in 0..2 {
-            self.answer_grid(side, &options, s.big);
+        for (side, keys) in s.answer_keys().into_iter().enumerate() {
+            if g.pending.is_some_and(|p| p.team == side) {
+                let left = if side == 0 { 24 } else { 878 };
+                self.panel([left, 614, 698, 173], LIGHT, TEAM_BG[side], 10);
+                self.txt(
+                    [left, 637, 698, 67],
+                    format!("{}已锁定答案", TEAM[side]),
+                    41,
+                    DEEP[side],
+                );
+                self.txt(
+                    [left, 705, 698, 58],
+                    format!("等待{}作答", TEAM[1 - side]),
+                    29,
+                    DIM,
+                );
+            } else {
+                self.answer_grid(side, &options, keys, s.big);
+            }
         }
         // The two 2×2 grids have identical order and equal hit areas.
         for (side, &paint) in TEAM_BG.iter().enumerate() {
@@ -644,7 +821,7 @@ impl Layout {
                 self.block(
                     [
                         x + if side == 0 { offset } else { -offset } - 4,
-                        650 + j * 6,
+                        696 + j * 6,
                         8,
                         6,
                     ],
@@ -653,8 +830,7 @@ impl Layout {
                 );
             }
         }
-        self.label([755, 617, 90, 69], "VS", 44, INK, 800, SANS);
-        self.button([747, 712, 106, 65], "跳过", 26, LIGHT, Skip);
+        self.label([755, 663, 90, 69], "VS", 44, INK, 800, SANS);
     }
     fn resolution(&mut self, s: &State) {
         let g = &s.g;
@@ -669,18 +845,38 @@ impl Layout {
         };
         let letters = ["A", "B", "C", "D"];
         let correct = letters[g.correct()];
-        let proper = match (g.team, g.choice) {
-            (Some(i), Some(choice)) if choice == g.correct() => {
-                format!("{}答对 +10　{correct}  {answer}", TEAM[i])
+        let turn = &g.turns[g.idx];
+        let winner = turn.winning_answer().and_then(|a| a.team);
+        let proper = if turn.second.is_some() {
+            let choices = (0..2)
+                .map(|i| {
+                    let a = turn.answer_for(i).unwrap();
+                    format!(
+                        "{} {} {}",
+                        TEAM[i],
+                        letters[a.choice.unwrap()],
+                        if a.delta > 0 { "对" } else { "错" }
+                    )
+                })
+                .collect::<Vec<_>>();
+            let verdict = winner.map_or_else(|| "平局".to_string(), |i| format!("{}胜", TEAM[i]));
+            format!("{}　{verdict}　答案 {correct} {answer}", choices.join("　"))
+        } else {
+            match (g.team, g.choice) {
+                (Some(i), Some(choice)) if choice == g.correct() => {
+                    format!("{}答对 +10　{correct}  {answer}", TEAM[i])
+                }
+                (Some(i), Some(choice)) => format!(
+                    "{}选 {}  −5　正确答案 {correct}  {answer}",
+                    TEAM[i], letters[choice]
+                ),
+                // Only a result restored from an older version can lack a submission.
+                _ => format!("旧局未作答 · 不计分　{correct}  {answer}"),
             }
-            (Some(i), Some(choice)) => format!(
-                "{}选 {}  −5　正确答案 {correct}  {answer}",
-                TEAM[i], letters[choice]
-            ),
-            _ => format!("本题跳过 · 不计分　{correct}  {answer}"),
         };
-        let ok = g.choice == Some(g.correct());
-        let side = g.team.unwrap_or_default();
+        let ok = winner.is_some();
+        let side = winner.or(g.team).unwrap_or_default();
+        let growth = s.growth_message(side);
         let tone = if ok {
             GREEN
         } else if g.team.is_some() {
@@ -688,77 +884,35 @@ impl Layout {
         } else {
             INK
         };
-        if g.phase == Phase::Forge {
-            let weapon_style = s.styles()[side][1 + g.idx % 3][0];
-            let (x, other) = if side == 0 { (35, 815) } else { (815, 35) };
-            self.txt(
-                [x, 465, 751, 56],
-                format!("{}选择装备  ·  共享{}兵", TEAM[side], WEAPONS[g.roll]),
-                30,
-                DEEP[side],
-            );
-            for k in 0..3 {
-                let a = x + k as i32 * 253;
-                let power = g.preview(k);
-                let r = [a, 538, 238, 234];
-                self.panel(r, LIGHT, BORDER, 14);
-                self.sprite([a + 63, 543, 112, 105], &s.arm(weapon_style, k), 0);
-                self.txt(
-                    [a, 643, 238, 53],
-                    ["穿云弓", "破军刀", "玄铁盾"][k],
-                    33,
-                    INK,
-                );
-                let status = if g.idx % 3 == 2 || g.idx + 1 == g.deck.len() {
-                    match power[side].cmp(&power[1 - side]) {
-                        std::cmp::Ordering::Equal => "平战",
-                        std::cmp::Ordering::Greater => "夺旗",
-                        _ => "落败",
-                    }
-                } else if g.roll == k {
-                    "保留"
-                } else {
-                    "转兵"
-                };
-                self.txt(
-                    [a, 701, 238, 51],
-                    format!("{} 战力 · {}", power[side], status),
-                    26,
-                    if status == "夺旗" { GREEN } else { DIM },
-                );
-                self.hit(r, "锻造装备", Forge(k))
-            }
-            self.txt([other, 458, 749, 60], proper, 34, tone);
-            self.quotation([other, 521, 749, 100], &q.marked(), 44);
-            self.lines(
-                [other + 10, 627, 725, 156],
-                &q.explain,
-                if s.big { 35 } else { 30 },
-                DIM,
-            );
-        } else if g.phase == Phase::Reveal {
+        if g.phase == Phase::Reveal {
             self.txt([90, 455, 1420, 66], proper, 37, tone);
             self.book([60, 521, 1480, 78], q.marked(), 54, INK);
             self.lines(
                 [95, 601, 1410, 83],
-                &q.explain,
+                g.explanation_at(g.idx),
                 if s.big { 37 } else { 32 },
                 INK,
             );
-            self.txt(
-                [75, 695, 595, 79],
-                if ok {
-                    format!(
-                        "{}锻造了{}兵 · 精兵 +1",
-                        TEAM[side],
-                        WEAPONS[g.armies[side][g.idx % 3].kind]
-                    )
-                } else {
-                    format!("两队各获得一名{}兵", WEAPONS[g.roll])
-                },
-                26,
-                DIM,
-            );
+            let reward = if ok {
+                format!(
+                    "{}获得{}兵 · 精兵 +1",
+                    TEAM[side],
+                    TROOPS[g.armies[side][g.idx % 3].kind]
+                )
+            } else {
+                format!("两队各获得一名{}兵", TROOPS[g.roll])
+            };
+            if let Some(growth) = growth.as_ref() {
+                self.journey_link(
+                    [65, 695, 608, 42],
+                    growth,
+                    s.promotion[side].is_some(),
+                    side,
+                );
+                self.txt([65, 737, 608, 37], reward, 23, DIM);
+            } else {
+                self.txt([75, 695, 595, 79], reward, 26, DIM);
+            }
             self.button([691, 701, 559, 75], go, 32, INK, Next);
             self.button([1290, 701, 233, 75], "撤销", 28, LIGHT, Confirm(Ask::Undo));
         } else {
@@ -771,12 +925,18 @@ impl Layout {
                 })
             };
             let [red, blue] = g.power();
-            self.book(
-                [35, 454, 740, 71],
-                format!("{win}　{red} 比 {blue}"),
-                43,
-                SEAL,
-            );
+            let title = format!("{win}　{red} 比 {blue}");
+            if let Some(growth) = growth {
+                self.book([35, 446, 740, 49], title, 38, SEAL);
+                self.journey_link(
+                    [35, 495, 740, 39],
+                    &growth,
+                    s.promotion[side].is_some(),
+                    side,
+                );
+            } else {
+                self.book([35, 454, 740, 71], title, 43, SEAL);
+            }
             for i in 0..2 {
                 let troops = &g.armies[i];
                 let elite = troops.iter().filter(|p| p.elite).count();
@@ -789,17 +949,26 @@ impl Layout {
                 } else {
                     1
                 };
-                let adv = g.power()[i].saturating_sub(3 + elite + bonus);
+                let chain: usize = troops.iter().map(|p| p.bonus).sum();
+                let adv = g.power()[i].saturating_sub(3 + elite + bonus + chain);
+                let advantage = if adv == 0 {
+                    String::new()
+                } else {
+                    format!(" + {adv}克制")
+                };
                 self.txt(
                     [35, 536 + 72 * i as i32, 740, 62],
-                    format!("{}　3兵 + {elite}精兵 + {bonus}{name} + {adv}克制", TEAM[i]),
+                    format!(
+                        "{}　3兵 + {elite}精兵 + {bonus}{name} + {chain}连击{advantage}",
+                        TEAM[i]
+                    ),
                     28,
                     DEEP[i],
                 );
             }
             self.txt([800, 448, 756, 56], proper, 32, tone);
             self.quotation([798, 504, 760, 90], &q.marked(), 38);
-            self.lines([798, 594, 760, 104], &q.explain, 28, DIM);
+            self.lines([798, 594, 760, 104], g.explanation_at(g.idx), 28, DIM);
             self.button(
                 [76, 705, 309, 70],
                 "撤销本题",
@@ -819,30 +988,38 @@ impl Layout {
     fn play(&mut self, s: &State) {
         self.block([0, 350, 1600, 94], NAV, 0);
         self.block([0, 438, 1600, 5], 0xbf915e, 0);
-        self.hud(s);
+        if s.g.hp_mode {
+            self.duel_hud(s);
+        } else {
+            self.hud(s);
+        }
         match s.g.phase {
             Phase::Ready => self.prompt(s),
             Phase::End => {
-                self.book(
-                    [50, 471, 1500, 84],
-                    s.g.winner()
-                        .map_or("平分秋色".to_owned(), |i| format!("{}获胜", TEAM[i])),
-                    60,
-                    SEAL,
-                );
-                self.txt(
-                    [55, 560, 1490, 70],
-                    format!(
-                        "答题分  {} 比 {}　　　战旗  {} 比 {}　　　待复习  {} 题",
-                        s.g.score[0],
-                        s.g.score[1],
-                        s.g.flags[0],
-                        s.g.flags[1],
-                        s.g.wrong.len()
-                    ),
-                    34,
-                    INK,
-                );
+                if s.g.hp_mode {
+                    self.duel_summary(s);
+                } else {
+                    self.book(
+                        [50, 471, 1500, 84],
+                        s.g.winner()
+                            .map_or("平分秋色".to_owned(), |i| format!("{}获胜", TEAM[i])),
+                        60,
+                        SEAL,
+                    );
+                    self.txt(
+                        [55, 560, 1490, 70],
+                        format!(
+                            "答题分  {} 比 {}　　　战旗  {} 比 {}　　　待复习  {} 题",
+                            s.g.score[0],
+                            s.g.score[1],
+                            s.g.flags[0],
+                            s.g.flags[1],
+                            s.g.wrong.len()
+                        ),
+                        34,
+                        INK,
+                    );
+                }
                 self.button(
                     [65, 683, 452, 85],
                     if s.g.mode == Mode::Campaign {
@@ -887,6 +1064,7 @@ impl Layout {
                     )
                 }
             }
+            _ if s.g.hp_mode => self.duel_answer(s),
             _ => self.resolution(s),
         }
     }
@@ -964,7 +1142,7 @@ impl Layout {
                 };
                 self.panel([x, y, 363, 161], bg, tint, 11);
                 self.sprite([x + 12, y + 7, 90, 90], &s.portrait(p.avatar), 7);
-                self.txt([x + 107, y + 5, 243, 48], &p.name, 30, INK);
+                self.txt([x + 105, y + 5, 161, 48], &p.name, 30, INK);
                 let mut label = s.role(p);
                 if s.public
                     && let Some(entry) = s.ranks.iter().find(|r| r.player.id == p.id)
@@ -972,17 +1150,26 @@ impl Layout {
                     label.push_str(&format!("   {}分", entry.score));
                 }
                 self.txt(
-                    [x + 107, y + 52, 243, 40],
+                    [x + 105, y + 52, 161, 40],
                     label,
                     22,
                     p.team.map_or(DIM, |t| DEEP[t]),
                 );
                 self.hit(
-                    [x, y, 363, 99],
+                    [x, y, 267, 99],
                     &format!("{}担任{}主将", p.name, TEAM[s.side]),
                     Seat(Some(p.id)),
                 );
-                let assign = [x + 10, y + 101, 123, 51];
+                let arsenal = [x + 270, y + 7, 83, 88];
+                self.panel(arsenal, NAV, 0xcb9558, 7);
+                self.sprite(
+                    [x + 282, y + 7, 59, 59],
+                    &s.gear_icon(p.loadout.weapon, p.loadout.tier),
+                    0,
+                );
+                self.txt([x + 272, y + 63, 79, 30], "武器库", 21, GOLD);
+                self.hit(arsenal, &format!("{}的武器库", p.name), PlayerArmory(p.id));
+                let assign = [x + 10, y + 101, 112, 51];
                 if active {
                     self.block(assign, tint, 7);
                     self.txt(assign, "主将上场中", 20, WHITE);
@@ -1004,13 +1191,17 @@ impl Layout {
                     );
                     self.hit(assign, &label, Assign(p.id, to));
                 }
-                let shop = [x + 140, y + 101, 99, 51];
+                let shop = [x + 128, y + 101, 68, 51];
                 self.panel(shop, NAV, 0xcb9558, 7);
                 self.txt(shop, "装扮", 23, GOLD);
                 self.hit(shop, "打开装扮阁", Outfit(p.id));
-                let edit = [x + 246, y + 101, 107, 51];
+                let sync = [x + 202, y + 101, 71, 51];
+                self.panel(sync, GREEN, GREEN, 7);
+                self.txt(sync, "微信", 23, WHITE);
+                self.hit(sync, &format!("{}的微信练习", p.name), OpenPractice(p.id));
+                let edit = [x + 279, y + 101, 74, 51];
                 self.panel(edit, PAPER, BORDER, 7);
-                self.txt(edit, "修改档案", 22, SEAL);
+                self.txt(edit, "档案", 23, SEAL);
                 self.hit(edit, "修改档案", Edit(p.id));
             }
         }
@@ -1025,10 +1216,7 @@ impl Layout {
         );
     }
     fn new_player(&mut self, s: &State) {
-        self.title(
-            "新玩家入场",
-            format!("{}   ·   随机加入即可上场，无需相机", s.class_label()),
-        );
+        self.loadout_title(s, "新玩家入场", s.class_label());
         self.button(
             [1260, 20, 283, 74],
             "已有档案",
@@ -1118,13 +1306,14 @@ impl Layout {
         self.button([1024, 639, 497, 81], "改用随机头像", 29, LIGHT, Roll);
     }
     fn dress(&mut self, s: &State) {
-        self.title(
+        self.loadout_title(
+            s,
             if s.editing.is_some() {
                 "修改档案"
             } else {
                 "我的像素头像"
             },
-            "点击左右箭头换部件，昵称可用中文或数字",
+            "点箭头换部件，昵称可用中文或数字",
         );
         if let Some(id) = s.editing {
             self.button(
@@ -1153,7 +1342,10 @@ impl Layout {
         } else {
             self.book([70, 497, 525, 68], "取一个喜欢的昵称", 36, SEAL)
         }
-        self.entry(s, [68, 614, 332, 68], true, "输入昵称");
+        self.put(
+            self.entry(&s.nickname, [68, 614, 332, 68], "nickname", "输入昵称")
+                .on_edit(|s: &mut State| &mut s.nickname),
+        );
         self.button([421, 613, 182, 66], "换昵称", 27, LIGHT, RandomName);
         for (i, (tag, names)) in PARTS.iter().enumerate() {
             let x = 665 + (i % 2) as i32 * 454;
@@ -1189,127 +1381,6 @@ impl Layout {
             Save(Some(1)),
         );
     }
-    fn board(&mut self, s: &State) {
-        self.title(
-            "答题榜",
-            format!("{}  ·  同分并列，队内前 3 位跟随主将出战", s.class_label()),
-        );
-        for i in 0..2 {
-            self.button(
-                [1160 + i * 195, 24, 178, 67],
-                if i == 0 { "班级累计" } else { "本局" },
-                27,
-                if (i == 0) == s.cumulative { INK } else { LIGHT },
-                RankMode(i == 0),
-            );
-        }
-        let pos = [
-            (50, 164),
-            (324, 270),
-            (606, 247),
-            (869, 161),
-            (1042, 231),
-            (1290, 219),
-        ];
-        for ((x, w), name) in
-            pos.into_iter()
-                .zip(["名次", "玩家", "队内位置", "答对", "正确率", "积分"])
-        {
-            self.txt([x, 128, w, 48], name, 26, DIM)
-        }
-        self.block([54, 187, 1492, 2], BORDER, 0);
-        if s.ranks.is_empty() {
-            self.book([50, 301, 1500, 95], "等你拿下第一分", 58, INK);
-            self.txt(
-                [80, 415, 1440, 70],
-                "新玩家入队后，完成一次作答即可上榜。",
-                31,
-                DIM,
-            );
-            if s.available(Screen::New) {
-                self.button([570, 514, 460, 79], "创建玩家", 32, INK, Page(Screen::New))
-            }
-        }
-        for (i, entry) in s.ranks.iter().skip(s.page * 6).take(6).enumerate() {
-            let y = 190 + i as i32 * 78;
-            if entry.rank <= 3 {
-                self.block(
-                    [100, y + 8, 64, 59],
-                    [0xeebb58, 0xbdc9da, 0xe0a477][entry.rank - 1],
-                    15,
-                )
-            }
-            self.txt([50, y, 164, 75], entry.rank.to_string(), 33, INK);
-            self.sprite([244, y + 6, 65, 65], &s.portrait(entry.player.avatar), 8);
-            self.txt([324, y, 270, 75], &entry.player.name, 32, INK);
-            let badge = [618, y + 10, 223, 54];
-            if let Some(team) = entry.player.team {
-                let active = s.g.players[team] == Some(entry.player.id);
-                self.panel(
-                    badge,
-                    if active { DEEP[team] } else { LIGHT },
-                    TEAM_BG[team],
-                    9,
-                );
-                self.txt(
-                    badge,
-                    s.role(&entry.player),
-                    26,
-                    if active { WHITE } else { DEEP[team] },
-                );
-            } else {
-                self.txt(badge, "未分队", 25, DIM);
-            }
-            self.txt([869, y, 161, 75], entry.correct.to_string(), 32, INK);
-            self.txt(
-                [1042, y, 231, 75],
-                format!(
-                    "{:.0}%",
-                    100. * entry.correct as f32 / entry.total.max(1) as f32
-                ),
-                32,
-                INK,
-            );
-            self.txt([1290, y, 219, 75], entry.score.to_string(), 37, SEAL);
-            self.block([54, y + 76, 1492, 2], BORDER, 0);
-        }
-        let pages = s.ranks.len().div_ceil(6);
-        if pages > 1 {
-            if s.page > 0 {
-                self.button([565, 695, 138, 70], "上一页", 25, LIGHT, List(s.page - 1));
-            }
-            self.txt(
-                [708, 695, 184, 70],
-                format!("{} / {}", s.page + 1, pages),
-                27,
-                DIM,
-            );
-            if s.page + 1 < pages {
-                self.button([897, 695, 138, 70], "下一页", 25, LIGHT, List(s.page + 1));
-            }
-        }
-        for i in 0..2 {
-            let label = if let Some(p) = s.member(i) {
-                s.ranks.iter().find(|r| r.player.id == p.id).map_or_else(
-                    || format!("{} · 待作答", p.name),
-                    |r| format!("{} · 第 {} 名 · {} 分", p.name, r.rank, r.score),
-                )
-            } else {
-                format!("{} · 自由上场不记个人分", TEAM[i])
-            };
-            self.button(
-                if pages > 1 {
-                    [52 + i as i32 * 1008, 690, 488, 80]
-                } else {
-                    [52 + i as i32 * 764, 690, 727, 80]
-                },
-                label,
-                29,
-                TEAM_BG[i],
-                Page(Screen::Play),
-            )
-        }
-    }
     fn teacher(&mut self, s: &State) {
         self.title(
             "教师台",
@@ -1335,6 +1406,8 @@ impl Layout {
             self.book([x + 10, 146, 461, 63], head, 40, INK);
             self.txt([x + 15, 206, 451, 39], sub, 25, DIM);
         }
+        let [red, blue] = s.answer_keys();
+        let keyboard = format!("键盘模式 · {red} / {blue}");
         for (j, (label, cmd)) in [
             ("单字专项", Configure(Mode::Word(0))),
             ("混合挑战", Configure(Mode::Mixed)),
@@ -1370,8 +1443,7 @@ impl Layout {
                 Big,
             ),
             ("切换全屏", Full),
-            ("玩法说明", Page(Screen::Help)),
-            ("退出程序", Confirm(Ask::Exit)),
+            (keyboard.as_str(), SwitchKeys),
         ]
         .into_iter()
         .enumerate()
@@ -1398,6 +1470,20 @@ impl Layout {
                 );
             }
         }
+        self.button(
+            [1089, 593, 204, 70],
+            "玩法说明",
+            29,
+            PAPER,
+            Page(Screen::Help),
+        );
+        self.button(
+            [1307, 593, 204, 70],
+            "退出程序",
+            29,
+            PAPER,
+            Confirm(Ask::Exit),
+        );
         self.txt(
             [63, 706, 1116, 75],
             if s.volatile {
@@ -1672,11 +1758,14 @@ impl Layout {
         self.button([766, 391, 137, 72], "−", 38, PAPER, ClassNo(-1));
         self.txt([917, 385, 413, 88], s.auto_class(), 37, INK);
         self.button([1345, 391, 135, 72], "＋", 38, PAPER, ClassNo(1));
-        self.entry(
-            s,
-            [766, 510, 714, 78],
-            false,
-            "可选填自定义班级名，留空使用上方名称",
+        self.put(
+            self.entry(
+                &s.class_name,
+                [766, 510, 714, 78],
+                "class-name",
+                "可选填自定义班级名，留空使用上方名称",
+            )
+            .on_edit(|s: &mut State| &mut s.class_name),
         );
         self.button([766, 640, 714, 80], "创建并开始九题对战", 31, INK, AddClass)
     }
@@ -1698,18 +1787,77 @@ impl Layout {
             let y = 142 + j as i32 * 135;
             self.panel([46, y, 1508, 120], LIGHT, BORDER, 11);
             self.txt([51, y, 132, 120], format!("第 {} 题", idx + 1), 26, DIM);
-            self.book([184, y + 4, 946, 58], q.marked(), 34, INK);
-            self.lines([184, y + 60, 1352, 54], &q.explain, 27, DIM);
-            self.txt([1138, y + 7, 224, 53], q.label(q.key()), 28, SEAL);
-            self.txt(
-                [1365, y + 7, 175, 53],
-                t.team.map_or_else(
-                    || "已跳过".to_owned(),
-                    |i| format!("{} {:+}", TEAM[i], t.delta),
-                ),
-                27,
-                if t.delta == 10 { GREEN } else { SEAL },
+            self.book([184, y + 4, 802, 58], q.marked(), 34, INK);
+            self.lines([184, y + 60, 1135, 54], s.g.explanation_at(idx), 27, DIM);
+            self.txt([995, y + 7, 207, 53], s.g.answer_at(idx), 28, SEAL);
+            self.button(
+                [1340, y + 62, 192, 47],
+                "修改答案",
+                25,
+                INK,
+                EditAnswer(idx),
             );
+            if t.second.is_some() {
+                for side in 0..2 {
+                    let a = t.answer_for(side).unwrap();
+                    let choice = ["A", "B", "C", "D"][a.choice.unwrap()];
+                    let grade = if a.delta > 0 { "对" } else { "错" };
+                    let name = t.players[side]
+                        .filter(|_| s.public)
+                        .and_then(|id| s.members.iter().find(|p| p.id == id))
+                        .map_or("", |p| p.name.as_str());
+                    let points = if s.public {
+                        format!(" {:+}", a.delta + a.bonus.total())
+                    } else {
+                        String::new()
+                    };
+                    self.txt(
+                        [1208, y + side as i32 * 30, 325, 31],
+                        format!("{} {name} {choice} {grade}{points}", TEAM[side]),
+                        22,
+                        if a.delta > 0 { GREEN } else { SEAL },
+                    );
+                }
+                continue;
+            }
+            let players = t.players;
+            let t = &t.first;
+            let mut earned = Vec::new();
+            if s.public && t.bonus.streak() > 0 {
+                earned.push(format!("连对 +{}", t.bonus.streak()));
+            }
+            if s.public && t.bonus.knockout > 0 {
+                earned.push(format!("击破 +{}", t.bonus.knockout));
+            }
+            if s.public && t.bonus.accuracy > 0 {
+                earned.push(format!("正确率 +{}", t.bonus.accuracy));
+            }
+            let who = t.team.map_or_else(
+                || "旧局未答".to_string(),
+                |side| {
+                    let name = players[side]
+                        .filter(|_| s.public && s.g.bonus_mode)
+                        .and_then(|id| s.members.iter().find(|p| p.id == id))
+                        .map_or("", |p| p.name.as_str());
+                    format!("{} {name}  {:+}", TEAM[side], t.delta)
+                },
+            );
+            if earned.is_empty() {
+                self.txt(
+                    [1208, y + 7, 325, 53],
+                    who,
+                    26,
+                    if t.delta > 0 { GREEN } else { SEAL },
+                );
+            } else {
+                self.txt(
+                    [1208, y, 325, 34],
+                    who,
+                    24,
+                    if t.delta > 0 { GREEN } else { SEAL },
+                );
+                self.txt([1208, y + 33, 325, 29], earned.join("  "), 21, DIM);
+            }
         }
         self.pager(s.page, s.g.turns.len(), 4);
         if !s.g.wrong.is_empty() {
@@ -1722,42 +1870,92 @@ impl Layout {
             )
         }
     }
-    fn help(&mut self) {
-        self.title("玩法说明", "一题出一兵，三题争一旗");
-        for (i, (head, line1, line2)) in [
-            (
-                "上场",
-                "「换选手」里点头像当主将，点「加入」当队员。自由上场只记团队分。",
-                "后排按榜单站位。点主将头像进入装扮阁，可兑换皮肤、进化伙伴，不加战力。",
-            ),
-            (
-                "选答",
-                "红队点左边，蓝队点右边。直接点 A、B、C、D，先点的一队作答。",
-                "答对 +10，答错 −5。另一队不计分。点中间的「跳过」可直接看解析。",
-            ),
-            (
-                "锻造",
-                "每题两队获得相同的随机兵。答对的一方可换装备，精兵额外 +1。",
-                "每兵 1 点，两件同类装备再加 1 点，三件同类再加 3 点。",
-            ),
-            (
-                "交锋",
-                "三题一战。双方成阵后，盾克弓、弓克刀、刀克盾，克制方再加 1。",
-                "战力高者得旗。总成绩先比答题分，同分比战旗，均相同为平局。",
-            ),
-        ]
-        .into_iter()
-        .enumerate()
-        {
+    fn help(&mut self, s: &State) {
+        self.title(
+            "玩法说明",
+            if s.g.hp_mode {
+                "两队各选一次，双方都提交后一起判题"
+            } else {
+                "旧局 · 一题出一兵，三题争一旗"
+            },
+        );
+        let rows = if s.g.hp_mode {
+            [
+                (
+                    "选答",
+                    "红队在左，蓝队在右。按键或点选后锁定答案。只有一队答对，该队进攻。",
+                    "都答对时，用时短的一队进攻。用时相同或都答错则平局，双方不扣血。",
+                ),
+                (
+                    "攻击力",
+                    "攻击力 = 20 + 15 × 本队本局正确率，四舍五入。首次作答前为 20。",
+                    "两队各自累计连击，答错才中断。答对比对手慢，也能保留连击。",
+                ),
+                (
+                    "回合",
+                    "双方各有 100 血。打空对方血条就赢一回合，下一回合回满血，正确率继续累计。",
+                    "答完全部题先比胜场。胜场相同且末回合还没分胜负时，比剩余血量，再相同就平局。",
+                ),
+                if s.g.bonus_mode {
+                    (
+                        "积分奖励",
+                        "答对 +10，答错 −5。个人连对第 3、5、10 题另加 5、10、20 分，击破对手再加 5 分。",
+                        "全场答完，个人作答至少 5 题且正确率达到 90% 再加 20 分。奖励可叠加，不影响伤害。",
+                    )
+                } else {
+                    (
+                        "成长",
+                        "作答成长 +1，答对再 +1。本局沿用旧积分规则，新开一局可获得额外积分。",
+                        "连续答对触发合击，命中时随机出现火、风、冰特效。招式和特效不改变伤害。",
+                    )
+                },
+            ]
+        } else {
+            [
+                (
+                    "上场",
+                    "「换选手」里点头像当主将，点「加入」当队员。自由上场只记团队分。",
+                    "所有武器任选。作答成长 +1，答对再 +1，换武器保留成长，每件都能成为神器。",
+                ),
+                (
+                    "选答",
+                    "双方都选完后判题。都答对比用时，快者胜。同速或都答错则本题平局。",
+                    "每题必答。答对 +10，答错 −5。讲解完点「下一题」或「下一战」继续。",
+                ),
+                (
+                    "连击",
+                    "同队连对 2、3、5、8、13、21、34、55… 题时自动出招，连击越高特效越强。",
+                    "战力加成每 5 连循环，第 2、3、5 题分别 +1、+2、+3。本队答错时中断。",
+                ),
+                (
+                    "交锋",
+                    "每题双方同兵 +1，本题胜方再 +1。两兵同类 +1，三兵同类 +3。三题一战。",
+                    "战力高者得旗。总成绩先比答题分，同分比战旗，均相同为平局。",
+                ),
+            ]
+        };
+        for (i, (head, line1, line2)) in rows.into_iter().enumerate() {
             let y = 136 + i as i32 * 132;
             self.panel([53, y, 1492, 116], LIGHT, BORDER, 12);
             self.book([63, y, 218, 115], head, 39, SEAL);
             self.txt([279, y + 5, 1236, 54], line1, 28, INK);
             self.txt([279, y + 58, 1236, 50], line2, 26, DIM);
         }
+        let [red, blue] = s.answer_keys();
+        let full = if cfg!(target_os = "macos") {
+            "Control + Command + F"
+        } else {
+            "F11"
+        };
         self.txt(
-            [60, 687, 986, 82],
-            "键盘　红队 A–D　蓝队 1–4　锻造 1–3　空格继续　F11 全屏",
+            [60, 678, 986, 50],
+            format!("共用键盘　红队 {red}　蓝队 {blue}　依次对应 A、B、C、D"),
+            29,
+            INK,
+        );
+        self.txt(
+            [60, 730, 986, 44],
+            format!("空格继续　{full} 全屏　在「教师台」切换键盘模式"),
             24,
             DIM,
         );
@@ -1782,6 +1980,10 @@ impl Layout {
             self.button([538, 533, 524, 85], "知道了", 32, INK, Dismiss)
         } else if let Some(ask) = s.ask {
             let (title, detail) = match ask {
+                Ask::RevealAnswer => (
+                    "教师修改答案？".into(),
+                    "本题还未作答。继续后会显示正确答案和解析，请教师确认。".into(),
+                ),
                 Ask::Evolve(_, id, _) => {
                     self.exchange(s, 2, id, true);
                     return;
@@ -1793,19 +1995,32 @@ impl Layout {
                 Ask::Clear => (
                     "清空本班全部数据？".into(),
                     format!(
-                        "将删除「{}」的玩家、装扮、战绩与进度，无法撤销。",
+                        "将删除「{}」的玩家、装扮、战绩、练习、勋章和微信绑定，无法撤销。",
                         s.class_label()
                     ),
                 ),
                 Ask::Remove(id) => (
                     "删除玩家档案？".into(),
                     format!(
-                        "将删除「{}」的档案、装扮和个人榜记录。队伍分数保留。",
+                        "将删除「{}」的档案、装扮、个人榜记录、练习、勋章和微信绑定。队伍分数保留。",
                         s.members
                             .iter()
                             .find(|p| p.id == id)
                             .map_or("", |p| p.name.as_str())
                     ),
+                ),
+                Ask::Invite => (
+                    "已关闭投屏并核对学生？".into(),
+                    "确认后显示绑定码。请只交给本人，持码者可访问该学生的成长档案并使用积分。"
+                        .into(),
+                ),
+                Ask::Revoke(false) => (
+                    "作废绑定码？".into(),
+                    "还没使用的绑定码将失效，之后需要重新生成。".into(),
+                ),
+                Ask::Revoke(true) => (
+                    "解除微信绑定？".into(),
+                    "该微信将无法继续访问本档案。已同步的装扮、成长、勋章和练习记录保留。".into(),
                 ),
                 Ask::Exit => (
                     "结束本次课堂？".into(),
@@ -1815,9 +2030,18 @@ impl Layout {
                         "进度已保存在这台电脑上，下次启动可继续。".into()
                     },
                 ),
+                Ask::Undo if s.g.pending.is_some() => (
+                    "撤销本题的选择？".into(),
+                    "两队重新选答并重新计时，前面已答的题目不受影响。".into(),
+                ),
                 Ask::Undo => (
-                    "撤销最近一次作答？".into(),
-                    "两队重新选答本题，积分、兵符和战旗一并恢复。".into(),
+                    "撤销本题？".into(),
+                    if s.g.hp_mode {
+                        "两队重新选答本题，回退血量、胜场、正确率和学习积分。"
+                    } else {
+                        "两队重新选答本题，积分、兵符和战旗一并恢复。"
+                    }
+                    .into(),
                 ),
                 Ask::Begin(mode, _) => {
                     let title = if mode == Mode::Campaign && s.checkpoint.is_some() {
@@ -1836,7 +2060,7 @@ impl Layout {
                 }
                 Ask::Restart(n) => (
                     if n == 0 {
-                        format!("重练 {} 道错题和未答题？", s.g.wrong.len())
+                        format!("重练本局的 {} 道题？", s.g.wrong.len())
                     } else {
                         format!("开启新的 {n} 题对战？")
                     },
@@ -1863,21 +2087,42 @@ impl Layout {
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let (w, h) = cx.window_size();
     let mut u = Layout::new(w.max(1.), h.max(1.), cx.env().scale);
+    if let Some(editor) = &s.answer_editor {
+        u.correction(s, editor);
+        if s.message.is_some() {
+            u.dialog(s);
+        }
+        return u.tree;
+    }
+    if let Some(card) = &s.journey {
+        u.journey(s, card);
+        return u.tree;
+    }
+    if let Some(card) = &s.practice {
+        u.practice(s, card);
+        if s.message.is_some() || s.ask.is_some() {
+            u.dialog(s);
+        }
+        return u.tree;
+    }
     match s.screen {
         Screen::Play => u.play(s),
         Screen::Players => u.players(s),
         Screen::New => u.new_player(s),
         Screen::Dress => u.dress(s),
         Screen::Wardrobe => u.shop(s),
+        Screen::Armory => u.armory(s),
         Screen::Photo => u.photo(s),
         Screen::Board => u.board(s),
         Screen::Teacher => u.teacher(s),
         Screen::Setup => u.setup(s),
         Screen::Classes => u.classes(s),
         Screen::Review => u.review(s),
-        Screen::Help => u.help(),
+        Screen::Help => u.help(s),
     }
-    u.footer(s, cx.is_full_screen());
+    if s.screen != Screen::Armory {
+        u.footer(s, cx.is_full_screen());
+    }
     if s.notice_until > s.now {
         u.panel([465, 140, 670, 76], NAV, GOLD, 15);
         u.txt([472, 140, 656, 76], &s.notice, 32, GOLD);
@@ -1891,6 +2136,14 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
 #[cfg(test)]
 mod display_tests {
     use super::*;
+
+    #[test]
+    fn rounded_rates_do_not_promise_an_unearned_bonus() {
+        assert_eq!(accuracy_text(0, 0), "—");
+        assert_eq!(accuracy_text(26, 29), "89.66%");
+        assert_eq!(accuracy_text(9, 10), "90%");
+        assert_eq!(accuracy_text(5, 5), "100%");
+    }
 
     #[test]
     fn framebuffer_edges_and_texels_stay_aligned() {

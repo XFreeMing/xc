@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>一字成军 · 角色与武器图鉴</title>
+<style>
+:root{--paper:#fff5e5;--ink:#151525;--line:#47425a;--navy:#242338;--gold:#ffd388;--muted:#bebcd0;--accent:#ff887e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 2% 0,#372437,transparent 52%) no-repeat,#141322;color:var(--paper);font:16px/1.55 "PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit;color:inherit;background:#262538;border:1px solid var(--line);border-radius:8px;padding:.56em .85em;min-width:0}
+button,select{cursor:pointer}button{font-weight:650}
+button:hover,select:hover{background:#38344e;border-color:var(--gold)}
+button:disabled{cursor:default;opacity:.4}
+:focus-visible{outline:3px solid #8ef6f2;outline-offset:2px}
+button[aria-pressed=true],.gold{border-color:var(--gold);color:#211927;background:var(--gold)}
+button:active:not(:disabled){transform:translateY(1px)}
+button.gold:hover,button[aria-pressed=true]:hover{background:#ffe5ae}
+[hidden]{display:none!important}
+canvas,img{display:block;image-rendering:pixelated}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.kai{font-family:"Kaiti SC",STKaiti,KaiTi,serif}
+strong{font-weight:700}
+small,.muted{color:var(--muted);font-size:14px}
+header,.row,#stamp,.tabs{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:22px}
+#brand{width:54px;height:54px}
+h1{letter-spacing:3px;font-size:33px;color:var(--gold)}
+.brand small{border-left:1px solid #706078;padding-left:15px;margin-left:5px;letter-spacing:2px}
+header button{font-size:16px;background:none;padding:.56em 1.15em;border:1px solid transparent}
+.tabs{gap:6px}
+.wrap{max-width:1664px;margin:auto;padding:0 clamp(18px,3vw,56px)}
+main{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(440px,1fr);gap:clamp(18px,2.3vw,40px);align-items:start;padding-bottom:20px}
+#studio{min-width:0}
+#stamp{gap:16px;min-height:100px;margin-bottom:16px}
+#seal{width:92px;height:92px;flex:none;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent),#302c40 50%);background:radial-gradient(circle,color-mix(in srgb,var(--accent) 21%,#211e34 79%),#221f31);border-radius:14px}
+#seal img{width:84px;height:84px}
+#stamp .copy{min-width:0;flex:1;container-type:inline-size}
+#badge{color:var(--accent);font-size:14px;font-weight:bold;letter-spacing:1.2px}
+.eyebrow{justify-content:space-between;gap:4px}
+#storyOpen{flex:none;padding:5px 12px;font-size:15px;color:var(--gold);background:linear-gradient(125deg,#4c3341,#302644);border-color:#a17a51}
+#storyOpen::before{content:"✦";margin-right:6px}
+#storyOpen:hover{border-color:var(--gold)}
+h2{font-size:clamp(29px,2.48vw,44px);line-height:1.28;letter-spacing:1px}
+h2.combo{font-size:clamp(20px,7.8cqi,42px);text-wrap:balance}
+#subtitle{font-size:15px;line-height:1.5;color:#e1dceb;margin-top:2px}
+#stage{position:relative;background:#171625;outline:1px solid #b48561;border:3px solid #271d29;box-shadow:0 7px 22px #08051161;border-radius:8px;overflow:hidden}
+#arena{width:100%;aspect-ratio:480/132;height:auto;cursor:pointer;image-rendering:auto}
+#scrub{display:flex;gap:8px;align-items:center;padding:5px 8px;background:#181725}
+#scrub button{border:none;color:#ffe0ab;background:none;padding:1px 7px;font-size:14px;line-height:2;min-width:48px}
+#scrub button:hover{background:#3e354b}
+#scrub input{accent-color:var(--gold);height:24px;flex:1;padding:0;margin:0;cursor:pointer}
+#scrub span{font:13px ui-monospace,monospace;color:var(--muted);min-width:47px}
+#studio.big{position:fixed;inset:0;z-index:3;background:#141322;padding:4vh 4vw;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;align-items:center}
+#studio.big>*{width:min(92vw,1600px)}
+#studio.big .controls,#studio.big .array,#studio.big .hint{display:none}
+#studio.big #future,#studio.big .jump,#studio.big #storyOpen,#studio.big #myChoice{display:none}
+#studio.big #stage{flex:none}
+#signature{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:14px 0 15px}
+#signature strong{font-size:20px;color:var(--accent)}
+#signature p{font-size:15px;color:#e1dceb}
+#replay{flex:none;font-size:14px;color:var(--accent);padding:8px 12px}
+#myChoice{padding:0 0 12px;gap:10px;font-size:14px;color:var(--muted);justify-content:space-between}
+#again{padding:4px 9px;white-space:nowrap;color:var(--gold);flex:none}
+#future{padding:15px 18px 14px;border-left:3px solid var(--accent);background:linear-gradient(107deg,color-mix(in srgb,var(--accent) 10%,#201f34),#1c1b2d);border-radius:0 10px 10px 0}
+#future .row{justify-content:space-between}
+#future h3{font-size:clamp(22px,1.7vw,29px);line-height:1.3;overflow-wrap:anywhere}
+#future .muted{display:block;letter-spacing:2px;margin-bottom:3px}
+#save,#savedOnly{white-space:nowrap;font-size:14px;padding:8px 10px}
+#save{flex:none}
+#save[aria-pressed=false],#savedOnly[aria-pressed=false]{color:var(--gold);background:#29263b}
+#prompt{margin:10px 0 6px;font-size:17px}
+#majors{font-size:14px;color:var(--muted)}
+#future details{margin-top:12px;border-top:1px solid #ffffff21;padding-top:9px}
+#future summary{font-size:15px;cursor:pointer;color:var(--accent);font-weight:600;width:fit-content}
+#challenge{margin-top:6px;font-size:15px}
+.jump{display:none;font-size:14px;padding:5px 8px}
+#levels{margin-top:16px;display:grid;gap:7px}
+#levels .row{gap:7px}
+#levels button{flex:1;padding:8px 1px;min-height:42px;white-space:nowrap;font-size:clamp(14px,1.15vw,18px);font-variant-numeric:tabular-nums}
+#beyond button{color:var(--gold)}
+#levels button[aria-pressed=true]{color:#231822;background:var(--accent);border-color:var(--accent)}
+#growth{margin-top:16px;padding:10px 12px;background:#201f33;border-left:3px solid var(--phase);border-radius:0 9px 9px 0}
+#growth .row{justify-content:space-between;flex-wrap:wrap;gap:5px 9px}
+#growth strong{color:var(--phase);font-size:15px}
+#growth p{margin-top:6px}
+#growth small{margin-right:auto}
+#growthNote{font-size:15px;color:var(--paper)}
+#journeyOpen{padding:4px 10px;border-color:#87654c;background:#382b39;color:var(--gold);font-size:14px}
+#journeyOpen:hover{background:#543849}
+#journeyOpen::after{content:"  ›"}
+#phases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:7px}
+#phases button{color:var(--tint);font-size:15px;line-height:1.35;padding:5px 0;min-height:40px}
+#phases button[aria-pressed=true]{background:var(--tint);border-color:var(--tint);color:#231e30}
+#phases span{font-size:13px;font-weight:500;display:inline-block;margin-inline:3px}
+.array{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.summary{gap:7px}
+.summary strong{color:var(--gold);margin-right:auto}
+#roles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:12px 0}
+#roles button{padding:6px 0 8px;text-align:center;font-size:clamp(12px,1vw,16px);color:var(--role)}
+#roles button[aria-pressed=true]{border-color:var(--role);background:color-mix(in srgb,var(--role) 17%,#1c1c32)}
+#roles img{width:min(100%,52px);margin:auto}
+.summary button{padding:7px 13px;font-size:14px;white-space:nowrap}
+#shuffle{color:var(--gold);border-color:#8d684f}
+#switch{color:var(--gold);font-size:14px}
+#captain{font-size:15px}
+#studio.careers .array{margin-top:15px;padding-top:0;border-top:0}
+#studio.careers #synergy{margin-top:10px}
+#synergy{color:var(--gold);background:transparent;border:0;padding:0 0 8px;text-align:left;font-size:15px}
+#synergy:hover{text-decoration:underline}
+.hint{font-size:14px;color:var(--muted);line-height:1.65}
+.tools{display:flex;gap:9px;margin-bottom:12px}
+input::placeholder{color:#b6afc2}
+.tools input{flex:auto;width:50px}
+.tools select{width:130px}
+#lucky{color:var(--gold);background:#392e3b;white-space:nowrap;border-color:#8d684f}
+#lucky:hover{background:#56404a}
+.interests{display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px}
+.interests button{padding:7px 2px;font-size:clamp(14px,1.1vw,17px)}
+.interests button:first-child{grid-row:span 2;padding-inline:13px}
+#book{display:flex;flex-direction:column;min-height:480px;max-height:calc(100dvh - 142px)}
+#shelf{display:grid;gap:9px;grid-template-columns:repeat(auto-fill,minmax(103px,1fr));overflow-y:auto;align-content:start;padding:3px 8px 8px 3px;margin:0 -9px -4px -3px;scrollbar-color:#746280 transparent;overscroll-behavior:contain}
+#shelf.recipes{grid-template-columns:repeat(3,1fr)}
+#shelf.falls{grid-template-columns:repeat(2,1fr)}
+#shelf button{border-radius:9px;position:relative;padding:9px 1px;background:linear-gradient(150deg,#2d2a40,#222135);border:1px solid #46435a;display:grid;justify-items:center;gap:1px;align-content:center;min-height:126px;color:var(--paper);font-size:15px;line-height:1.28}
+#shelf button:hover{border-color:var(--tint);background:#35304a}
+#shelf button[aria-pressed=true]{background:color-mix(in srgb,var(--tint) 15%,#211e35);outline:2px solid var(--tint);outline-offset:-1px}
+#shelf img{width:60px;height:60px;margin:0 0 6px}
+#shelf i{height:7px;width:7px;background:var(--tint);position:absolute;left:9px;top:9px;box-shadow:0 0 6px color-mix(in srgb,var(--tint) 60%,transparent)}
+#shelf small{font-size:13px;color:var(--tint);margin-top:3px}
+#shelf.recipes button{min-height:92px;font-size:17px}
+#shelf.falls button{font-size:17px;gap:6px;padding:12px 0}
+#shelf.falls img{width:min(95%,205px);height:auto;margin:0}
+#shelf.careers{grid-template-columns:repeat(3,minmax(0,1fr))}
+#shelf.careers button{padding:11px 6px 12px;min-height:142px;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--tint) 14%,#252438),transparent 68%),linear-gradient(155deg,#2c293f,#1e1e32)}
+#shelf.careers button:hover{background-color:#453e54}
+#shelf.careers button[aria-pressed=true]{background:radial-gradient(ellipse at 50% 36%,color-mix(in srgb,var(--tint) 35%,#302d41),color-mix(in srgb,var(--tint) 10%,#1a192e) 75%)}
+#shelf.careers img{width:min(100%,144px);height:auto;aspect-ratio:9/8;flex:none;margin:0;filter:drop-shadow(0 4px 0 #0f102575)}
+#shelf.careers span{font-size:clamp(16px,1.28vw,21px);letter-spacing:.5px}
+#shelf.careers small{font-size:14px}
+#shelf.careers b{position:absolute;left:8px;top:7px;font-size:13px;font-weight:500;color:var(--tint)}
+#shelf.careers button.saved::after{content:"★";position:absolute;right:8px;top:5px;color:var(--gold)}
+#shelf.careers h3{grid-column:1/-1;font-size:19px;color:#ded4e6;display:flex;align-items:center;gap:10px;margin-top:6px}
+#shelf.careers h3:first-child{margin-top:0}
+#shelf.careers h3::after{content:"";background:#4e425a;height:1px;flex:1}
+.heading{margin:13px 0;justify-content:space-between;gap:4px}
+.heading strong{color:var(--gold);font-size:15px}
+#arrows button{padding:3px 11px;font-size:14px}
+#arrows{gap:6px}
+#empty{text-align:center;padding:35px 0}
+#empty button{margin:12px}
+dialog{max-width:min(95vw,785px);border:1px solid #887050;color:var(--paper);background:#1c1b30;border-radius:16px;padding:24px}
+dialog::backdrop{background:#0a0816c7}
+/* Keep the keepsake distinct from the equipment picker, even in enlarged mode. */
+#keepsake{margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;overflow:auto;overscroll-behavior:contain;padding:clamp(14px,3vw,48px);background:radial-gradient(ellipse at 18% 38%,#3c2733,transparent 60%),radial-gradient(ellipse at 95% 72%,#242749,transparent 56%),#100f21}
+#keepsake[open]{display:grid;grid-template-columns:minmax(0,1fr);place-items:safe center}
+body:has(#keepsake[open]){overflow:hidden}
+#keepsake::backdrop{background:#100f21}
+#keepsake article{width:min(100%,1280px);min-width:0}
+#keepsake .row{justify-content:space-between;flex-wrap:wrap}
+#journeyTitle{font-size:clamp(26px,2.7vw,45px);letter-spacing:.07em;line-height:1.3;color:var(--gold)}
+#journeyTop{margin-bottom:clamp(12px,2.5vh,30px)}
+#journeyTop small{margin-right:auto;letter-spacing:.1em;color:#d0bfba}
+#journeyClose{font-size:15px;padding:7px 16px;white-space:nowrap;background:none;border-color:#8a715d}
+#journeyClose:hover{background:#3c3142}
+#letter{background:linear-gradient(125deg,#201d34,#211d31 60%,#282033);border:1px solid #a3815c;border-radius:12px;box-shadow:0 26px 65px #05031550;padding:clamp(16px,2.2vw,34px)}
+#pages{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);gap:clamp(18px,2.8vw,40px);align-items:center}
+#pages figure{margin:0;min-width:0}
+#pages canvas{width:100%;height:auto;aspect-ratio:5/2;border-radius:5px;outline:1px solid #ffda9147}
+#pages figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;margin-top:12px;color:var(--phase)}
+#keepsake #relic{font-size:clamp(23px,2.2vw,34px);font-weight:700;line-height:1.3}
+#milestone{font-size:14px;letter-spacing:.1em}
+#dedication{font-size:clamp(26px,2.5vw,40px);line-height:1.4;overflow-wrap:anywhere;color:#ffe0a0}
+#letterText{font-family:"Songti SC",STSong,SimSun,serif;font-size:clamp(17px,1.46vw,22px);line-height:1.95;margin:14px 0;letter-spacing:.03em;text-wrap:pretty}
+#myNote{font-size:clamp(18px,1.6vw,24px);font-weight:bold;line-height:1.6;color:var(--phase);text-wrap:pretty}
+#road{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;position:relative;isolation:isolate;margin:clamp(14px,2.8vh,34px) 0 12px;padding-top:clamp(12px,1.9vh,24px);border-top:1px solid #ffffff20}
+#road button{display:grid;justify-items:center;line-height:1.4;gap:4px;padding:7px 1px;background:transparent;border:1px solid transparent;color:var(--tint);font-size:clamp(15px,1.25vw,20px);position:relative}
+#road img{width:clamp(48px,4.5vw,76px);max-width:100%;aspect-ratio:1}
+#road button:not(:last-child)::after{content:"";height:1px;width:40%;position:absolute;top:38%;left:80%;background:linear-gradient(90deg,transparent,#c59765,transparent);pointer-events:none}
+#road small{display:block;font-weight:400;font-variant-numeric:tabular-nums}
+#road button:hover{background:#ffffff0d}
+#road button[aria-pressed=true]{background:color-mix(in srgb,var(--tint) 10%,transparent);border-color:var(--tint)}
+#promise{text-align:center;font-size:clamp(15px,1.3vw,19px);color:#edcf9f;text-wrap:balance}
+#cardTools{margin-top:18px;gap:10px 18px;color:#dbd2e1;font-size:15px}
+#cardTools label{display:flex;align-items:center;gap:10px;white-space:nowrap;max-width:100%}
+#cardTools input,#cardTools select{padding:7px 10px;width:12em;background:#19182c}
+#cardTools small{margin-left:auto}
+@media(max-width:900px){
+ #pages{grid-template-columns:1fr;gap:12px}
+ #keepsake article{max-width:680px}
+ #pages figcaption{margin-top:8px}
+ #letterText{margin:6px 0;line-height:1.7}
+ #cardTools small{margin-left:0}
+}
+@media(max-width:580px){
+ #keepsake{padding:10px}
+ #keepsake #journeyTop{display:grid;grid-template-columns:1fr auto;gap:3px}
+ #journeyTop small{font-size:12px;letter-spacing:0}
+ #journeyClose{grid-area:1/2/3/3;font-size:14px;padding:7px}
+ #letter{padding:12px}
+ #pages{gap:10px}
+ #dedication{font-size:22px}
+ #letterText{font-size:16px}
+ #myNote{font-size:17px}
+ #road{gap:2px}
+ #road button{font-size:14px}
+ #road button:not(:last-child)::after{display:none}
+ #road small{font-size:12px}
+ #promise{font-size:14px}
+ #cardTools{margin:12px 0 5px}
+ #cardTools label{width:100%;justify-content:space-between}
+ #cardTools small{font-size:13px}
+ #cardTools input,#cardTools select{font-size:16px}
+}
+#story{width:min(94vw,780px);max-height:94dvh;overscroll-behavior:contain;background:radial-gradient(ellipse at top left,#403044,transparent 63%),#1c1b30}
+#story::backdrop{background:#0b0918ef}
+#story .row{justify-content:space-between}
+#storyLabel,#storyClose{flex:none}
+#storyLabel{letter-spacing:2px;font-size:17px;color:var(--gold)}
+#story select,#storyClose{font-size:15px;padding:7px 12px}
+#scene{display:flex;align-items:center;gap:18px;margin:16px 0 20px;padding:18px;border:1px solid #ffffff1a;border-left:3px solid var(--gold);border-radius:0 9px 9px 0;background:#0e0f223d}
+#scene canvas{width:37%;border-radius:6px}
+@media (max-width:660px) {
+ #scene{display:block}
+ #scene canvas{width:100%;max-width:240px;margin:0 auto 10px}
+}
+@media (max-width:660px) and (max-height:770px){#scene canvas{display:none}}
+#scene h3{font-size:32px;color:var(--gold);line-height:1.2}
+#scene p{margin-top:7px;line-height:1.7;font-size:17px}
+#actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 20px}
+#actions button{display:flex;gap:11px;align-items:center;text-align:left;min-height:68px;padding:9px 14px}
+#actions span:first-child{flex:none;font:15px ui-monospace,monospace;color:var(--gold);padding-right:11px;border-right:1px solid var(--line)}
+#actions button:hover{background:#423444}
+#otherStory{color:var(--gold);font-size:15px;padding:7px 12px}
+#story footer{flex-wrap:wrap}
+form h3{font-size:32px;color:var(--gold)}
+#team{width:min(95vw,785px)}
+.person{display:grid;grid-template-columns:64px 1fr 1.3fr 1.05fr .85fr;gap:8px;align-items:center;margin:12px 0}
+.person button{padding:8px 0;font-size:14px}
+.person select{width:100%;font-size:15px;padding:8px}
+.person select:last-child{color:var(--phase)}
+.person select:disabled{opacity:.55}
+@media(max-width:740px){
+ .person{grid-template-columns:56px 1.2fr 1fr;gap:5px;border-bottom:1px solid var(--line);padding-bottom:6px;margin:7px 0}
+ .person > :first-child{grid-row:span 2}
+ .person select:nth-of-type(2){grid-row:2;grid-column:2}
+ .person select{font-size:14px;padding:8px 4px}
+}
+#result{margin:16px 0 4px;color:var(--gold);font-weight:700}
+#votes{margin:10px 0 17px;display:flex;flex-wrap:wrap;gap:6px}
+#votes span{background:#29273d;padding:5px 11px;border-radius:6px}
+.end{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+#loading{padding:22px;color:var(--gold)}
+@media(max-width:1120px){
+ .brand small{display:none}
+ .wrap{padding:0 17px}main{gap:20px;grid-template-columns:minmax(0,1.16fr) minmax(369px,1fr)}
+ #shelf{grid-template-columns:repeat(auto-fill,minmax(99px,1fr))}
+ #levels button{font-size:14px}
+ #roles{gap:4px}.summary{flex-wrap:wrap}
+ #shelf.careers span{font-size:15px}
+ #shelf.careers small{font-size:13px}
+ #roles button{font-size:12px}
+}
+@media(max-width:870px){
+ header{padding:10px 0;margin-bottom:12px}h1{font-size:26px;letter-spacing:.5px}#brand{width:40px;height:40px}
+ header button{font-size:14px;padding:.5em .65em}
+ main{grid-template-columns:minmax(0,1fr)}.jump{display:inline-block}
+ #book{min-height:0;max-height:none}#shelf{max-height:70dvh;overflow:auto;overscroll-behavior:auto}
+ #stamp{min-height:0;margin:10px 0 13px}
+ .array{margin-top:12px;padding-top:11px}
+ #roles{gap:7px;margin-bottom:6px}
+ #roles img{width:44px}
+ #shelf{grid-template-columns:repeat(auto-fill,minmax(102px,1fr))}
+ .hint{font-size:13px}
+ #seal{width:77px;height:77px}#seal img{width:72px;height:72px}
+ #levels{margin-top:12px}
+}
+@media(max-width:645px){
+ #story{padding:14px}
+ #storyLabel{letter-spacing:0;font-size:15px}
+ #scene{margin:12px 0;padding:12px}
+ #scene h3{font-size:24px}
+ #scene p{font-size:15px}
+ #actions{grid-template-columns:1fr;gap:6px;margin:9px 0 13px}
+ #actions button{min-height:44px;padding:7px 10px;font-size:15px;gap:9px}
+ #actions span:first-child{padding-right:9px;font-size:13px}
+ #story select,#storyClose,#otherStory{padding:6px 8px;font-size:14px}
+ #story select{max-width:calc(100% - 75px)}
+}
+@media(max-width:565px){
+ .wrap{padding:0 12px}header{gap:8px;align-items:center;flex-wrap:wrap}
+ .brand{gap:4px}h1{font-size:23px}#brand{width:33px;height:33px}
+ header button{padding:7px;font-size:14px;flex:1;white-space:nowrap}.tabs{gap:5px;width:100%}
+ #signature{padding:10px 0}#signature strong{font-size:17px}#signature p{font-size:14px}
+ #future{padding:12px}#future h3{font-size:21px}#prompt{font-size:15px}
+ #save,#savedOnly,#replay{font-size:13px;padding:7px}
+ #storyOpen{padding:4px 8px;font-size:13px}#storyOpen::before{margin-right:3px}
+ #myChoice{font-size:13px}
+ .interests{gap:4px}.interests button{font-size:13px}.interests button:first-child{padding:6px}
+ #shelf.careers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #shelf.careers button{min-height:124px}
+ #shelf.careers h3{font-size:17px}
+ #stamp{gap:9px}h2{font-size:24px}#badge,#subtitle{font-size:13px}
+ #seal{width:61px;height:61px}#seal img{width:57px;height:57px}
+ #levels,#levels .row,#roles{gap:4px}#levels button{font-size:13px}
+ #roles{grid-template-columns:repeat(3,1fr)}
+ #roles button{display:flex;align-items:center;justify-content:center;font-size:12px;padding:6px 0}
+ #roles img{width:33px;margin:0 3px 0 0}
+ .summary button{padding:6px 8px;font-size:13px}
+ #synergy{font-size:13px}
+ .summary strong{font-size:14px}
+ .tools{gap:5px}.tools select{width:95px}.tools>*{padding:9px 7px;font-size:14px}
+ #growth{margin-top:12px;padding:8px}
+ #growth strong{font-size:14px}#growth small,#growth .muted{font-size:12px}
+ #phases{gap:4px}#phases button{font-size:13px}#phases span{display:block;font-size:12px;margin:0}
+ #shelf{gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #shelf button,#shelf.recipes button,#shelf.falls button{font-size:14px}
+ #shelf.recipes{grid-template-columns:repeat(2,1fr)}
+ dialog{padding:13px;max-height:96dvh}dialog h3{font-size:26px}dialog .muted{font-size:13px;line-height:1.4}#votes span{padding:3px 6px;font-size:14px}#votes{gap:4px;margin:6px 0}#result{margin:7px 0} .end{margin:10px 0 0;position:sticky;bottom:-13px;background:#1c1b30;padding:6px 0;gap:5px}.end button{font-size:14px}.person{grid-template-columns:48px 1fr 1fr;gap:5px}
+ .person select{font-size:13px;padding:9px 4px}
+ #studio.big{padding:3vw}
+}
+@media(max-width:385px){
+  #story .row:first-child{flex-wrap:wrap;gap:7px}
+  #story select{order:1;width:100%;max-width:none}
+}
+@media(max-width:360px){
+  #brand{display:none}h1{font-size:21px}header{gap:1px}header button{padding:7px 5px}
+  #roles img{width:28px}#roles button{font-size:11px}
+  .interests button{font-size:12px}#arrows button{padding:3px 5px}
+  #badge{letter-spacing:0;font-size:12px}#shelf button{font-size:13px}
+}
+#shelf.careers{grid-auto-rows:max-content}
+#shelf.careers button{padding:9px 2px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:max-content}
+#studio.careers #seal{width:146px;height:auto;aspect-ratio:146/130;grid-template-columns:minmax(0,1fr)}
+#studio.careers #seal img{width:100%;height:auto;filter:drop-shadow(0 4px 0 #0a0c1b66)}
+#studio.careers #stamp{margin-bottom:6px}
+#kit{margin:0 0 10px;gap:7px;font-size:15px;color:var(--accent);font-weight:600}
+#kit span::before{font-size:13px;margin-right:7px;color:var(--muted);font-weight:400}
+#coat::before{content:"服装"}#setWeapon::before{content:"专武"}
+#setWeapon{color:var(--gold);border-left:1px solid #605574;padding-left:10px}
+#matchSet{margin-left:auto;padding:4px 10px;font-size:14px}
+#matchSet::after{content:"  ›"}
+#studio.big #kit{display:none}
+#setView{width:510px;max-width:94vw;max-height:94dvh;text-align:center;border-color:var(--accent);background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--accent) 27%,#14162a),transparent 60%),#14162a}
+#setView .row{justify-content:space-between}
+#setView small{font-size:15px;color:var(--muted);display:block}
+#setView h3{font-size:34px;color:var(--paper);margin:0}
+#actorWindow{position:relative;width:min(100%,clamp(336px,51dvh,448px));aspect-ratio:112/88;overflow:hidden;margin:auto}
+#fullLook{position:absolute;width:100%;height:auto;inset:0 auto auto 0;filter:drop-shadow(0 5px 0 #07091765);background:radial-gradient(ellipse 23% 2% at 43% 91%,#090a1d 0 86%,transparent)}
+#motions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 16px}
+#motions button{font-weight:bold;min-width:0}
+#motions span{display:block;margin-top:3px;font-size:clamp(12px,3.7vw,15px);font-weight:normal}
+#fullGear{border-block:1px solid #ffffff35;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 0;background:#12112572}
+#fullGear b{display:block;margin-top:3px;color:var(--accent);font-size:clamp(15px,4.2vw,21px)}
+#fullGear img{width:56px;height:56px}
+#fullGear #handName{color:var(--gold)}
+#personal{margin:16px auto;color:var(--paper)}
+#trySet{font-weight:700}
+@media(max-height:820px){
+ #setView{padding-block:12px}
+ #motions{margin:6px 0 10px}
+ #fullGear{padding:7px 0}
+ #personal{margin:8px auto}
+}
+@media(max-width:600px){
+ #studio.careers #seal{width:min(30vw,110px)}
+ #setView h3{font-size:28px}
+ #personal{font-size:13px;line-height:1.4}
+ #kit{font-size:13px}
+ #kit span::before{display:none}
+ #matchSet,#setView button{font-size:13px;padding:6px 8px}
+ #shelf.careers span{font-size:15px}
+ #shelf.careers small{font-size:12px}
+}
+</style>
+<div id="loading" role="status">正在打开一字成军的离线图鉴…</div>
+<div class="wrap" id="app" hidden>
+<header>
+  <div class="row brand"><img id="brand" alt=""><h1>一字成军</h1><small>离线试招场</small></div>
+  <button class="jump" id="jump">选角色 ↓</button>
+  <nav class="tabs" aria-label="图鉴"><button data-tab="r">角色图鉴</button><button data-tab="w">武器图鉴</button><button data-tab="c">合体技</button><button data-tab="f">倒地</button></nav>
+</header>
+<main>
+  <section id="studio" aria-label="试招场">
+    <div id="stamp">
+      <div id="seal"><img id="current" alt=""></div>
+      <div class="copy">
+        <div class="row eyebrow"><p id="badge"></p><button id="storyOpen" aria-label="故事选角" aria-haspopup="dialog">故事选角</button></div>
+        <div aria-live="polite"><h2 tabindex="-1"></h2><p id="subtitle"></p></div>
+      </div>
+    </div>
+    <div class="row" id="kit" hidden>
+      <span id="coat"></span><span id="setWeapon"></span>
+      <button id="matchSet">动作预览</button>
+    </div>
+    <div id="stage"><canvas id="arena" width="480" height="132" aria-label="红队主将出招画面"></canvas>
+      <div id="scrub"><button id="play">播放</button><input type="range" id="time" min="0" max="1000" value="0" aria-label="招式进度"><span id="secs"></span><button id="expand">放大</button></div>
+    </div>
+    <div id="signature" hidden>
+      <div><strong id="skill"></strong><p id="effect"></p></div>
+      <button id="replay">再试一次</button>
+    </div>
+    <div class="row" id="myChoice" hidden><span></span><button id="again" aria-haspopup="dialog">再选一次</button></div>
+    <section id="future" aria-label="职业探索" hidden>
+      <div class="row">
+        <div><small class="muted">现实中的我</small><h3 id="job"></h3></div>
+        <button id="save" title="只在本次打开图鉴时保留">☆ 想再试</button>
+      </div>
+      <p id="prompt"></p>
+      <p id="majors"></p>
+      <details><summary>给自己一个小挑战</summary><p id="challenge"></p></details>
+    </section>
+    <div id="levels" role="group" aria-label="连击试招">
+      <div class="row" id="strikes"></div>
+      <div class="row" id="beyond"></div>
+    </div>
+    <section id="growth" hidden aria-label="主将成长预览">
+      <div class="row"><strong>主将成长预览</strong><small>仅演示，不计入成绩</small><button id="journeyOpen" aria-haspopup="dialog" aria-label="我的成神之路">我的成神之路</button></div>
+      <div id="phases" role="group" aria-label="模拟主将的个人成长值"></div>
+      <p id="growthNote" aria-live="polite"></p>
+      <p class="muted">每次作答 +1，答对再 +1。换武器保留成长值，每件都能成为神器。</p>
+    </section>
+    <div class="array">
+      <div class="row summary"><strong id="captain">主将角色</strong><button id="switch"></button><button id="shuffle" title="随机选择四人的角色、武器和伙伴并试招">随机组队</button><button id="formation">编辑阵容</button></div>
+      <div id="roles"></div>
+      <button id="synergy"></button>
+    </div>
+    <p class="hint">选好连击档位，再换角色或武器，对比同一档的合体变化。左右键切换，空格重播，拖动进度条看细节。试招不计分，不读写课堂存档。</p>
+  </section>
+  <section id="book" aria-label="选择招式">
+    <div class="tools"><input type="search" id="query" placeholder="搜角色、职业、专业或技能" aria-label="搜索"><select id="family" aria-label="武器类别"><option value="">全部类型</option></select><button id="savedOnly" title="查看本次标星的角色">想再试</button><button id="lucky">随机试招</button></div>
+    <div class="interests" role="group" aria-label="感兴趣的方向"></div>
+    <div class="row heading"><strong id="count" aria-live="polite"></strong><div id="arrows" class="row"><button id="prev">上一个</button><button id="next">下一个</button></div></div>
+    <div id="shelf"></div>
+    <div id="empty" hidden><p></p><button id="clear">清除筛选</button></div>
+  </section>
+</main>
+</div>
+<dialog id="setView" aria-labelledby="fullName">
+  <div class="row"><small id="profession"></small><button id="closeSet" autofocus>关闭</button></div>
+  <h3 id="fullName"></h3>
+  <div id="actorWindow"><canvas id="fullLook" width="112" height="88" role="img"></canvas></div>
+  <div id="motions" role="group" aria-label="动作预览">
+    <button data-mode="stance">站姿<span>全身造型</span></button>
+    <button data-mode="idle">待机<span></span></button>
+    <button data-mode="strike">出招<span></span></button>
+  </div>
+  <div id="fullGear"><div><small>专属服装</small><b id="garb"></b></div>
+    <img id="hand" alt=""><div><small>专属武器</small><b id="handName"></b></div>
+  </div>
+  <p id="personal"></p>
+  <div class="row"><button id="prevSet">上一位</button><button id="trySet" class="gold">整套试招</button><button id="nextSet">下一位</button></div>
+</dialog>
+<dialog id="keepsake" aria-labelledby="journeyTitle" aria-describedby="previewNotice">
+  <article>
+    <div id="journeyTop" class="row">
+      <h3 id="journeyTitle">我的成神之路</h3>
+      <small id="previewNotice">一字成军　/　高三成长纪念卡 · 预演</small>
+      <button id="journeyClose" autofocus>返回图鉴</button>
+    </div>
+    <div id="letter">
+      <div id="pages">
+        <figure>
+          <canvas width="400" height="160" role="img"></canvas>
+          <figcaption><span id="relic" class="kai"></span><span id="milestone"></span></figcaption>
+        </figure>
+        <div>
+          <h3 id="dedication"></h3>
+          <div aria-live="polite" aria-atomic="true"><p id="letterText"></p><p id="myNote" class="kai"></p></div>
+        </div>
+      </div>
+      <div id="road" role="group" aria-label="点选成长阶段，读一封写给你的信"></div>
+      <p id="promise">这里不看排名。每位同学都能按自己的步子，把喜欢的武器练成神器。</p>
+    </div>
+    <div class="row" id="cardTools">
+      <label>换件武器<select id="keepsakeWeapon"></select></label>
+      <label>署名（可选）<input id="nickname" autocomplete="off" maxlength="12" placeholder="写下你的昵称" spellcheck="false" aria-describedby="privacyNote"></label>
+      <small id="privacyNote">仅供预演，不上传、不写入档案。关闭后清空昵称。</small>
+    </div>
+  </article>
+</dialog>
+<dialog id="story" aria-labelledby="storyLabel" aria-describedby="scene">
+  <div class="row">
+    <strong id="storyLabel">故事选角</strong>
+    <select id="storyList" aria-label="选择故事" autofocus></select>
+    <button id="storyClose">关闭</button>
+  </div>
+  <div id="scene" aria-live="polite" aria-atomic="true"><canvas width="240" height="88" aria-hidden="true"></canvas><div><h3></h3><p></p></div></div>
+  <strong id="actionPrompt">选一项行动，看看谁会出场。</strong>
+  <div id="actions" role="group" aria-labelledby="actionPrompt"></div>
+  <footer class="row"><small>凭兴趣选，随时可以重来。</small><button id="otherStory">换个故事</button></footer>
+</dialog>
+<dialog id="team"><form method="dialog">
+  <div class="row summary"><h3>排兵布阵</h3><select id="examples" aria-label="火风合体示例"><option value="">试试火风八变</option></select></div>
+  <p class="muted">角色决定阵型，武器改变攻击轨迹。每位同学都能单独试选成长阶段。点队员编号可切换上场或替补。</p>
+  <div id="slots"></div>
+  <div aria-live="polite"><p id="result"></p><p id="detail" class="muted"></p></div><div id="votes"></div>
+  <p class="muted">上场角色、武器和携带的伙伴各投一票。得票最多的两系合体，只有一系时触发共鸣。平票先看主将角色和武器，再按上方元素顺序选取。</p>
+  <div class="end"><button id="solo" type="button">单人上场</button><button value="cancel">取消</button><button class="gold" value="apply">合体试招</button></div>
+</form></dialog>
+<script id="data" type="application/wasm">__WASM_BASE64__</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+function make(tag, text) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function active(el, yes) { el.setAttribute('aria-pressed', String(yes)) }
+function each(selector, fn) { [...document.querySelectorAll(selector)].forEach(fn) }
+function init(r) {
+  const {memory} = r;
+  const bytes = ptr => new Uint8ClampedArray(memory.buffer, ptr, r.size());
+  const groups = {a:[], w:[], r:[], g:[], s:[], p:[], f:[], c:[], t:[], l:[], e:[]};
+  const decoder = new TextDecoder();
+  for (const line of decoder.decode(bytes(r.catalog())).trimEnd().split('\n')) {
+    const [type,...fields] = line.split('\t');
+    groups[type].push(fields);
+  }
+  const {w:weapons, p:partners, f:falls, c:combos, t:tiers, e:elements} = groups;
+  const interests = groups.g.map(([label]) => label);
+  const stories = groups.s.map(([title,scene,...pairs]) => {
+    const choices = [];
+    for (let i=0;i<pairs.length;i+=2) choices.push({id:+pairs[i],action:pairs[i+1]});
+    return {title,scene,choices};
+  });
+  const roles = groups.r.map(([name,element,color,g,skill,effect,motto,job,majors,question,challenge,costume,relic,idle,attack,millis],id) =>
+    ({id,name,element,color,group:+g,skill,effect,motto,job,majors,question,challenge,costume,relic:+relic,idle,attack,millis:+millis}));
+  // Browse by interest without changing saved role IDs or squad order.
+  const paths = interests.map((_,i) => roles.filter(c => c.group===i));
+  const roleOrder = paths.flat().map(c => c.id);
+  const saved = new Set();
+  const board = $('#arena'), ctx = board.getContext('2d',{alpha:false});
+  // Preserve the whole 480 × 132 field. First enlarge by a whole number of
+  // pixels, then let the browser reduce the surplus at fractional zoom.
+  const field = make('canvas'), fieldCtx = field.getContext('2d',{alpha:false});
+  field.width=480;
+  field.height=132;
+  function presentField() {
+    ctx.drawImage(field,0,0,board.width,board.height);
+  }
+  function sizeField() {
+    const width = board.getBoundingClientRect().width * devicePixelRatio;
+    const scale = Math.min(4,Math.max(1,Math.ceil(width / field.width)));
+    if (!width || board.width===field.width*scale) return;
+    board.width=field.width*scale;
+    board.height=field.height*scale;
+    ctx.imageSmoothingEnabled=false;
+    presentField();
+  }
+  new ResizeObserver(sizeField).observe(board);
+  window.addEventListener('resize',sizeField);
+  const scratch = make('canvas'), paint = scratch.getContext('2d');
+  const icons = new Map();
+  function thumb(kind, id, effort=0) {
+    const key = kind + id + '/' + effort;
+    if (icons.has(key)) return icons.get(key);
+    if (kind === 'figure') {
+      scratch.width=72; scratch.height=64;
+      paint.putImageData(new ImageData(bytes(r.figure(id)),72,64),0,0);
+    } else if (kind === 'f') {
+      scratch.width = 154; scratch.height = 82;
+      const frame = new ImageData(bytes(r.draw(0,-1,id,r.duration(0,id)*.94)),480,132);
+      paint.putImageData(frame,-226,-44);
+    } else {
+      scratch.width = scratch.height = 40;
+      paint.putImageData(new ImageData(bytes(r.icon(id,kind==='r',effort)),40,40),0,0);
+    }
+    const data = scratch.toDataURL();
+    icons.set(key,data);
+    return data;
+  }
+  // The last field is the student's preview stage. It survives changes of
+  // equipment, role and team presets, but never writes to classroom records.
+  // Pair the first career previews with thematic weapons. Any explicit
+  // weapon or team selection takes precedence for the rest of the session.
+  const pairings = roles.map(c=>c.relic);
+  let pairWeapon = true;
+  function selectCareer(id) {
+    squad[0][1] = id;
+    if (pairWeapon) squad[0][0] = pairings[id] ?? squad[0][0];
+  }
+  const squad = [[pairings[roleOrder[0]] ?? 27,roleOrder[0],0,true,0],[17,3,0,true,0],[49,1,0,true,0],[53,4,0,true,0]];
+  function setTeam(kits) {
+    kits.forEach(([weapon,role,partner,on,phase],i) => r.equip(i,on?weapon:255,role,partner,+tiers[phase][1]));
+  }
+  $('#brand').src = thumb('w',42);
+  const catalog = {r:roles,w:weapons,c:combos,f:falls};
+  const units = {r:'个角色',w:'件武器',c:'种元素组合',f:'种倒地动作'};
+  const levels = new Map(groups.l.map(([n,name]) => [+n,name]));
+  const featured = [27,36,37,77,51,143,39,35,57,139,134,126,38,113,42,86,47];
+  const order = featured.concat(weapons.map((_,i)=>i).filter(i=>!featured.includes(i)));
+  let tab = 'r', level = 0, recipe = 0, fall = 0, results = [];
+  let interest = -1, savedOnly = false;
+  const teamLevel = () => level>=2 ? level : 5;
+  const comboInfo = (override=-1) => decoder.decode(bytes(r.combo_info(teamLevel(),override))).split('\t');
+  let currentFrame = 0, running = 0, start = 0, duration = 0;
+  const selected = () => ({w:squad[0][0],r:squad[0][1],c:recipe,f:fall})[tab];
+  const noMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const time = $('#time');
+  function render(fraction) {
+    currentFrame = Math.min(1,Math.max(0,fraction));
+    const age = duration * currentFrame;
+    const frame = r.draw(level, tab==='c'?recipe:-1, tab==='f'?fall:-1, age);
+    fieldCtx.putImageData(new ImageData(bytes(frame),480,132),0,0);
+    presentField();
+    time.value = Math.round(currentFrame * 1000);
+    $('#secs').textContent = age.toFixed(2) + ' s';
+  }
+  function stop() {
+    cancelAnimationFrame(running);
+    running = 0;
+    $('#play').textContent = currentFrame>=1 ? '重播' : '播放';
+  }
+  function animate(now) {
+    render((now - start)/(duration*1000));
+    if (currentFrame >= 1) {
+      stop();
+      // Keep the signature visible between replays, with the scrubber on the same frame.
+      if (tab==='r') render(r.preview_phase(level));
+    } else running = requestAnimationFrame(animate);
+  }
+  function play(from = 0) {
+    stop();
+    start = performance.now() - from * duration * 1000;
+    $('#play').textContent = '暂停';
+    running = requestAnimationFrame(animate);
+  }
+  function markFavorite() {
+    const isSaved = saved.has(squad[0][1]);
+    active($('#save'),isSaved);
+    $('#save').textContent = isSaved ? '★ 想再试' : '☆ 想再试';
+    $('#savedOnly').textContent = '想再试 ' + saved.size;
+    active($('#savedOnly'),savedOnly);
+  }
+  const story = $('#story'), storyList = $('#storyList');
+  let storyChoice = null;
+  stories.forEach(({title},i)=>storyList.add(new Option((i+1)+' / '+stories.length+' · '+title,i)));
+  function openStory() {
+    if (running) stop();
+    if (storyChoice) storyList.value = storyChoice.index;
+    showStory();
+    story.showModal();
+  }
+  function showStory() {
+    const index = +storyList.value;
+    const {title,scene,choices} = stories[index];
+    $('#scene canvas').getContext('2d').putImageData(new ImageData(bytes(r.story_image(index)),240,88),0,0);
+    $('#scene h3').textContent = title;
+    $('#scene p').textContent = scene;
+    $('#actions').replaceChildren(...choices.map(({id,action},i)=>{
+      const b = make('button');
+      const n = make('span',String(i+1).padStart(2,'0'));
+      n.setAttribute('aria-hidden','true');
+      b.append(n,make('span',action));
+      b.onclick=()=>{
+        story.close();
+        storyChoice = {index,id,action};
+        if (results.includes(id)) pick(id,true);
+        else {
+          selectCareer(id);
+          gotoTab('r');
+        }
+        $('h2').focus({preventScroll:true});
+      };
+      return b;
+    }));
+    story.scrollTop = 0;
+  }
+  $('#storyOpen').onclick = $('#again').onclick = openStory;
+  $('#storyClose').onclick = ()=>story.close();
+  storyList.onchange = showStory;
+  $('#otherStory').onclick = ()=>{
+    storyList.value = (+storyList.value+1) % stories.length;
+    showStory();
+    storyList.focus();
+  };
+  const setView=$('#setView');
+  const actor=$('#fullLook'), actorCtx=actor.getContext('2d');
+  // Frame all poses from one fixed origin, even when a jump or a long weapon
+  // changes the silhouette. Only the empty edges of the camera are expendable.
+  function sizeActor() {
+    if (!setView.open) return;
+    const box=actor.parentElement.getBoundingClientRect(), d=devicePixelRatio;
+    const whole=Math.floor(Math.min(box.width/96,box.height/76)*d);
+    const fit=Math.min(box.width/actor.width,box.height/actor.height)*d;
+    const scale=(whole>=fit*.9?whole:fit)/d;
+    actor.style.width=(112*scale)+'px';
+    actor.style.left=(Math.round((box.x+box.width/2-56*scale)*d)/d-box.x)+'px';
+    actor.style.top=(Math.round((box.y+box.height/2-46*scale)*d)/d-box.y)+'px';
+  }
+  new ResizeObserver(sizeActor).observe(actor.parentElement);
+  window.addEventListener('resize',sizeActor);
+  const strikeDuration=r.duration(0,-1);
+  let shown=0, mode='idle', motionFrame=0, began=0, lastPaint=0;
+  function animateActor(now) {
+    if (!setView.open || document.hidden) return;
+    const quiet=noMotion.matches;
+    if (!quiet && mode!=='stance') motionFrame=requestAnimationFrame(animateActor);
+    if (now-lastPaint<1000/60-1) return;
+    lastPaint=now;
+    const age=(now-began)/1000;
+    const time=mode!=='idle' ? 0 : quiet ? roles[shown].millis*.00032 : age;
+    const phase=mode!=='strike' ? 0 : quiet ? .48 : Math.min(1,age%(strikeDuration+.55)/strikeDuration);
+    actorCtx.putImageData(new ImageData(bytes(r.motion(shown,time,phase)),112,88),0,0);
+  }
+  function replayMotion() {
+    cancelAnimationFrame(motionFrame);
+    if (!setView.open) return;
+    const c=roles[shown];
+    each('#motions button', b=>active(b,b.dataset.mode===mode));
+    actor.setAttribute('aria-label',c.name+' · '+(mode==='stance'?'站姿':mode==='idle'?c.idle:c.attack));
+    began=performance.now();
+    lastPaint=-Infinity;
+    animateActor(began);
+  }
+  each('#motions button', b=>b.onclick=()=>{mode=b.dataset.mode;replayMotion()});
+  setView.addEventListener('close',()=>cancelAnimationFrame(motionFrame));
+  document.addEventListener('visibilitychange',replayMotion);
+  noMotion.addEventListener('change',replayMotion);
+  function inspectSet(id) {
+    shown=id;
+    const c=roles[id],name=weapons[c.relic][1];
+    setView.style.setProperty('--accent',c.color);
+    $('#profession').textContent=interests[c.group]+'　 / 　'+c.job;
+    $('#fullName').textContent=c.name;
+    $('#motions [data-mode="idle"] span').textContent=c.idle;
+    $('#motions [data-mode="strike"] span').textContent=c.attack;
+    $('#garb').textContent=c.costume;
+    $('#hand').src=thumb('w',c.relic);
+    $('#handName').textContent=name;
+    $('#personal').textContent='「'+c.motto+'」';
+    if (!setView.open) setView.showModal();
+    sizeActor();
+    replayMotion();
+  }
+  function cycleSet(dir) {
+    const ids=results.includes(shown)?results:roleOrder;
+    inspectSet(ids[(ids.indexOf(shown)+dir+ids.length)%ids.length]);
+  }
+  $('#closeSet').onclick=()=>setView.close();
+  $('#matchSet').onclick=()=>inspectSet(squad[0][1]);
+  $('#prevSet').onclick=()=>cycleSet(-1);
+  $('#nextSet').onclick=()=>cycleSet(1);
+  $('#trySet').onclick=()=>{
+    setView.close();
+    pairWeapon=true;
+    selectCareer(shown);
+    level=0;
+    show();
+    revealSelection(true);
+  };
+  function profile(c) {
+    $('#coat').textContent=c.costume;
+    $('#setWeapon').textContent=weapons[c.relic][1];
+    $('#current').alt=c.name+'全身造型';
+    $('#badge').textContent = interests[c.group] + '　/　' + c.element + '系';
+    $('h2').textContent = c.name;
+    $('#subtitle').textContent = c.motto;
+    $('#skill').textContent = '专属技 · ' + c.skill;
+    $('#effect').textContent = c.effect;
+    $('#job').textContent = c.job;
+    $('#majors').textContent = '可以了解的专业　' + c.majors;
+    $('#prompt').textContent = c.question;
+    $('#challenge').textContent = c.challenge;
+    markFavorite();
+  }
+  function quickRoles(c) {
+    const strip = $('#roles');
+    if (strip.dataset.group !== String(c.group)) {
+      strip.dataset.group = c.group;
+      strip.replaceChildren(...paths[c.group].map(other => {
+        const b = make('button'), img = make('img');
+        img.src=thumb('r',other.id);
+        img.alt='';
+        b.value=other.id;
+        b.style.setProperty('--role',other.color);
+        b.title=other.name+' · '+other.element+'系 · '+other.skill;
+        b.append(img,other.name);
+        b.onclick=()=>{
+          squad[0][1]=other.id;
+          if (tab==='f') gotoTab('w');
+          else show();
+        };
+        return b;
+      }));
+    }
+    each('#roles button',b=>active(b,+b.value===c.id));
+  }
+  // Each stage is an invitation to imagine the journey. No actual answers,
+  // dates or student records are read by the guide.
+  const letters = [
+    [name=>'你选了「'+name+'」。从第一道题起，它陪你走。',
+      '高三有那么多卷子，先看眼前这一句就好。圈出一个还读不懂的字，试着说说你的想法。你可以慢慢来。'],
+    [name=>'你愿意再试一次，「'+name+'」就多了一点光。',
+      '有时，举手问一句“老师，能再讲一遍吗？”比说出正确答案更需要勇气。这份勇气，也值得在今天的日历上画一颗星。'],
+    [name=>'在你停下来想一想的时候，「'+name+'」也会等你。',
+      '有些题，听懂了，合上答案却还是会卡住。没关系。把卡住的那一步写下来，明天就知道从哪里接着走。'],
+    [name=>'当你能讲清一句难懂的古文，「'+name+'」也在听。',
+      '试着把你刚刚弄懂的那句话讲给同桌听。从前要在书边写满注释的句子，有一天，你也能用自己的话说出来。'],
+    [name=>'「'+name+'」陪你走到这里。今晚，安心睡个好觉吧。',
+      '晚自习结束，合上书之前，给自己留一句话吧。可以写下还想问的问题，也可以只写一句“辛苦你了”。'],
+    [name=>'「'+name+'」这件神器，是你一题一题，亲手练成的。',
+      '等到六月收拾课桌，若你翻到一张画满问号的旧卷子，也许会笑着对那时的自己说，“别急，后来我们弄懂了。”']
+  ];
+  const defaultHint = $('.hint').textContent;
+  function show(user = true) {
+    const [id,role,,,phase] = squad[0];
+    setTeam(squad);
+    const [,name,move,description,color,element,family] = weapons[id];
+    const [phaseName,effort,phaseColor] = tiers[phase];
+    const isCombo = tab!=='f' && level>=2;
+    const careers = tab==='r', c = roles[role];
+    $('#studio').classList.toggle('careers',careers);
+    $('#storyOpen').hidden = !careers;
+    if (!careers || storyChoice?.id!==role) storyChoice = null;
+    $('#myChoice').hidden = !storyChoice;
+    if (storyChoice) $('#myChoice span').textContent = '你选择了「'+storyChoice.action+'」';
+    $('#signature').hidden = $('#future').hidden = !careers;
+    $('#roles').hidden = careers;
+    $('.hint').textContent = careers
+      ? '普攻时，专属技随武器一起出招。点星标留下想再试的角色，关闭图鉴后清空。'
+      : defaultHint;
+    $('h2').classList.toggle('combo',isCombo);
+    const badge = $('#badge');
+    let tone = color;
+    if (careers) {
+      tone = c.color;
+      profile(c);
+    } else if (tab==='f') {
+      tone = '#ffd388';
+      badge.textContent = '交锋落败   /   第 ' + (fall+1) + ' 种';
+      $('h2').textContent = falls[fall][0];
+      $('#subtitle').textContent = '胜负已定，蓝队主将被击退。平局时双方都不会倒地。';
+    } else if (isCombo) {
+      const combo = tab==='c' ? recipe : r.fusion();
+      const [,pair,primary] = combos[combo];
+      const [finish,detail] = comboInfo(combo);
+      tone = elements[primary][1];
+      const stage = level + ' 连' + (level>=3 ? ' · ' + levels.get(level) : '');
+      badge.textContent = (tab==='c' ? '图鉴指定' : '本队') + ' ' + pair + '   /   ' + stage;
+      $('h2').textContent = finish;
+      $('#subtitle').textContent = detail;
+    } else {
+      badge.textContent = [family,elements[element][0]+'系','主将成长 · '+phaseName].join('  /  ');
+      $('h2').textContent = name;
+      $('#subtitle').textContent = move + '  ·  ' + description;
+    }
+    $('#studio').style.setProperty('--accent',tone);
+    $('#kit').hidden=!careers;
+    if (!careers) $('#current').alt='';
+    $('#current').src = careers ? thumb('figure',role) : tab==='f' ? thumb('r',2) : thumb('w',id,+effort);
+    $('#growth').hidden = $('#levels').hidden = careers || tab==='f';
+    $('#growth').style.setProperty('--phase',phaseColor);
+    $('#growthNote').textContent = letters[phase][0](name);
+    each('#phases button',(b,i)=>active(b,i===phase));
+    each('#levels button',b => {
+      b.hidden = tab==='c' && +b.value<3;
+      active(b,+b.value===level);
+    });
+    if (!careers) quickRoles(c);
+    $('#captain').textContent = careers ? '武器 · '+name : '主将 · '+c.name;
+    $('#switch').textContent = careers ? '换武器' : '更多角色';
+    $('#synergy').hidden = tab==='w' && isCombo;
+    if (!$('#synergy').hidden) {
+      const [title,detail] = comboInfo();
+      $('#synergy').textContent = '试本队 '+teamLevel()+' 连  ·  '+title+'  ›';
+      $('#synergy').title = detail;
+    }
+    const shelf = $('#shelf');
+    const changedPhase = tab==='w' && shelf.dataset.phase!==String(phase);
+    each('#shelf button',b => {
+      active(b,+b.value===selected());
+      if (changedPhase) b.querySelector('img').src = thumb('w',+b.value,+effort);
+    });
+    if (changedPhase) shelf.dataset.phase = phase;
+    stop();
+    duration = r.duration(level,tab==='f'?fall:-1);
+    if (!user || noMotion.matches) {
+      render(tab==='f' ? .93 : r.preview_phase(level));
+      $('#play').textContent = '重播';
+    } else play();
+  }
+  function revealSelection(scroll) {
+    if (matchMedia('(max-width:870px)').matches) {
+      if ($('#arena').getBoundingClientRect().top<0) window.scrollTo(0,0);
+    } else if (scroll) {
+      $('#shelf [aria-pressed="true"]')?.scrollIntoView({block:'nearest'});
+    }
+  }
+  function pick(id,scroll=false) {
+    if (tab==='r') selectCareer(id);
+    if (tab==='w') { pairWeapon = false; squad[0][0] = id; }
+    if (tab==='c') recipe = id;
+    if (tab==='f') fall = id;
+    show();
+    revealSelection(scroll);
+  }
+  function plain(text) { return text.normalize('NFKC').replaceAll(/\s+/g,'').toLowerCase() }
+  function list() {
+    const query = plain($('#query').value), type = $('#family').value;
+    const shelf = $('#shelf');
+    shelf.className = {r:'careers',w:'',c:'recipes',f:'falls'}[tab];
+    shelf.dataset.phase = squad[0][4];
+    const ids = tab==='w' ? order : tab==='r' ? roleOrder : catalog[tab].map((_,i)=>i);
+    results = [];
+    let previousGroup = -1;
+    const nodes = document.createDocumentFragment();
+    for (const id of ids) {
+      const entry = catalog[tab][id];
+      let label = entry[0], note = '', tint = '#ffd388', text = '';
+      if (tab==='r') {
+        if ((interest>=0 && entry.group!==interest) || (savedOnly && !saved.has(id))) continue;
+        label = entry.name;
+        note = entry.job;
+        tint = entry.color;
+        text = [interests[entry.group],entry.element+'系',label,note,entry.skill,entry.effect,
+          entry.motto,entry.majors,entry.question,entry.challenge,entry.costume,weapons[entry.relic][1]].join(' ');
+      } else if (tab==='w') {
+        const [,name,move,description,color,e,group] = entry;
+        if (type && group!==type) continue;
+        label = name;
+        note = group + ' · ' + elements[e][0];
+        tint = color;
+        const owner=roles.find(c=>c.relic===id);
+        if(owner) note=owner.name+'专属';
+        text = [id,name,move,description,group,elements[e][0]+'系',note].join(' ');
+      } else if (tab==='c') {
+        note = entry[1];
+        text = label + ' ' + note;
+        tint = elements[entry[2]][1];
+      } else text = label;
+      if (query && !plain(text).includes(query)) continue;
+      results.push(id);
+      const b = make('button');
+      b.value = id;
+      b.style.setProperty('--tint',tint);
+      if (tab==='r') {
+        if (interest<0 && previousGroup!==entry.group) {
+          nodes.append(make('h3',interests[entry.group]));
+          previousGroup = entry.group;
+        }
+        b.classList.toggle('saved',saved.has(id));
+        b.title = [entry.costume,weapons[entry.relic][1],entry.skill].join('  ·  ');
+        b.append(make('b',entry.element));
+        b.setAttribute('aria-label', [label,note,entry.element+'系',entry.skill].join(' · '));
+      } else if (tab==='w') {
+        b.title = entry[2] + '  ' + entry[3];
+        b.append(make('i'));
+      }
+      if (tab!=='c') {
+        const img = make('img');
+        img.src = thumb(tab==='r'?'figure':tab,id,tab==='w'?+tiers[squad[0][4]][1]:0);
+        img.alt = '';
+        b.append(img);
+      }
+      b.append(make('span',label));
+      if (note) b.append(make('small',note));
+      active(b,id===selected());
+      b.onclick = () => pick(id);
+      nodes.append(b);
+    }
+    shelf.replaceChildren(nodes);
+    shelf.scrollTop = 0;
+    $('#count').textContent = results.length + ' / ' + catalog[tab].length + ' ' + units[tab];
+    $('#empty').hidden = results.length>0;
+    $('#empty p').textContent = tab!=='r' ? '没找到匹配的招式' :
+      savedOnly && !saved.size ? '点角色故事旁的「☆ 想再试」留下你喜欢的角色。' : '没找到匹配的角色';
+    for (const el of ['#lucky','#prev','#next']) $(el).disabled = !results.length;
+    each('.interests button',(b,i)=>active(b,i===interest+1));
+  }
+  function gotoTab(target,user=true) {
+    tab = target;
+    if (tab==='r' || tab==='f') level = 0;
+    if (tab==='c') {
+      recipe = r.fusion();
+      if (level<3) level = 5;
+    }
+    interest = -1;
+    savedOnly = false;
+    $('#query').value = $('#family').value = '';
+    $('#query').placeholder = {r:'搜角色、职业、专业或技能',w:'搜武器、招式或效果',c:'搜组合名或元素',f:'搜倒地动作'}[tab];
+    $('#jump').textContent = {r:'选角色',w:'选武器',c:'选合体技',f:'选动作'}[tab]+' ↓';
+    $('#family').hidden = tab!=='w';
+    $('.interests').hidden = $('#savedOnly').hidden = tab!=='r';
+    each('nav button',b=>active(b,tab===b.dataset.tab));
+    list();
+    show(user);
+    if (user) revealSelection(true);
+  }
+  function step(direction) {
+    const n = results.length;
+    if (!n) return;
+    const pos = results.indexOf(selected());
+    if (!direction) direction = 1 + Math.floor(Math.random() * Math.max(1,n-1));
+    const next = pos<0 && direction<0 ? n-1 : (pos+direction+n)%n;
+    pick(results[next],true);
+  }
+  each('nav button',b=>b.onclick=()=>gotoTab(b.dataset.tab));
+  for (const [n,name] of levels) {
+    const b = make('button',n ? n + ' 连' : name);
+    b.value = n;
+    b.title = n ? n + ' 连 · ' + name : name;
+    b.setAttribute('aria-label',b.title);
+    b.onclick = () => {level=n; show()};
+    $(n>21?'#beyond':'#strikes').append(b);
+  }
+  $('#next').onclick=()=>step(1);
+  $('#prev').onclick=()=>step(-1);
+  $('#lucky').onclick=()=>step(0);
+  $('#jump').onclick=()=>$('#book').scrollIntoView({block:'start'});
+  $('#switch').onclick=()=>gotoTab(tab==='r'?'w':'r');
+  $('#replay').onclick=()=>play();
+  $('#clear').onclick=()=>gotoTab(tab,false);
+  $('#query').oninput=list;
+  $('#family').onchange=list;
+  for (const name of new Set(weapons.map(w=>w[6]))) $('#family').add(new Option(name,name));
+  tiers.forEach(([name,effort,color],i)=>{
+    const b = make('button',name);
+    b.append(make('span',effort+'点'));
+    b.setAttribute('aria-label',name+' · 个人成长值 '+effort+' 点');
+    b.style.setProperty('--tint',color);
+    b.onclick=()=>{squad[0][4]=i;show()};
+    $('#phases').append(b);
+  });
+  const keepsake = $('#keepsake'), cardWeapon = $('#keepsakeWeapon'), nickname = $('#nickname');
+  const illustration = $('#pages canvas');
+  let cardPhase = 0;
+  for (const id of order) cardWeapon.add(new Option(weapons[id][1],id));
+  function dedicate() {
+    $('#dedication').textContent = '致' + (nickname.value.trim() || '高三的你');
+  }
+  function drawKeepsake() {
+    const id = +cardWeapon.value, name = weapons[id][1], role = squad[0][1];
+    const [phase,points,color] = tiers[cardPhase];
+    const scene = bytes(r.journey(id,role,+points));
+    illustration.getContext('2d').putImageData(new ImageData(scene,400,160),0,0);
+    illustration.setAttribute('aria-label','迎着朝阳，你和「'+name+'」踏上金色长路。');
+    $('#letter').style.setProperty('--phase',color);
+    $('#relic').textContent = name;
+    $('#milestone').textContent = phase+'　·　成长值 '+points;
+    $('#myNote').textContent = letters[cardPhase][0](name);
+    $('#letterText').textContent = letters[cardPhase][1];
+    each('#road button',(b,i)=>{
+      active(b,i===cardPhase);
+      b.querySelector('img').src = thumb('w',id,+tiers[i][1]);
+    });
+  }
+  tiers.forEach(([name,points,color],i)=>{
+    const b=make('button'), img=make('img');
+    b.style.setProperty('--tint',color);
+    b.title='读一读「'+name+'」阶段的寄语';
+    img.alt='';
+    b.append(img,name,make('small',points+' 点'));
+    b.onclick=()=>{cardPhase=i;drawKeepsake()};
+    $('#road').append(b);
+  });
+  function clearNickname() {
+    nickname.value = '';
+    dedicate();
+  }
+  function openKeepsake(id,phase) {
+    stop();
+    cardWeapon.value = id;
+    cardPhase = phase;
+    clearNickname();
+    drawKeepsake();
+    keepsake.showModal();
+    keepsake.scrollTop = 0;
+  }
+  $('#journeyOpen').onclick = ()=>openKeepsake(squad[0][0],squad[0][4]);
+  $('#journeyClose').onclick = ()=>keepsake.close();
+  nickname.oninput = dedicate;
+  cardWeapon.onchange = drawKeepsake;
+  keepsake.onclose = clearNickname;
+  window.addEventListener('pagehide',clearNickname);
+  ['全部',...interests].forEach((label,i)=>{
+    const b = make('button',label);
+    b.onclick=()=>{interest=i-1;list()};
+    $('.interests').append(b);
+  });
+  $('#save').onclick=()=>{
+    const id = squad[0][1];
+    if (saved.has(id)) saved.delete(id);
+    else saved.add(id);
+    markFavorite();
+    if (savedOnly) list();
+    else each('#shelf button',b=>b.classList.toggle('saved',saved.has(+b.value)));
+  };
+  $('#savedOnly').onclick=()=>{
+    savedOnly=!savedOnly;
+    interest=-1;
+    $('#query').value='';
+    markFavorite();
+    list();
+    if (savedOnly && results.length && !results.includes(selected())) pick(results[0]);
+  };
+  function tryTeam() {
+    level=teamLevel();
+    if (tab!=='w' || !results.includes(squad[0][0])) gotoTab('w');
+    else show();
+    revealSelection(true);
+  }
+  $('#synergy').onclick=tryTeam;
+  $('#shuffle').onclick=()=>{
+    const pickId = items => Math.floor(Math.random()*items.length);
+    for (const kit of squad) {
+      kit[0]=pickId(weapons);
+      kit[1]=pickId(roles);
+      kit[2]=pickId(partners);
+      kit[3]=true;
+    }
+    tryTeam();
+  };
+  function toggle() {
+    if (running) stop();
+    else play($('#play').textContent==='重播'?0:currentFrame);
+  }
+  $('#play').onclick = board.onclick = toggle;
+  time.oninput=()=>{render(+time.value/1000);stop()};
+  function enlarge() {
+    const big=$('#studio').classList.toggle('big');
+    $('#expand').textContent=big?'收起':'放大';
+    $('header').inert = $('#book').inert = big;
+    document.body.style.overflow=big?'hidden':'';
+  }
+  $('#expand').onclick=enlarge;
+  document.addEventListener('keydown',e=>{
+    if(setView.open) {
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){cycleSet(e.key==='ArrowLeft'?-1:1);e.preventDefault()}
+      return;
+    }
+    if (story.open || $('#team').open || keepsake.open || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key==='Escape' && $('#studio').classList.contains('big')) return enlarge();
+    if (e.target.matches('input,select')) return;
+    if (e.key==='ArrowLeft') step(-1);
+    else if (e.key==='ArrowRight') step(1);
+    else if (e.key===' ' && !e.target.matches('button')) play();
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener('visibilitychange',()=>{if (document.hidden && running) stop()});
+  const team = $('#team');
+  let draft;
+  // Presets supply editable inputs. The same Rust code computes the
+  // resulting title and animation again whenever any slot changes.
+  const examples = $('#examples');
+  groups.a.forEach(([name],i)=>examples.add(new Option(name,i)));
+  examples.onchange=()=>{
+    if (examples.value==='') return;
+    const [, ...kits]=groups.a[+examples.value];
+    draft=draft.map(([w,r,,,phase],i)=>kits[i] ? [...kits[i].split(',').map(Number),0,true,phase] : [w,r,0,false,phase]);
+    arrange();
+    examples.value='';
+  };
+  function evaluateTeam() {
+    setTeam(draft);
+    const [title,detail]=comboInfo();
+    $('#result').textContent=teamLevel()+' 连　'+title+'　·　'+combos[r.fusion()][1];
+    $('#detail').textContent=detail;
+    $('#votes').replaceChildren(...elements.map(([element,color],e)=>{
+      const text=make('span',element+' × '+r.votes(e));
+      text.style.color=color;
+      return text;
+    }));
+  }
+  function arrange() {
+    const rows = draft.map((kit,slot)=>{
+      const row = make('div');
+      row.className='person';
+      row.style.setProperty('--phase',tiers[kit[4]][2]);
+      if (slot===0) row.append(make('strong','主将'));
+      else {
+        const on=make('button',kit[3]?'队员 '+slot:'替补 '+slot);
+        on.type='button';
+        active(on,kit[3]);
+        on.onclick=()=>{kit[3]=!kit[3];arrange();$('#slots').children[slot].firstChild.focus()};
+        row.append(on);
+      }
+      const options = (labels,id,title)=>{
+        const select=make('select');
+        select.setAttribute('aria-label', (slot===0?'主将':'队员'+slot)+title);
+        labels.forEach((label,j)=>select.add(new Option(label,j)));
+        select.value=kit[id];
+        select.disabled=!kit[3];
+        select.onchange=()=>{
+          kit[id]=+select.value;
+          row.style.setProperty('--phase',tiers[kit[4]][2]);
+          evaluateTeam();
+        };
+        row.append(select);
+      };
+      options(roles.map(c=>c.name+' · '+c.element),1,'角色');
+      options(weapons.map(w=>w[1]+' · '+elements[w[5]][0]),0,'武器');
+      options(partners.map(([name,e])=>name+(e?' · '+e:'')),2,'伙伴');
+      options(tiers.map(([name,points])=>name+' · '+points+'点'),4,'成长预演');
+      return row;
+    });
+    $('#slots').replaceChildren(...rows);
+    evaluateTeam();
+  }
+  $('#formation').onclick=()=>{
+    stop();
+    draft=squad.map(kit=>kit.slice());
+    arrange();
+    team.returnValue='cancel';
+    team.showModal();
+  };
+  $('#solo').onclick=()=>{
+    draft.slice(1).forEach(kit=>kit[3]=false);
+    arrange();
+  };
+  team.onclose=()=>{
+    if (team.returnValue==='apply') {
+      pairWeapon = false;
+      squad.splice(0,4,...draft);
+      tryTeam();
+    } else setTeam(squad);
+  };
+  // A teacher can open the guide with #journey for the paper-plane finale.
+  const paperPlane = Math.max(0,weapons.findIndex(w=>w[1]==='纸飞机'));
+  const finale = tiers.length-1;
+  function previewExample() {
+    if (location.hash==='#journey' && !keepsake.open && !story.open && !team.open) {
+      openKeepsake(paperPlane,finale);
+    }
+  }
+  const example = location.hash==='#journey';
+  if (example) {
+    pairWeapon = false;
+    squad[0][0] = paperPlane;
+    squad[0][4] = finale;
+  }
+  gotoTab(example?'w':'r',false);
+  $('#loading').hidden=true;
+  $('#app').hidden=false;
+  previewExample();
+  window.addEventListener('hashchange',previewExample);
+}
+(async()=>{
+try {
+  const data = Uint8Array.from(atob($('#data').textContent.trim()), ch=>ch.charCodeAt(0));
+  const {instance} = await WebAssembly.instantiate(data);
+  init(instance.exports);
+} catch (err) {
+  $('#loading').textContent='图鉴加载失败，请使用支持 WebAssembly 的新版 Safari、Chrome 或 Edge 打开完整的 HTML 文件。';
+  console.error(err);
+}
+})();
+</script>
+</html>

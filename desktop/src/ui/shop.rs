@@ -146,10 +146,10 @@ impl Layout {
         } else {
             // Anchor the feet to the center of the dais, even when the display's
             // physical scale picks a slightly different integer sprite multiple.
-            let [x, _, w, h] = self.sprite_bounds([48, 175, 536, 429], f.model.size());
+            let [x, _, w, h] = self.sprite_bounds([48, 177, 536, 402], f.model.size());
             let base = self.bounds([36, 570, 560, 4])[1];
             self.put(
-                el().absolute(x, self.snap(base - h * 60. / 64.))
+                el().absolute(x, self.snap(base - h * 66. / 72.))
                     .size(w, h)
                     .pixels_fit(&f.model, SurfaceFit::Fit)
                     .image_filter(ImageFilter::Nearest),
@@ -207,39 +207,25 @@ impl Layout {
             }
             return;
         }
-        let gem = accent;
-        for (i, name) in ["弓", "刀", "盾"].iter().enumerate() {
-            let x = 63 + i as i32 * 128;
-            let r = [x, 682, 116, 61];
-            let on = i == f.weapon;
+        let real = [63, 682, 121, 61];
+        self.shop_button(real, "实装", f.sample.is_none(), Pose(4));
+        for (i, name) in ["弓", "刀", "盾", "收起"].iter().enumerate() {
+            let x = 192 + i as i32 * 96;
+            let r = [x, 682, 88, 61];
+            let on = f.sample == Some(i);
             self.panel(
                 r,
-                if on { mix(PANEL, gem, 58) } else { PANEL },
-                if on { gem } else { EDGE },
+                if on { mix(PANEL, accent, 58) } else { PANEL },
+                if on { accent } else { EDGE },
                 7,
             );
-            self.sprite([x + 7, 687, 52, 52], &s.icon(0, f.trial[0], i), 0);
-            self.txt(
-                [x + 56, 682, 52, 61],
-                name,
-                28,
-                if on { GOLD } else { WHITE },
-            );
+            if i < 3 {
+                self.sprite([x + 4, 690, 45, 45], &s.icon(0, f.trial[0], i), 0);
+            }
+            let text = if i == 3 { r } else { [x + 47, 682, 38, 61] };
+            self.txt(text, name, 25, if on { GOLD } else { WHITE });
             self.hit(r, &format!("预览{name}"), Pose(i));
         }
-        let hide = [447, 682, 120, 61];
-        self.panel(
-            hide,
-            if f.weapon == 3 {
-                mix(PANEL, gem, 58)
-            } else {
-                PANEL
-            },
-            if f.weapon == 3 { gem } else { EDGE },
-            7,
-        );
-        self.txt(hide, "收起", 25, if f.weapon == 3 { GOLD } else { WHITE });
-        self.hit(hide, "收起武器", Pose(3));
     }
     fn skin_card(&mut self, s: &State, f: &Fitting, id: u8) {
         let pos = id;
@@ -303,7 +289,7 @@ impl Layout {
                 if compact && id != 0 {
                     partner_status(f, id)
                 } else if worn {
-                    "已选择".into()
+                    "已装备".into()
                 } else if id == 0 {
                     "免费".into()
                 } else {
@@ -471,22 +457,10 @@ impl Layout {
     }
     fn sparring(&mut self, s: &State, f: &Fitting, start: f64) {
         self.block([0, 0, 1600, 810], BACK, 0);
-        self.book([40, 18, 341, 86], "交锋预览", 49, GOLD);
+        self.book([40, 18, 341, 86], "实战预览", 49, GOLD);
         let age = s.now - start;
-        let stage = if age < 0.25 {
-            "准备"
-        } else if age < 0.25 + art::BEAT {
-            match f.trial[2] {
-                id @ 1..=12 => move_name(id, f.form),
-                _ => "主将出击",
-            }
-        } else if age < 0.25 + art::BEAT * 2. {
-            "对手反击"
-        } else if age < 0.25 + art::BEAT * 3. {
-            "决胜一击"
-        } else {
-            "演示结束"
-        };
+        let hero = armory::career(f.kit().role);
+        let stage = format!("{}　·　{}", hero.name, hero.skill);
         self.txt([424, 22, 752, 76], stage, 36, WHITE);
         self.txt([1180, 19, 369, 88], "仅供预览 · 不计分", 25, MUTED);
         self.block([0, 111, 1600, 4], GOLD, 0);
@@ -496,7 +470,7 @@ impl Layout {
                 .image_filter(ImageFilter::Nearest),
         );
         self.block([0, 555, 1600, 4], GOLD, 0);
-        let portion = ((age - 0.25) / (art::BEAT * 3.)).clamp(0., 1.);
+        let portion = (age / Fitting::TRIAL_SECONDS).clamp(0., 1.);
         self.block([0, 559, (1600. * portion) as i32, 6], MINT, 0);
         for (slot, &id) in f.trial.iter().enumerate() {
             let x = 222 + 400 * slot as i32;
@@ -553,29 +527,53 @@ impl Layout {
         }
         self.block([0, 0, 1600, 93], NAV, 0);
         self.block([0, 93, 1600, 3], 0x98734f, 0);
-        self.twinkle(60, 43, 6, GOLD);
-        self.book([90, 6, 171, 80], "装扮阁", 50, GOLD);
-        self.block([296, 20, 2, 56], EDGE, 0);
-        self.sprite([338, 12, 70, 70], &s.portrait(p.avatar), 8);
-        self.txt([416, 13, 191, 67], &p.name, 32, WHITE);
-        self.coin(647, 29, 4);
-        self.txt([691, 14, 138, 66], "可用积分", 27, MUTED);
+        self.book([21, 6, 184, 80], "装扮阁", 48, GOLD);
+        self.block([217, 19, 2, 56], EDGE, 0);
+        self.sprite([238, 12, 70, 70], &s.portrait(p.avatar), 8);
+        self.txt([314, 12, 130, 69], &p.name, 30, WHITE);
+        self.coin(466, 31, 4);
+        self.txt([510, 9, 122, 31], "可用积分", 21, MUTED);
         self.txt(
-            [828, 7, 139, 76],
+            [509, 35, 127, 49],
             if s.public {
                 f.items.balance.to_string()
             } else {
                 "隐藏".to_owned()
             },
-            36,
+            32,
             GOLD,
         );
+        // Both selectors edit this same student. No separate roster or currency.
+        let kit = f.kit();
+        for (x, title, detail, icon, action) in [
+            (
+                649,
+                "职业",
+                armory::career(kit.role).name,
+                s.role_icon(kit.role),
+                WardrobeRoles,
+            ),
+            (
+                878,
+                "武器",
+                armory::weapon(kit.weapon).name,
+                s.gear_icon(kit.weapon, kit.tier),
+                OpenArmory,
+            ),
+        ] {
+            let r = [x, 9, 216, 75];
+            self.panel(r, SELECT, EDGE, 10);
+            self.sprite([x + 6, 16, 59, 60], &icon, 0);
+            self.txt([x + 64, 12, 144, 30], format!("{title}  ›"), 22, GOLD);
+            self.txt([x + 65, 40, 143, 39], detail, 24, WHITE);
+            self.hit(r, &format!("选择{title}，当前{detail}"), action);
+        }
         self.shop_button(
-            [1026, 15, 274, 60],
+            [1110, 15, 222, 60],
             if s.quiet {
-                "交锋动效已关"
+                "动效已关"
             } else {
-                "交锋预览"
+                "实战预览"
             },
             !s.quiet,
             ShowDuel(true),
@@ -618,9 +616,9 @@ impl Layout {
         self.block([620, 667, 944, 2], if fairy { 0xbd7a6e } else { EDGE }, 0);
         let category = f.category();
         let desc = match f.slot {
-            0 => "弓、刀、盾三种外观",
+            0 => "涂装为当前武器染色",
             1 if f.id() > 8 => "仙衣与配套头饰",
-            1 if f.id() == 0 => "初始装扮 · 免费换回",
+            1 if f.id() == 0 => "恢复职业原装",
             1 => "战袍、头饰和披风",
             _ if f.id() == 0 => "精灵和神兽共用一个位置",
             _ if f.prerequisite() == Some(1) => "请先兑换初遇形态",
@@ -637,7 +635,11 @@ impl Layout {
         );
         self.txt(
             [620, 727, 348, 36],
-            "不影响排名和战力",
+            if s.public {
+                format!("累计 {} 分　已用 {} 分", f.items.points, f.items.spent)
+            } else {
+                "只改变外观，不影响伤害".into()
+            },
             22,
             if fairy { DIM } else { MUTED },
         );

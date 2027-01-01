@@ -1,9 +1,9 @@
 //! Sunset at Luoxia Ford, painted once at the internal pixel resolution.
 use super::*;
 
-struct Noise(u32);
+pub(super) struct Noise(pub(super) u32);
 impl Noise {
-    fn pick(&mut self, max: i32) -> i32 {
+    pub(super) fn pick(&mut self, max: i32) -> i32 {
         self.0 = self.0.wrapping_mul(1664525).wrapping_add(1013904223);
         (self.0 >> 8) as i32 % max
     }
@@ -43,7 +43,7 @@ fn ridge(c: &mut Image, rng: &mut Noise, pts: &[(i32, i32)], base: Color, light:
     }
 }
 
-fn tower(c: &mut Image, x: i32, y: i32, n: i32) {
+pub(super) fn tower(c: &mut Image, x: i32, y: i32, n: i32) {
     let dark = 0x563454;
     let wall = 0x9d5365;
     let edge = 0xea875e;
@@ -108,7 +108,7 @@ fn pennant(c: &mut Image, x: i32, y: i32, side: usize) {
         }
     }
 }
-fn pine(c: &mut Image, x: i32, y: i32, h: i32, col: Color) {
+pub(super) fn pine(c: &mut Image, x: i32, y: i32, h: i32, col: Color) {
     c.rect(x, y - h, 1, h, col);
     for i in 2..h - 2 {
         let l = 1 + (i % 4 + i / 3) * 2 / 3;

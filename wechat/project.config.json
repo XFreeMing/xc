@@ -1,0 +1,14 @@
+{
+  "description": "一字成军 · 虚词单人练习",
+  "projectname": "word-army-practice",
+  "appid": "touristappid",
+  "compileType": "game",
+  "packOptions": {
+    "ignore": [{ "type": "folder", "value": ".weixin-minigame-helper" }]
+  },
+  "setting": {
+    "es6": true,
+    "urlCheck": true,
+    "minified": true
+  }
+}
