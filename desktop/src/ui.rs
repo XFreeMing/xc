@@ -477,7 +477,11 @@ impl Layout {
                 let x = flip(487, 125);
                 let panel = [x, 4, 125, 66];
                 self.panel(panel, NAV, armory::COLORS[kit.tier], 7);
-                self.sprite([x + 3, 11, 51, 51], &s.gear_icon(kit.weapon, kit.tier), 0);
+                self.sprite(
+                    [x + 3, 11, 51, 51],
+                    &s.coated_gear_icon(kit.weapon, kit.tier, styles[i][0][0]),
+                    0,
+                );
                 self.txt(
                     [x + 51, 6, 71, 29],
                     armory::ROLES[kit.role as usize],
@@ -1164,7 +1168,7 @@ impl Layout {
                 self.panel(arsenal, NAV, 0xcb9558, 7);
                 self.sprite(
                     [x + 282, y + 7, 59, 59],
-                    &s.gear_icon(p.loadout.weapon, p.loadout.tier),
+                    &s.coated_gear_icon(p.loadout.weapon, p.loadout.tier, p.style[0]),
                     0,
                 );
                 self.txt([x + 272, y + 63, 79, 30], "武器库", 21, GOLD);

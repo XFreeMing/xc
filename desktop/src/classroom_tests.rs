@@ -800,7 +800,7 @@ fn try_every_skin_without_charging_then_buy_a_fairy_and_keep_the_rank() {
     tap(&mut rt, 1370., 727.);
     assert!(rt.state.ask.is_none(), "insufficient balance");
     tap(&mut rt, 1083., 280.);
-    assert_eq!(rt.state.fitting.as_ref().unwrap().sample, None);
+    assert!(!rt.state.fitting.as_ref().unwrap().sheathed);
     tap(&mut rt, 1083., 720.);
     assert_eq!(rt.state.fitting.as_ref().unwrap().trial, [4, 9, 0]);
     tap(&mut rt, 1370., 727.);
@@ -853,20 +853,23 @@ fn preview_pose_is_cosmetic_and_hidden_scores_stay_hidden() {
     assert_eq!(Some(shop.player), saved[1]);
     let kit = rt.state.captain(1);
     assert_eq!(shop.kit(), kit);
-    assert_eq!(shop.sample, None);
-    for i in 0..4 {
-        tap(&mut rt, 190. + i as f32 * 77., 570.);
-        let shop = rt.state.fitting.as_ref().unwrap();
-        assert_eq!(shop.sample, Some(i));
-        assert_eq!(shop.kit(), kit);
-    }
-    tap(&mut rt, 96., 570.);
-    assert_eq!(rt.state.fitting.as_ref().unwrap().sample, None);
-    tap(&mut rt, 190., 570.);
-    assert_eq!(rt.state.fitting.as_ref().unwrap().sample, Some(0));
-    tap(&mut rt, 720., 119.);
+    assert!(!shop.sheathed);
+    // Window is 1280×720 with 1600×810 Wardrobe logical canvas => scale 0.8.
+    // Buttons: 手持武器 [65,682,156,61], 收起武器 [237,682,156,61], 更换武器 [409,682,157,61].
+    tap(&mut rt, 252., 570.); // 收起武器
+    assert!(rt.state.fitting.as_ref().unwrap().sheathed);
+    assert_eq!(rt.state.fitting.as_ref().unwrap().kit(), kit);
+    tap(&mut rt, 114., 570.); // 手持武器
+    assert!(!rt.state.fitting.as_ref().unwrap().sheathed);
+    tap(&mut rt, 252., 570.); // 收起武器
+    assert!(rt.state.fitting.as_ref().unwrap().sheathed);
+    tap(&mut rt, 720., 119.); // 战甲 tab resets sheathed
     let shop = rt.state.fitting.as_ref().unwrap();
-    assert_eq!((shop.tab, shop.sample, shop.kit()), (1, None, kit));
+    assert_eq!((shop.tab, shop.sheathed, shop.kit()), (1, false, kit));
+    tap(&mut rt, 390., 570.); // 更换武器 opens Armory
+    assert_eq!(rt.state.screen, Screen::Armory);
+    tap(&mut rt, 840., 650.); // 取消 / 返回装扮 (at 0.8× scale)
+    assert_eq!(rt.state.screen, Screen::Wardrobe);
     tap(&mut rt, 1150., 41.);
     assert_eq!(rt.state.screen, Screen::Play);
     assert_eq!(rt.state.g.power(), power);
@@ -981,6 +984,47 @@ fn wardrobe_weapon_changes_only_the_selected_player_and_returns_to_the_same_rost
     assert_eq!(rt.state.members[12].loadout, selected);
     assert_eq!(rt.state.g.players, captains);
     assert_eq!(rt.state.squad().kits, lineup);
+}
+
+#[test]
+fn wardrobe_and_armory_sync_weapon_coatings() {
+    let mut rt = classroom(1600., 900.);
+    demo_ranked(&mut rt.state);
+    let class = rt.state.g.class_id;
+    let p = rt.state.members[0].id;
+    // Buy coating #2 so the player owns 0 and 2, while 3 remains unowned.
+    rt.state.db.wear(class, p, 0, 2, true).unwrap();
+    rt.state.db.wear(class, p, 0, 0, false).unwrap();
+    rt.state.refresh().unwrap();
+    rt.frame(0.);
+    tap(&mut rt, 520., 850.);
+    tap(&mut rt, 230., 262.);
+    assert_eq!(rt.state.screen, Screen::Wardrobe);
+    // Select coating #1 (unowned trial) and open Armory via 更换武器.
+    tap(&mut rt, 1083., 280.);
+    assert_eq!(rt.state.fitting.as_ref().unwrap().trial[0], 1);
+    tap(&mut rt, 487., 712.);
+    assert_eq!(rt.state.screen, Screen::Armory);
+    let a = rt.state.armory.as_ref().unwrap();
+    assert_eq!((a.finish, a.saved_finish), (1, 0));
+    assert!(a.owned_finishes[2] && !a.owned_finishes[3]);
+    // Preview unowned coating #3 and confirm: DB stays unchanged, trial carries back.
+    tap(&mut rt, 1082. + 3. * 54. + 25., 358.);
+    assert_eq!(rt.state.armory.as_ref().unwrap().finish, 3);
+    tap(&mut rt, 1340., 813.);
+    assert_eq!(rt.state.screen, Screen::Wardrobe);
+    assert_eq!(rt.state.fitting.as_ref().unwrap().trial[0], 3);
+    assert_eq!(rt.state.db.closet(class, p).unwrap().style[0], 0);
+    // Re-enter Armory, select owned coating #2, and confirm: DB & Wardrobe both equip #2.
+    tap(&mut rt, 973., 46.);
+    assert_eq!(rt.state.armory.as_ref().unwrap().finish, 3);
+    tap(&mut rt, 1082. + 2. * 54. + 25., 358.);
+    assert_eq!(rt.state.armory.as_ref().unwrap().finish, 2);
+    tap(&mut rt, 1340., 813.);
+    assert_eq!(rt.state.screen, Screen::Wardrobe);
+    let shop = rt.state.fitting.as_ref().unwrap();
+    assert_eq!((shop.trial[0], shop.items.style[0]), (2, 2));
+    assert_eq!(rt.state.db.closet(class, p).unwrap().style[0], 2);
 }
 
 #[test]

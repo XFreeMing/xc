@@ -238,7 +238,7 @@ impl Layout {
             self.txt([1030, 199, 195, 60], set.costume, 24, light);
             self.sprite(
                 [1235, 201, 57, 57],
-                &s.gear_icon(a.trial_weapon(), a.trial_tier),
+                &s.coated_gear_icon(a.trial_weapon(), a.trial_tier, a.finish),
                 0,
             );
             self.txt([1295, 199, 240, 60], set.name, 25, GOLD);

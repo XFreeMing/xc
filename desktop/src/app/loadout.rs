@@ -37,6 +37,9 @@ pub struct Armory {
     pub selected: Loadout,
     // A preview only affects the staged squad. The draft always belongs to the student.
     pub trial_tier: usize,
+    pub finish: u8,
+    pub saved_finish: u8,
+    pub owned_finishes: [bool; 9],
     pub filter: Filter,
     pub page: usize,
     pub preview: u16,
@@ -137,6 +140,7 @@ impl Armory {
             tier: self.trial_tier,
             ..self.selected
         };
+        self.squad.styles[self.team][0][0] = self.finish;
         self.combo = self.recipe.unwrap_or_else(|| self.current_combo());
         self.start = now;
         self.draw(now, quiet);
@@ -209,12 +213,16 @@ impl Armory {
 }
 
 impl State {
-    pub fn gear_icon(&self, id: u8, tier: usize) -> Pixels {
+    pub fn coated_gear_icon(&self, id: u8, tier: usize, finish: u8) -> Pixels {
+        let finish = if finish <= 8 { finish } else { 0 };
         self.icons
             .borrow_mut()
-            .entry((3, id, tier))
-            .or_insert_with(|| Pixels::from_rgba(40, 40, art::mastery_icon(id, tier)))
+            .entry((3, id, tier * 16 + usize::from(finish)))
+            .or_insert_with(|| Pixels::from_rgba(40, 40, art::coated_icon(id, tier, finish)))
             .clone()
+    }
+    pub fn gear_icon(&self, id: u8, tier: usize) -> Pixels {
+        self.coated_gear_icon(id, tier, 0)
     }
     pub fn story_scene(&self, id: u8) -> Pixels {
         self.icons
@@ -331,11 +339,24 @@ impl State {
             self.editing = id;
         }
         let (mut squad, team) = self.preview_squad(self.editing, team, self.draft);
-        if let Some(f) = &self.fitting
-            && origin == Screen::Wardrobe
+        let (finish, saved_finish, owned_finishes) = if origin == Screen::Wardrobe
+            && let Some(f) = &self.fitting
         {
             squad.styles[team][0] = f.display_style();
-        }
+            let owned = std::array::from_fn(|i| f.items.owned[0][i]);
+            (f.trial[0], f.items.style[0], owned)
+        } else if let Some(id) = self.editing {
+            let closet = self.db.closet(self.g.class_id, id)?;
+            let owned = std::array::from_fn(|i| closet.owned[0][i]);
+            (closet.style[0], closet.style[0], owned)
+        } else {
+            (
+                0,
+                0,
+                [true, false, false, false, false, false, false, false, false],
+            )
+        };
+        squad.styles[team][0][0] = finish;
         let filter = Filter::All;
         let page = filter
             .items()
@@ -348,6 +369,9 @@ impl State {
             origin,
             selected: self.loadout,
             trial_tier: self.loadout.tier,
+            finish,
+            saved_finish,
+            owned_finishes,
             team,
             squad,
             filter,
@@ -381,6 +405,7 @@ impl State {
             && !matches!(
                 action,
                 Recipe(_)
+                    | TryFinish(_)
                     | TestStrike(3..)
                     | ExpandTrial(_)
                     | TryFall(_)
@@ -528,6 +553,10 @@ impl State {
                 a.page = index / GRID;
                 a.selected.weapon = id;
             }
+            TryFinish(id) if id <= 8 => {
+                a.finish = id;
+                a.squad.styles[a.team][0][0] = id;
+            }
             TryMastery(tier) if tier < armory::TIERS.len() => {
                 a.trial_tier = tier;
             }
@@ -565,10 +594,18 @@ impl State {
             self.browse(Action::Recipe(None));
             return Ok(());
         }
+        let (finish, saved_finish, can_wear) = (
+            a.finish,
+            a.saved_finish,
+            a.owned_finishes[a.finish as usize],
+        );
         if apply {
             if matches!(a.origin, Screen::Players | Screen::Play | Screen::Wardrobe) {
                 if let Some(id) = self.editing {
                     self.db.set_loadout(self.g.class_id, id, a.selected)?;
+                    if can_wear && finish != saved_finish {
+                        self.db.wear(self.g.class_id, id, 0, finish, false)?;
+                    }
                 } else {
                     self.guests[a.team] = a.selected;
                 }
@@ -586,6 +623,8 @@ impl State {
                 if origin == Screen::Wardrobe
                     && let Some(f) = &mut self.fitting
                 {
+                    f.items = self.db.closet(self.g.class_id, f.player)?;
+                    f.trial[0] = finish;
                     f.set_kit(self.loadout);
                     self.alert("已装备，返回战场即可使用");
                 }

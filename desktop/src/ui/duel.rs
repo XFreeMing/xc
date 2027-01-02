@@ -91,7 +91,11 @@ impl Layout {
         } else if g.phase == Phase::Ready {
             let kit = s.captain(side);
             self.panel([x, 8, 111, 80], NAV, SELECT, 7);
-            self.sprite([x + 32, 9, 47, 47], &s.gear_icon(kit.weapon, kit.tier), 0);
+            self.sprite(
+                [x + 32, 9, 47, 47],
+                &s.coated_gear_icon(kit.weapon, kit.tier, s.styles()[side][0][0]),
+                0,
+            );
             self.txt([x, 54, 111, 31], "武器库", 21, GOLD);
             self.hit(
                 [x, 4, 111, 91],

@@ -207,25 +207,9 @@ impl Layout {
             }
             return;
         }
-        let real = [63, 682, 121, 61];
-        self.shop_button(real, "实装", f.sample.is_none(), Pose(4));
-        for (i, name) in ["弓", "刀", "盾", "收起"].iter().enumerate() {
-            let x = 192 + i as i32 * 96;
-            let r = [x, 682, 88, 61];
-            let on = f.sample == Some(i);
-            self.panel(
-                r,
-                if on { mix(PANEL, accent, 58) } else { PANEL },
-                if on { accent } else { EDGE },
-                7,
-            );
-            if i < 3 {
-                self.sprite([x + 4, 690, 45, 45], &s.icon(0, f.trial[0], i), 0);
-            }
-            let text = if i == 3 { r } else { [x + 47, 682, 38, 61] };
-            self.txt(text, name, 25, if on { GOLD } else { WHITE });
-            self.hit(r, &format!("预览{name}"), Pose(i));
-        }
+        self.shop_button([65, 682, 156, 61], "手持武器", !f.sheathed, Pose(false));
+        self.shop_button([237, 682, 156, 61], "收起武器", f.sheathed, Pose(true));
+        self.shop_button([409, 682, 157, 61], "更换武器", false, OpenArmory);
     }
     fn skin_card(&mut self, s: &State, f: &Fitting, id: u8) {
         let pos = id;
@@ -264,12 +248,14 @@ impl Layout {
                 &s.icon(2, art::companion_form(id, f.items.forms[i]), 0),
                 0,
             );
-        } else {
+        } else if slot == 0 {
             self.sprite(
                 [x + 5, y + 4, 128, 128],
-                &s.icon(slot, id, f.shown_weapon()),
+                &s.coated_gear_icon(f.kit().weapon, f.kit().tier, id),
                 0,
             );
+        } else {
+            self.sprite([x + 5, y + 4, 128, 128], &s.icon(slot, id, 0), 0);
         }
         self.txt(
             [x + 122, text_y + 21, 171, 48],
@@ -475,11 +461,12 @@ impl Layout {
         for (slot, &id) in f.trial.iter().enumerate() {
             let x = 222 + 400 * slot as i32;
             if slot != 2 || id != 0 {
-                self.sprite(
-                    [x + 12, 579, 78, 78],
-                    &s.icon(slot, f.display_style()[slot], f.shown_weapon()),
-                    0,
-                );
+                let icon = if slot == 0 {
+                    s.coated_gear_icon(f.kit().weapon, f.kit().tier, f.display_style()[0])
+                } else {
+                    s.icon(slot, f.display_style()[slot], 0)
+                };
+                self.sprite([x + 12, 579, 78, 78], &icon, 0);
             }
             if slot == 2 && id != 0 {
                 self.txt(
@@ -557,7 +544,7 @@ impl Layout {
                 878,
                 "武器",
                 armory::weapon(kit.weapon).name,
-                s.gear_icon(kit.weapon, kit.tier),
+                s.coated_gear_icon(kit.weapon, kit.tier, f.trial[0]),
                 OpenArmory,
             ),
         ] {
@@ -616,7 +603,7 @@ impl Layout {
         self.block([620, 667, 944, 2], if fairy { 0xbd7a6e } else { EDGE }, 0);
         let category = f.category();
         let desc = match f.slot {
-            0 => "涂装为当前武器染色",
+            0 => "为当前武器染色 · 换武器保留",
             1 if f.id() > 8 => "仙衣与配套头饰",
             1 if f.id() == 0 => "恢复职业原装",
             1 => "战袍、头饰和披风",
@@ -728,11 +715,12 @@ impl Layout {
             44,
             WHITE,
         );
-        self.sprite(
-            [414, 346, 161, 161],
-            &s.icon(slot, f.display_style()[slot], f.shown_weapon()),
-            0,
-        );
+        let icon = if slot == 0 {
+            s.coated_gear_icon(f.kit().weapon, f.kit().tier, id)
+        } else {
+            s.icon(slot, f.display_style()[slot], 0)
+        };
+        self.sprite([414, 346, 161, 161], &icon, 0);
         self.txt(
             [580, 335, 603, 68],
             if evolving {

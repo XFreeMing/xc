@@ -141,9 +141,8 @@ pub struct Fitting {
     pub closeup: bool,
     pub duel: Option<f64>,
     pub arena: Pixels,
-    // The three old paint samples and the unarmed pose are optional.
-    // None always shows the student's actual role, weapon and mastery.
-    pub sample: Option<usize>,
+    // Optionally hide the equipped weapon to inspect outfits clearly.
+    pub sheathed: bool,
     squad: art::Squad,
     pub stage: Pixels,
     pub model: Pixels,
@@ -175,7 +174,7 @@ impl Fitting {
             squad,
             slot: 0,
             tab: 0,
-            sample: None,
+            sheathed: false,
             stage: Pixels::new(),
             model: Pixels::new(),
             tint: None,
@@ -236,7 +235,7 @@ impl Fitting {
         self.slot == 2 && self.id() != 0 && self.closeup
     }
     pub fn select_tab(&mut self, tab: usize) {
-        self.sample = None;
+        self.sheathed = false;
         self.tab = tab;
         let (_, slot, first, last) = TABS[tab];
         self.slot = slot;
@@ -262,9 +261,6 @@ impl Fitting {
                 1
             };
         }
-    }
-    pub fn shown_weapon(&self) -> usize {
-        self.sample.filter(|&i| i < 3).unwrap_or(1)
     }
     fn matching_set(&self) -> [u8; 3] {
         let id = self.id();
@@ -292,7 +288,7 @@ impl Fitting {
         } else {
             self.trial = self.matching_set();
         }
-        self.sample = None;
+        self.sheathed = false;
     }
     pub fn owned(&self) -> bool {
         if self.partner_selected() {
@@ -310,7 +306,7 @@ impl Fitting {
     }
     pub fn set_kit(&mut self, kit: Loadout) {
         self.squad.kits[self.team][0] = kit;
-        self.sample = None;
+        self.sheathed = false;
         self.closeup = false;
     }
 
@@ -373,7 +369,7 @@ impl Fitting {
                     self.team,
                     self.display_style(),
                     self.kit(),
-                    self.sample,
+                    self.sheathed,
                     now,
                 ),
             );

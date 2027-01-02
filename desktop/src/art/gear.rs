@@ -827,6 +827,10 @@ fn gleam(
 }
 
 pub fn mastery_icon(id: u8, tier: usize) -> Vec<u8> {
+    coated_icon(id, tier, 0)
+}
+
+pub fn coated_icon(id: u8, tier: usize, finish: u8) -> Vec<u8> {
     let id = if id < crate::armory::WEAPONS.len() as u8 {
         id
     } else {
@@ -843,7 +847,7 @@ pub fn mastery_icon(id: u8, tier: usize) -> Vec<u8> {
         48.. if !matches!(id, 56 | 72 | 90 | 109 | 127 | 128 | 134 | 135 | 137 | 142) => 0.,
         _ => 0.65,
     };
-    let source = sprite(id, 0);
+    let source = sprite(id, finish);
     // Center the *visible* rotated outline, not the grip.
     let (sin, cos) = tilt.sin_cos();
     let (mut left, mut top, mut right, mut bottom) = (40f32, 40f32, -40f32, -40f32);
@@ -1021,6 +1025,25 @@ mod tests {
                 }
                 assert!(icons.insert(pixels), "duplicate icon {id} stage {tier}");
             }
+        }
+    }
+
+    #[test]
+    fn every_finish_of_every_weapon_has_a_distinct_icon_inside_the_frame() {
+        for id in 0..crate::armory::WEAPONS.len() as u8 {
+            let mut seen = std::collections::HashSet::new();
+            for finish in 0..=8u8 {
+                let pixels = coated_icon(id, 0, finish);
+                assert_eq!(pixels.len(), 40 * 40 * 4);
+                assert!(pixels.as_chunks::<4>().0.iter().any(|p| p[3] == 255));
+                for (i, p) in pixels.as_chunks::<4>().0.iter().enumerate() {
+                    if matches!(i % 40, 0 | 39) || matches!(i / 40, 0 | 39) {
+                        assert_eq!(p[3], 0, "clipped {id} finish {finish} at {i}");
+                    }
+                }
+                assert!(seen.insert(pixels), "duplicate {id} finish {finish}");
+            }
+            assert_eq!(seen.len(), 9, "weapon {id}");
         }
     }
 }

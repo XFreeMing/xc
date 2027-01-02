@@ -29,8 +29,8 @@ pub use units::model;
 #[cfg(target_arch = "wasm32")]
 pub use units::role_face;
 pub use units::{
-    companion, equipped_model, item_icon, mastery_icon, movement, role_figure, role_icon,
-    role_motion, story_scene, volley_hit_time, weapon,
+    coated_icon, companion, equipped_model, item_icon, mastery_icon, movement, role_figure,
+    role_icon, role_motion, story_scene, volley_hit_time, weapon,
 };
 
 type Color = u32;

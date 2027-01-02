@@ -141,6 +141,7 @@ pub enum Action {
     TryFall(usize),
     ArmPage(usize),
     TryWeapon(u8),
+    TryFinish(u8),
     TryMastery(usize),
     OpenJourney,
     AnswerJourney(usize),
@@ -173,7 +174,7 @@ pub enum Action {
     TryOn(u8),
     PreviewForm(u8),
     WholeSet,
-    Pose(usize),
+    Pose(bool),
     CloseUp(bool),
     ShowDuel(bool),
     Wear,
@@ -917,7 +918,7 @@ impl State {
                 self.open_armory(self.g.players[side], side)?
             }
             ExpandTrial(_) | PrevSample | NextSample | RandomSample | TryFall(_) | Recipe(_)
-            | Browse(_) | ArmPage(_) | TryWeapon(_) | TryMastery(_) | OpenRoles | ReadStory(_)
+            | Browse(_) | ArmPage(_) | TryWeapon(_) | TryFinish(_) | TryMastery(_) | OpenRoles | ReadStory(_)
             | CloseRoles(_) | TakeSet | ViewMotion(_) | ChooseRole(_) | TestStrike(_) => {
                 self.browse(action)
             }
@@ -950,8 +951,7 @@ impl State {
                         TryOn(id) if wardrobe::price(f.slot, id).is_some() => f.select_item(id),
                         PreviewForm(form @ 1..=3) if f.partner_selected() => f.form = form,
                         CloseUp(on) => f.closeup = on,
-                        Pose(k) if k < 4 => f.sample = Some(k),
-                        Pose(4) => f.sample = None,
+                        Pose(sheathed) => f.sheathed = sheathed,
                         WholeSet => f.try_set(),
                         _ => return Ok(()),
                     }

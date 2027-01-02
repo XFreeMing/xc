@@ -235,7 +235,7 @@ impl Layout {
                 self.panel(r, PANEL, EDGE, 9);
                 self.sprite(
                     [x + 32, y + 2, 104, 104],
-                    &s.gear_icon(items[0], a.trial_tier),
+                    &s.coated_gear_icon(items[0], a.trial_tier, a.finish),
                     0,
                 );
                 self.txt(
@@ -252,7 +252,7 @@ impl Layout {
             for (offset, id) in [(4, 106), (88, 143), (45, 36)] {
                 self.sprite(
                     [x + offset, y + 11, 77, 87],
-                    &s.gear_icon(id, a.trial_tier),
+                    &s.coated_gear_icon(id, a.trial_tier, a.finish),
                     0,
                 );
             }
@@ -314,7 +314,7 @@ impl Layout {
             self.panel(r, bg, if active { GOLD } else { mix(PANEL, tint, 110) }, 8);
             self.sprite(
                 [x + (w - icon) / 2, y + 2, icon, icon],
-                &s.gear_icon(id, a.trial_tier),
+                &s.coated_gear_icon(id, a.trial_tier, a.finish),
                 0,
             );
             self.txt(
@@ -471,7 +471,7 @@ impl Layout {
         self.book([45, 15, 243, 84], "试招场", 48, GOLD);
         self.sprite(
             [297, 10, 94, 94],
-            &s.gear_icon(a.trial_weapon(), a.trial_tier),
+            &s.coated_gear_icon(a.trial_weapon(), a.trial_tier, a.finish),
             0,
         );
         self.txt(
@@ -609,36 +609,85 @@ impl Layout {
         let w = weapon(a.selected.weapon);
         let tint = COLORS[a.trial_tier];
         let accent = mix(w.color, WHITE, 55);
-        self.panel([949, 124, 621, 253], PANEL, tint, 9);
-        self.block([966, 137, 148, 148], mix(BACK, tint, 35), 8);
+        self.panel([949, 112, 621, 214], PANEL, tint, 9);
+        self.block([966, 123, 132, 132], mix(BACK, tint, 35), 8);
         self.sprite(
-            [963, 134, 154, 154],
-            &s.gear_icon(a.selected.weapon, a.trial_tier),
+            [964, 121, 136, 136],
+            &s.coated_gear_icon(a.selected.weapon, a.trial_tier, a.finish),
             0,
         );
         self.txt(
-            [1130, 130, 420, 43],
+            [1114, 118, 440, 38],
             format!(
                 "{}  ·  {}  ·  {}系",
                 mastery_label(a),
                 FAMILIES[w.pattern.family()],
                 ELEMENTS[w.element]
             ),
-            25,
+            24,
             tint,
         );
-        self.book([1130, 170, 420, 68], w.name, 47, WHITE);
+        self.book([1114, 152, 440, 58], w.name, 44, WHITE);
         self.txt(
-            [1130, 238, 420, 46],
+            [1114, 210, 440, 38],
             format!("招式   {}", w.move_name),
-            27,
+            25,
             accent,
         );
         let move_set = a.choreography();
         if a.preview >= 2 {
-            self.lines([968, 297, 582, 65], &move_set.description(), 23, WHITE);
+            self.lines([966, 260, 586, 56], &move_set.description(), 22, WHITE);
         } else {
-            self.lines([968, 297, 582, 65], w.description, 24, WHITE);
+            self.lines([966, 260, 586, 56], w.description, 22, WHITE);
+        }
+
+        let finish_owned = a.owned_finishes[a.finish as usize];
+        self.txt(
+            [949, 333, 128, 25],
+            if finish_owned { "涂装" } else { "试穿涂装" },
+            19,
+            GOLD,
+        );
+        self.txt(
+            [949, 357, 128, 25],
+            crate::wardrobe::NAMES[0][a.finish as usize],
+            19,
+            crate::wardrobe::gem(0, a.finish),
+        );
+        for id in 0..=8u8 {
+            let x = 1082 + id as i32 * 54;
+            let r = [x, 334, 50, 48];
+            let active = a.finish == id;
+            let owned = a.owned_finishes[id as usize];
+            let gem = crate::wardrobe::gem(0, id);
+            if active {
+                self.block([x - 2, 332, 54, 52], GOLD, 8);
+            }
+            self.panel(
+                r,
+                mix(BACK, gem, if active { 56 } else { 18 }),
+                if active {
+                    WHITE
+                } else if owned {
+                    mix(EDGE, gem, 110)
+                } else {
+                    EDGE
+                },
+                7,
+            );
+            self.sprite(
+                [x + 4, 337, 42, 42],
+                &s.coated_gear_icon(a.selected.weapon, a.trial_tier, id),
+                0,
+            );
+            if owned && id > 0 {
+                self.block([x + 41, 337, 6, 6], 0x7ae7bb, 3);
+            }
+            self.hit(
+                r,
+                &format!("预览涂装{}", crate::wardrobe::NAMES[0][id as usize]),
+                TryFinish(id),
+            );
         }
 
         self.block([949, 393, 621, 178], tint, 0);

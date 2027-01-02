@@ -279,32 +279,32 @@ fn mastery_follows_the_owner_in_hand_and_through_their_attack() {
 fn equipped_preview_preserves_the_battle_uniform_and_all_worn_layers() {
     let mut squad = actors();
     let face = squad.lineup[0][0].unwrap();
-    let draw = |kit, style, sample| equipped_model(face, 0, style, kit, sample, 0.74);
+    let draw = |kit, style, sheathed| equipped_model(face, 0, style, kit, sheathed, 0.74);
     let mut silhouettes = HashSet::new();
     for role in 0..ROLES.len() as u8 {
         let kit = Loadout::new(crate::armory::signature_weapon(role), role);
         squad.kits[0][0] = kit;
         squad.styles[0][0] = [0; 3];
-        let default = draw(kit, [0; 3], None);
+        let default = draw(kit, [0; 3], false);
         let battle = frame(&squad, None);
         assert!(silhouettes.insert(default.clone()));
         for cloth in [5, 9] {
             let style = [0, cloth, 0];
             squad.styles[0][0] = style;
-            let worn = draw(kit, style, None);
+            let worn = draw(kit, style, false);
             assert!(
                 worn != default && frame(&squad, None) != battle,
                 "role {role}, cloth {cloth}"
             );
-            assert!(draw(kit, [0, cloth, 33], None) != worn);
+            assert!(draw(kit, [0, cloth, 33], false) != worn);
         }
         squad.styles[0][0] = [0; 3];
-        assert!(draw(kit, [0; 3], None) == default && frame(&squad, None) == battle);
+        assert!(draw(kit, [0; 3], false) == default && frame(&squad, None) == battle);
         let mut views = HashSet::new();
-        for sample in [None, Some(0), Some(1), Some(2), Some(3)] {
-            let dyed = draw(kit, [5, 0, 0], sample);
+        for sheathed in [false, true] {
+            let dyed = draw(kit, [5, 0, 0], sheathed);
             assert_eq!(dyed.len(), 96 * 72 * 4);
-            assert_eq!(dyed == draw(kit, [0; 3], sample), sample == Some(3));
+            assert_eq!(dyed == draw(kit, [0; 3], sheathed), sheathed);
             assert!(views.insert(dyed));
         }
     }
@@ -317,7 +317,7 @@ fn each_weapon_shows_the_selected_finish_on_the_equipped_model() {
         let kit = Loadout::new(id, role);
         let mut seen = HashSet::new();
         for finish in 0..=8 {
-            let image = equipped_model([0; 8], 0, [finish, 0, 0], kit, None, 0.);
+            let image = equipped_model([0; 8], 0, [finish, 0, 0], kit, false, 0.);
             assert!(seen.insert(image), "weapon {id}, finish {finish}");
         }
     }
@@ -330,14 +330,14 @@ fn profession_fittings_leave_space_for_feet_headdresses_and_companions() {
         for frame in 0..36 {
             let cloth = if frame < 18 { 0 } else { frame % 17 };
             let style = [5, cloth, frame + 1];
-            for sample in [None, Some(0), Some(2)] {
-                let rgba = equipped_model([0; 8], 0, style, kit, sample, frame as f32 * 0.17);
+            for sheathed in [false, true] {
+                let rgba = equipped_model([0; 8], 0, style, kit, sheathed, frame as f32 * 0.17);
                 for (i, px) in rgba.as_chunks::<4>().0.iter().enumerate() {
                     if matches!(i % 96, 0 | 95) || matches!(i / 96, 0 | 71) {
                         assert_eq!(
                             px[3],
                             0,
-                            "role {role}, style {style:?}, sample {sample:?}, pixel {},{}",
+                            "role {role}, style {style:?}, sheathed {sheathed}, pixel {},{}",
                             i % 96,
                             i / 96
                         );

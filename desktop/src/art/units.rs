@@ -11,7 +11,7 @@ use impact::{Pose, Strike};
 mod arsenal;
 #[path = "gear.rs"]
 mod gear;
-pub use gear::mastery_icon;
+pub use gear::{coated_icon, mastery_icon};
 #[path = "defeat.rs"]
 mod defeat;
 #[path = "roles.rs"]
@@ -279,12 +279,20 @@ pub fn equipped_model(
     team: usize,
     style: [u8; 3],
     kit: Loadout,
-    sample: Option<usize>,
+    sheathed: bool,
     t: f32,
 ) -> Vec<u8> {
     // Reserve a fixed margin for the longest implements and the tallest crowns.
     // Never stretch or recenter a moving figure to fit an individual frame.
-    fitting(parts, team, style, kit, sample, t, (96, 72, 41, 66))
+    fitting(
+        parts,
+        team,
+        style,
+        kit,
+        sheathed.then_some(3),
+        t,
+        (96, 72, 41, 66),
+    )
 }
 
 fn fitting(
